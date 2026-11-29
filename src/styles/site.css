@@ -935,10 +935,11 @@ body.masa-sayfasi .alt-bilgi {
   overflow: visible;
 }
 
-/* Panel yanan satıra kayınca Sıfırdan ve Kütüphaneyle seçicisi üstte kalır */
+/* Panel yanan satıra kayınca Sıfırdan ve Kütüphaneyle seçicisi üstte kalır. Panelin 10 piksellik üst boşluğundan
+   kod görünmesin diye başlık boşluğun üstüne, kaydırma alanının en üstüne yapışır. */
 .masa .kod-ust {
   position: sticky;
-  top: 0;
+  top: -10px;
   z-index: 1;
   background: var(--kagit);
 }
@@ -1184,5 +1185,26 @@ body.masa-sayfasi .alt-bilgi {
   font-weight: 700;
   font-style: italic;
   font-size: 16px;
+  fill: #22302b;
+}
+
+/* Labirent */
+.labirent-sayi {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: #4e5d55;
+}
+
+/* Telefonda sahne yarıya yakın küçülür; sayı hücrenin ortasında okunur boyda kalır */
+.labirent-sayi.dar {
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--murekkep);
+}
+
+.labirent-harf {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
   fill: #22302b;
 }

@@ -8,7 +8,8 @@ export type SahneVerisi =
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
-  | { readonly tur: 'carklar' };
+  | { readonly tur: 'carklar' }
+  | { readonly tur: 'labirent' };
 
 export function sahneVerisi(t: SahneTanimi): SahneVerisi {
   if (t.tur === 'arazi') return { tur: 'arazi', arazi: araziOrnekle(t.arazi) };
