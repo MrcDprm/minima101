@@ -1,0 +1,87 @@
+---
+baslik: Gradyan inişi nedir, nasıl çalışır
+terim: Gradient descent
+karsilik: Gradyan inişi
+tanim: Ağırlığı, kaybın eğiminin tersi yönünde küçük adımlarla değiştirerek kaybı en aza indiren yöntem.
+zorluk: orta
+sure: 8
+adimlar:
+  baslangic:
+    baslik: Top rastgele bir yerden başlar
+    metin: "Ağırlık w = {w} değerinden başlıyor ve bu noktada kayıp {kayip}. Amaç, kaybın en düşük olduğu vadinin dibine inmek."
+  egim:
+    baslik: Eğimi ölç
+    metin: "Kaybın bu noktadaki eğimi {grad}. Eğim negatifse vadi sağa doğru iniyor, pozitifse sola. Kırmızı ok yüzeye paralel ve inilecek yönü gösteriyor."
+  duz:
+    baslik: Eğim neredeyse düz
+    metin: "Kaybın bu noktadaki eğimi {grad}, sıfıra çok yakın. Top dibin hemen yanından başladı, adımlar baştan kısa olacak."
+  adim:
+    baslik: Eğimin tersine bir adım at
+    metin: "Yeni w, eskisinden öğrenme oranı çarpı eğim kadar uzakta: {wOnce} − {lr} · ({gOnce}) = {wYeni}. Kayıp {kayip} oldu."
+  tekrar:
+    baslik: "Adım {adim}"
+    metin: "Aynı iki iş tekrar ediliyor: eğimi ölç, tersine adım at. Şimdi w = {w}, kayıp {kayip}. Eğim küçüldükçe adımlar da kısalıyor; dibe yaklaşınca ok gizlenir."
+  dip:
+    baslik: Top dibe ulaştı
+    metin: "{adim} adımda w = {w} oldu, kayıp {kayip}. Eğim neredeyse sıfır, adımlar da sıfıra yaklaştı. Öğrenme burada durur."
+  kacti:
+    baslik: Top vadiden fırladı
+    metin: "Öğrenme oranı {lr} bu kayıp için çok büyük. Her adım dibi aşıp karşı yamaçta daha yükseğe düşüyor ve kayıp her adımda artıyor."
+  yavas:
+    baslik: Top henüz dibe varmadı
+    metin: "{adim} adımda w = {w} oldu, kayıp hala {kayip}. Öğrenme oranı küçük olunca adımlar kısa kalır ve dibe varmak için daha çok adım gerekir."
+hesap:
+  - "eğim = 2 · (w − 3) = 2 · ({wOnce} − 3) = {gOnce}"
+  - "w yeni = w − lr · eğim = {wOnce} − {lr} · ({gOnce}) = {wYeni}"
+girdiler:
+  lr:
+    etiket: Öğrenme oranı, lr
+    ipucu: 0,01 ile 1,1 arasında. 1'in üstünde top vadiden fırlar.
+  w0:
+    etiket: Başlangıç noktası, w
+    ipucu: −2 ile 8 arasında. Vadinin hangi yamacından başlanacağını seçer.
+uyarilar:
+  buyuk: Öğrenme oranı 1'den büyük. Bu kayıpta her adım dibi aşıyor ve top giderek uzaklaşıyor.
+  zikzak: Öğrenme oranı 0,5'ten büyük. Top dibin iki yanında zıplayarak iniyor.
+  kucuk: Öğrenme oranı küçük. 8 adım dibe varmaya yetmiyor.
+etiketler:
+  dip: en düşük kayıp
+  grafik: kayıp, adım adım
+cozumluSoru:
+  soru: Kayıp fonksiyonu L(w) = (w − 3)² + 0,5, başlangıç noktası w = 5 ve öğrenme oranı 0,25. Gradyan inişinin ilk iki adımından sonra w kaç olur?
+  adimlar:
+    - Eğim L′(w) = 2(w − 3). w = 5 için eğim 2 · 2 = 4.
+    - İlk adım, w = 5 − 0,25 · 4 = 4.
+    - w = 4 için eğim 2 · 1 = 2.
+    - İkinci adım, w = 4 − 0,25 · 2 = 3,5.
+  cevap: w = 3,5. Her adımda dibe olan uzaklık yarıya iniyor, çünkü 1 − 2 · 0,25 = 0,5.
+sorular:
+  - soru: Eğim pozitifse gradyan inişi w'yi nasıl değiştirir?
+    secenekler:
+      - Artırır
+      - Azaltır
+      - Değiştirmez
+    dogru: 1
+    aciklama: Adım eğimin tersine atılır, w yeni = w − lr · eğim. Eğim pozitifse w azalır.
+  - soru: Öğrenme oranı çok büyük seçilirse ne olabilir?
+    secenekler:
+      - Top dibe daha yavaş iner
+      - Top dibi aşıp yamaçlar arasında zıplar ya da uzaklaşır
+      - Kayıp fonksiyonu değişir
+    dogru: 1
+    aciklama: Büyük adımlar dibi aşar. Bu fonksiyonda lr 1'i geçince her adım dipten daha uzağa düşer ve kayıp artar.
+  - soru: Öğrenme oranı sabit olduğu halde adımlar neden dibe yaklaştıkça kısalır?
+    secenekler:
+      - Öğrenme oranı her adımda küçültülür
+      - Adımın boyu eğimle orantılıdır ve dipte eğim sıfıra yaklaşır
+      - Kayıp negatif olur
+    dogru: 1
+    aciklama: Adımın boyu lr çarpı eğimdir. Dibe yaklaştıkça eğim küçülür, adım da onunla birlikte küçülür.
+kaynaklar:
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "4.3"
+    baslik: Gradient-Based Optimization
+  - eser: Prince, Understanding Deep Learning, MIT Press, 2023
+    bolum: "6.1"
+    baslik: Gradient descent
+---
