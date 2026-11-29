@@ -1,0 +1,73 @@
+---
+baslik: Matris çarpımı nasıl yapılır, satır sütun kuralı
+terim: Matrix multiplication
+karsilik: Matris çarpımı
+tanim: Sonucun her hücresi, birinci matrisin bir satırıyla ikinci matrisin bir sütununun nokta çarpımıdır.
+zorluk: orta
+sure: 7
+adimlar:
+  matrisler:
+    baslik: İki matris
+    metin: "A 2 satır ve 3 sütunlu, B 3 satır ve 2 sütunlu. Çarpımları C'yi bulacağız."
+  boyut:
+    baslik: Boyutlar uyuyor mu
+    metin: "A'nın sütun sayısı B'nin satır sayısına eşit: ikisi de 3. Bu yüzden çarpım tanımlı ve sonuç 2 × 2 boyutunda: A'nın satır sayısı çarpı B'nin sütun sayısı."
+  hucre:
+    baslik: "C'nin {i}. satırı, {j}. sütunu"
+    metin: "A'nın {i}. satırı ile B'nin {j}. sütunu karşılıklı çarpılıp toplanıyor: {ifade}. Bu bir nokta çarpım."
+  ozet:
+    baslik: Bütün hücreler doldu
+    metin: "C'nin dört hücresi dört ayrı nokta çarpım. Bir sinir ağı katmanı tam olarak bunu yapar: girdileri ağırlık matrisiyle çarpar."
+hesap:
+  - "C[i][j] = A'nın i. satırı · B'nin j. sütunu"
+  - "{ifade}"
+girdiler:
+  a11:
+    etiket: A'nın birinci satırı, birinci sayı
+    ipucu: −3 ile 5 arasında bir tam sayı.
+  a12:
+    etiket: A'nın birinci satırı, ikinci sayı
+    ipucu: −3 ile 5 arasında bir tam sayı.
+  a13:
+    etiket: A'nın birinci satırı, üçüncü sayı
+    ipucu: −3 ile 5 arasında bir tam sayı.
+etiketler:
+  A: A
+  B: B
+  C: C
+cozumluSoru:
+  soru: A = [[1, 2], [3, 4]] ve B = [[5], [6]] ise A · B kaçtır?
+  adimlar:
+    - A 2 × 2, B 2 × 1. İç boyutlar eşit, sonuç 2 × 1 olur.
+    - Birinci satır, 1 · 5 + 2 · 6 = 17.
+    - İkinci satır, 3 · 5 + 4 · 6 = 39.
+  cevap: A · B = [[17], [39]].
+sorular:
+  - soru: 3 × 4 bir matris ile 4 × 2 bir matrisin çarpımı hangi boyuttadır?
+    secenekler:
+      - 3 × 2
+      - 4 × 4
+      - Çarpım tanımsız
+    dogru: 0
+    aciklama: İç boyutlar, 4 ve 4, eşit olduğu için çarpım tanımlıdır. Sonuç dış boyutları alır, 3 × 2.
+  - soru: A · B ile B · A her zaman aynı mıdır?
+    secenekler:
+      - Evet
+      - Hayır, matris çarpımında sıra önemlidir
+    dogru: 1
+    aciklama: Çoğu zaman farklıdır; boyutlar uymadığı için biri tanımsız bile olabilir.
+  - soru: Sonucun bir hücresi neyle hesaplanır?
+    secenekler:
+      - İki hücrenin çarpımıyla
+      - Bir satır ile bir sütunun nokta çarpımıyla
+      - Bütün sayıların toplamıyla
+    dogru: 1
+    aciklama: C[i][j], A'nın i. satırı ile B'nin j. sütununun karşılıklı çarpımlarının toplamıdır.
+kaynaklar:
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.2"
+    baslik: Multiplying Matrices and Vectors
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "2.2"
+    baslik: Matrices
+---

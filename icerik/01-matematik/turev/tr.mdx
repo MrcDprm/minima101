@@ -1,0 +1,77 @@
+---
+baslik: Türev nedir, bir eğrinin eğimi nasıl bulunur
+terim: Derivative
+karsilik: Türev
+tanim: Bir fonksiyonun bir noktadaki anlık değişim hızı; grafikte o noktadaki teğetin eğimi.
+zorluk: orta
+sure: 7
+adimlar:
+  egri:
+    baslik: İnişli çıkışlı bir eğri
+    metin: "Eğri bazı yerlerde yükseliyor, bazı yerlerde iniyor. Bir noktada ne kadar hızlı yükseldiğini ölçmek istiyoruz."
+  p:
+    baslik: Bir nokta seç
+    metin: "P noktası x = {x} konumunda. Eğrinin buradaki eğimini arıyoruz."
+  q:
+    baslik: Biraz ötesinde ikinci bir nokta
+    metin: "Q noktası h = {h} kadar sağda. İki nokta arasındaki yükselişi ölçmek kolay."
+  kesen:
+    baslik: İki noktadan geçen doğru
+    metin: "P ile Q'dan geçen kesik doğrunun eğimi, yükseliş bölü yatay mesafe: {kesenEgim}. Bu, eğrinin bu aralıktaki ortalama eğimi."
+  kucult:
+    baslik: "h'yi küçült: {h}"
+    metin: "Q, P'ye yaklaşıyor ve kesen doğru dönüyor. Eğimi şimdi {kesenEgim}. h küçüldükçe bu sayı bir değere yerleşiyor."
+  teget:
+    baslik: Teğet
+    metin: "h sıfıra yaklaşınca kesen, eğriye P noktasında yalnızca değen teğete dönüşür. Teğetin eğimi {turev}."
+  egim:
+    baslik: Türev
+    metin: "Bu sayı, fonksiyonun x = {x} noktasındaki türevi: f′({x}) = {turev}. Pozitifse eğri orada yükseliyor, negatifse iniyor, sıfırsa tepe ya da çukurda."
+hesap:
+  - "eğim ≈ (f(x + h) − f(x)) / h = ({fxh} − {fx0}) / {h} = {kesenEgim}"
+  - "f(x) = 4 + 2,2 · sin(1,1x), f′(x) = 2,42 · cos(1,1x) = {turev}"
+girdiler:
+  x0:
+    etiket: P'nin yeri, x
+    ipucu: 0,5 ile 5 arasında.
+  h:
+    etiket: Başlangıçtaki h
+    ipucu: 0,5 ile 1,5 arasında. Her adımda yarıya iner.
+uyarilar:
+  duz: Bu noktada eğim neredeyse sıfır. P eğrinin tepesine ya da çukuruna denk geliyor.
+etiketler:
+  p: P
+  q: Q
+cozumluSoru:
+  soru: f(x) = x² için x = 3 noktasındaki türevi, h = 1 ve h = 0,1 ile kesen eğimlerini hesaplayarak tahmin et.
+  adimlar:
+    - h = 1 için kesen eğimi (f(4) − f(3)) / 1 = 16 − 9 = 7.
+    - h = 0,1 için (f(3,1) − f(3)) / 0,1 = (9,61 − 9) / 0,1 = 6,1.
+    - h küçüldükçe eğim 6'ya yaklaşıyor. Gerçekten de f′(x) = 2x, f′(3) = 6.
+  cevap: Türev 6.
+sorular:
+  - soru: Türev bir noktada negatifse eğri orada ne yapıyor?
+    secenekler:
+      - Yükseliyor
+      - İniyor
+      - Düz duruyor
+    dogru: 1
+    aciklama: Negatif eğim, x arttıkça fonksiyonun azaldığı anlamına gelir; eğri orada iner.
+  - soru: Kesen doğrunun eğimi neden türevle tam aynı değildir?
+    secenekler:
+      - Çünkü iki noktanın ortalama eğimini ölçer, tek bir noktanın anlık eğimini değil
+      - Çünkü kesen her zaman yataydır
+    dogru: 0
+    aciklama: Kesen, aradaki bütün aralığın ortalamasını verir. h sıfıra yaklaştıkça bu ortalama anlık eğime, yani türeve yaklaşır.
+  - soru: Gradyan inişi türevi ne için kullanır?
+    secenekler:
+      - Kaybın hangi yöne azaldığını bulmak için
+      - Veriyi sıralamak için
+      - Ağın katman sayısını seçmek için
+    dogru: 0
+    aciklama: Türevin işareti kaybın hangi yönde arttığını söyler. Gradyan inişi tersine adım atar.
+kaynaklar:
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "5.1"
+    baslik: Differentiation of Univariate Functions
+---

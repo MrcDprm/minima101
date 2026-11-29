@@ -1,0 +1,73 @@
+---
+baslik: How matrix multiplication works, the row times column rule
+terim: Matrix multiplication
+karsilik: Matrix multiplication
+tanim: Every cell of the result is the dot product of a row of the first matrix and a column of the second.
+zorluk: orta
+sure: 7
+adimlar:
+  matrisler:
+    baslik: Two matrices
+    metin: "A has 2 rows and 3 columns, B has 3 rows and 2 columns. We will find their product C."
+  boyut:
+    baslik: Do the sizes fit
+    metin: "The number of columns of A equals the number of rows of B: both are 3. So the product is defined and the result is 2 × 2: the rows of A times the columns of B."
+  hucre:
+    baslik: "Row {i}, column {j} of C"
+    metin: "Row {i} of A and column {j} of B are multiplied pairwise and added up: {ifade}. That is a dot product."
+  ozet:
+    baslik: Every cell is filled
+    metin: "The four cells of C are four separate dot products. A neural network layer does exactly this: it multiplies its inputs by a weight matrix."
+hesap:
+  - "C[i][j] = row i of A · column j of B"
+  - "{ifade}"
+girdiler:
+  a11:
+    etiket: First row of A, first number
+    ipucu: A whole number between −3 and 5.
+  a12:
+    etiket: First row of A, second number
+    ipucu: A whole number between −3 and 5.
+  a13:
+    etiket: First row of A, third number
+    ipucu: A whole number between −3 and 5.
+etiketler:
+  A: A
+  B: B
+  C: C
+cozumluSoru:
+  soru: If A = [[1, 2], [3, 4]] and B = [[5], [6]], what is A · B?
+  adimlar:
+    - A is 2 × 2 and B is 2 × 1. The inner sizes match, so the result is 2 × 1.
+    - First row, 1 · 5 + 2 · 6 = 17.
+    - Second row, 3 · 5 + 4 · 6 = 39.
+  cevap: A · B = [[17], [39]].
+sorular:
+  - soru: What is the size of the product of a 3 × 4 matrix and a 4 × 2 matrix?
+    secenekler:
+      - 3 × 2
+      - 4 × 4
+      - The product is not defined
+    dogru: 0
+    aciklama: The inner sizes, 4 and 4, match, so the product is defined. The result takes the outer sizes, 3 × 2.
+  - soru: Are A · B and B · A always the same?
+    secenekler:
+      - "Yes"
+      - No, order matters in matrix multiplication
+    dogru: 1
+    aciklama: They usually differ; one of them may not even be defined when the sizes do not fit.
+  - soru: How is one cell of the result computed?
+    secenekler:
+      - By multiplying two cells
+      - By the dot product of a row and a column
+      - By adding all the numbers
+    dogru: 1
+    aciklama: C[i][j] is the sum of the pairwise products of row i of A and column j of B.
+kaynaklar:
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.2"
+    baslik: Multiplying Matrices and Vectors
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "2.2"
+    baslik: Matrices
+---

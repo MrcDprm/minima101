@@ -1,0 +1,77 @@
+---
+baslik: What a derivative is and how to find the slope of a curve
+terim: Derivative
+karsilik: Derivative
+tanim: The instantaneous rate of change of a function at a point; on the graph, the slope of the tangent at that point.
+zorluk: orta
+sure: 7
+adimlar:
+  egri:
+    baslik: A curve that rises and falls
+    metin: "In some places the curve rises and in others it falls. We want to measure how fast it rises at one point."
+  p:
+    baslik: Pick a point
+    metin: "Point P is at x = {x}. We are looking for the slope of the curve here."
+  q:
+    baslik: A second point a little further
+    metin: "Point Q is h = {h} to the right. Measuring the rise between two points is easy."
+  kesen:
+    baslik: The line through both points
+    metin: "The slope of the dashed line through P and Q is rise over run: {kesenEgim}. It is the average slope of the curve over this interval."
+  kucult:
+    baslik: "Shrink h: {h}"
+    metin: "Q moves closer to P and the secant line turns. Its slope is now {kesenEgim}. As h shrinks, this number settles on one value."
+  teget:
+    baslik: The tangent
+    metin: "As h approaches zero, the secant becomes the tangent that only touches the curve at P. The slope of the tangent is {turev}."
+  egim:
+    baslik: The derivative
+    metin: "This number is the derivative of the function at x = {x}: f′({x}) = {turev}. Positive means the curve rises there, negative means it falls, zero means a peak or a dip."
+hesap:
+  - "slope ≈ (f(x + h) − f(x)) / h = ({fxh} − {fx0}) / {h} = {kesenEgim}"
+  - "f(x) = 4 + 2.2 · sin(1.1x), f′(x) = 2.42 · cos(1.1x) = {turev}"
+girdiler:
+  x0:
+    etiket: Position of P, x
+    ipucu: Between 0.5 and 5.
+  h:
+    etiket: Starting h
+    ipucu: Between 0.5 and 1.5. It halves at every step.
+uyarilar:
+  duz: The slope at this point is almost zero. P sits on a peak or a dip of the curve.
+etiketler:
+  p: P
+  q: Q
+cozumluSoru:
+  soru: For f(x) = x², estimate the derivative at x = 3 by computing secant slopes with h = 1 and h = 0.1.
+  adimlar:
+    - For h = 1 the secant slope is (f(4) − f(3)) / 1 = 16 − 9 = 7.
+    - For h = 0.1 it is (f(3.1) − f(3)) / 0.1 = (9.61 − 9) / 0.1 = 6.1.
+    - As h shrinks the slope approaches 6. Indeed f′(x) = 2x and f′(3) = 6.
+  cevap: The derivative is 6.
+sorular:
+  - soru: If the derivative at a point is negative, what is the curve doing there?
+    secenekler:
+      - Rising
+      - Falling
+      - Staying flat
+    dogru: 1
+    aciklama: A negative slope means the function decreases as x grows; the curve falls there.
+  - soru: Why is the slope of a secant not exactly the derivative?
+    secenekler:
+      - Because it measures the average slope between two points, not the instantaneous slope at one point
+      - Because a secant is always horizontal
+    dogru: 0
+    aciklama: The secant gives the average over the whole interval. As h approaches zero, this average approaches the instantaneous slope, the derivative.
+  - soru: What does gradient descent use the derivative for?
+    secenekler:
+      - To find the direction in which the loss decreases
+      - To sort the data
+      - To choose the number of layers
+    dogru: 0
+    aciklama: The sign of the derivative tells which way the loss grows. Gradient descent steps the other way.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "5.1"
+    baslik: Differentiation of Univariate Functions
+---
