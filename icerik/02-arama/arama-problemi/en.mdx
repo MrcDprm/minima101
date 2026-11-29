@@ -1,0 +1,78 @@
+---
+baslik: "How to set up a problem as a search problem"
+terim: "Search problem"
+karsilik: "Search problem"
+tanim: "Writing a problem as an initial state, actions, a transition model, a goal test and a path cost. Once these five parts are written, a search algorithm such as BFS or A* can solve it."
+zorluk: kolay
+sure: 6
+adimlar:
+  durum:
+    baslik: "State"
+    kisa: "State"
+    metin: "In the maze a state is the cell the agent is in: a row and a column. The initial state is S. The map has {durumSayisi} open cells, so there are {durumSayisi} states."
+  eylem:
+    baslik: "Actions"
+    kisa: "Actions"
+    metin: "What can be done in a state: go up, right, down or left. A wall cannot be entered. From the S cell {eylemSayisi} actions are possible; the blue rings are the cells these actions lead to."
+  gecis:
+    baslik: "Transition model"
+    kisa: "Transition"
+    metin: "The transition model takes a state and an action and gives the new state: in the S cell, applying an action moves the agent to the neighbouring cell. Search algorithms explore the map with this function."
+  hedef:
+    baslik: "Goal test"
+    kisa: "Goal"
+    metin: "The goal test says whether a state is a goal. Here the test is simple: is the cell the cell of the flag."
+  maliyet:
+    baslik: "Path cost"
+    kisa: "Cost"
+    metin: "Every step has a price: a plain cell costs 1, mud costs 3. The cost of a path is the sum of its steps. The cheapest path is {yolUzunlugu} steps and {maliyet} units."
+  uzay:
+    baslik: "State space"
+    kisa: "Space"
+    metin: "All the states and the actions between them form the state space: a graph with {durumSayisi} nodes. Searching means finding a path from the start to the goal in this graph."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Route finding, puzzle solving and moving a robot arm can all be written with these five parts. Once a problem is written this way, the same search algorithms work on all of them."
+hesap:
+  - "number of states = {durumSayisi}"
+  - "actions in the S cell = {eylemSayisi}"
+  - "cheapest path = {yolUzunlugu} steps, {maliyet} units"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "In a 3 × 3 grid with no walls, how many actions are possible from the middle cell and from a corner cell?"
+  adimlar:
+    - "All four sides of the middle cell are inside the grid."
+    - "Two sides of a corner cell are outside the grid."
+    - "Moving outside the grid is not possible."
+  cevap: "4 from the middle, 2 from a corner."
+sorular:
+  - soru: "What does a state hold in the maze?"
+    secenekler:
+      - "The cell the agent is in"
+      - "The whole path"
+      - "The number of walls"
+    dogru: 0
+    aciklama: "A state is the information needed to describe the problem at that moment; here a row and a column."
+  - soru: "What does the transition model do?"
+    secenekler:
+      - "It gives the new state from a state and an action"
+      - "It says where the goal is"
+      - "It adds up the path cost"
+    dogru: 0
+    aciklama: "A search algorithm produces neighbours with the transition model."
+  - soru: "What does the state space look like?"
+    secenekler:
+      - "A graph whose nodes are states and edges are actions"
+      - "A single number"
+      - "A sorted list"
+    dogru: 0
+    aciklama: "Searching is looking for a path from the start to the goal in this graph."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.1.1"
+    baslik: "Search problems and solutions"
+---

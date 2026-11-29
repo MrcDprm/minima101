@@ -1,0 +1,77 @@
+---
+baslik: "What an agent is and how the perceive and act loop works"
+terim: "Intelligent agent"
+karsilik: "Agent"
+tanim: "Anything that perceives its environment and chooses an action at every moment: a robot, a game character or a program. An agent is judged by how well its actions take it to its goal."
+zorluk: kolay
+sure: 6
+adimlar:
+  ortam:
+    baslik: "Environment and agent"
+    kisa: "Environment"
+    metin: "The environment is the maze and the agent is the red triangle. The agent does not know the map or where the flag is. The tip of the triangle shows the direction it faces."
+  algi:
+    baslik: "Percept"
+    kisa: "Percept"
+    metin: "At every moment the agent perceives only two things: is the right open, is the front open. The blue rings are the cells it currently sees as open. That is all it knows."
+  kural:
+    baslik: "Rule"
+    kisa: "Rule"
+    metin: "The agent chooses its action with a rule table: if the right is open, turn right and move; otherwise if the front is open, move; if both are closed, turn left. This is the right hand rule, like walking without taking your right hand off the wall. On the first turn the right was open, so it turned right and took a step."
+  dongu:
+    baslik: "Perceive, choose, act: turn {tik}"
+    kisa: "Turn {tik}"
+    metin: "The loop is the same every turn: perceive, look up the rule, act, and the environment changes. So far it moved forward {hamle} times and turned in place {donus} times. The red line is the path it walked."
+  hedef:
+    baslik: "It reached the flag"
+    kisa: "Goal"
+    metin: "The agent reached the flag in {tik} turns: {hamle} moves forward and {donus} turns. Without ever knowing the map, only with the rule. But the path is not the shortest; following the wall it also walked into dead ends."
+  takildi:
+    baslik: "The turn limit was reached"
+    kisa: "Limit"
+    metin: "The agent did not reach the flag in {tik} turns. The right hand rule can circle forever around an island of walls that is not connected to the outer wall."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Every system in artificial intelligence can be seen as an agent: it perceives, decides and acts. This agent is a simple reflex agent that only looks at the current percept. In the next topics the agent thinks first: it sets the maze up as a search problem and finds the path before taking a step."
+hesap:
+  - "perceive and act turns = {tik}"
+  - "moves forward = {hamle}"
+  - "turns in place = {donus}"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "The agent faces right. Its right is a wall and its front is open. What does the right hand rule do?"
+  adimlar:
+    - "First the right is checked: it is a wall, so the first rule does not apply."
+    - "Then the front is checked: it is open."
+    - "If the front is open, the rule says move."
+  cevap: "It takes one step forward and keeps its direction."
+sorular:
+  - soru: "Does the agent in this topic know the map?"
+    secenekler:
+      - "Yes, it sees the whole map"
+      - "No, it only perceives its right and its front"
+    dogru: 1
+    aciklama: "The agent decides only from its current percept; that is why it is called a reflex agent."
+  - soru: "How does a reflex agent choose its action?"
+    secenekler:
+      - "From the current percept and a rule table"
+      - "By calculating what will happen in the future"
+      - "At random"
+    dogru: 0
+    aciklama: "The rule table gives an action for every percept; it does not look ahead."
+  - soru: "Why may an agent following the right hand rule miss the shortest path?"
+    secenekler:
+      - "It follows the wall, so it also walks into dead ends"
+      - "It walks through walls"
+      - "It always turns left"
+    dogru: 0
+    aciklama: "The agent follows the wall; it enters every dead end the wall goes into."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "2.4.2"
+    baslik: "Simple reflex agents"
+---
