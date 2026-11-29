@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
+import '@fontsource-variable/martian-mono';
+import '@/styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'tr' | 'en';
+}
+
+const { title, description, lang = 'tr' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Site 13 ünite bitince yayına girer; o güne kadar arama motorlarına kapalı. -->
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#eaeee6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e2622" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <header class="ust"><a href="/">Minima 101</a></header>
+    <slot />
+    <footer class="alt-bilgi">© <span id="yil">2026</span> Miraç Deprem</footer>
+    <script>
+      const yil = document.getElementById('yil');
+      if (yil) yil.textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>
