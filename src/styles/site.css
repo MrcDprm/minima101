@@ -636,3 +636,9 @@ input[type='range'] {
     font-size: 0.74rem;
   }
 }
+
+.sahne-basligi-dar {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}

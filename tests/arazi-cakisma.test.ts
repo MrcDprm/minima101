@@ -4,6 +4,8 @@ import {
   araziYerlesimi,
   bayrakYeri,
   BOLGE,
+  DAR_PENCERE,
+  kameraX,
   ETIKET_YUKSEKLIGI,
   fonksiyonOf,
   OK_KAYMASI,
@@ -73,6 +75,22 @@ describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, {
         expect(cakisan, `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`).toEqual([]);
         expect(outOfView(sekiller, SAHNE.genislik, SAHNE.yukseklik), `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`).toEqual([]);
       });
+    }
+  });
+
+  it('telefonda kamera, görünen top ve bayrağı pencerenin içinde tutar', () => {
+    for (const girdi of girdiler) {
+      for (const d of resolveStates(konu.uret(girdi).timeline)) {
+        const { merkez } = araziYerlesimi(o, f, d);
+        const vx = kameraX(merkez?.x ?? null, fx);
+        expect(vx).toBeGreaterThanOrEqual(0);
+        expect(vx + DAR_PENCERE.genislik).toBeLessThanOrEqual(SAHNE.genislik);
+        if (merkez) {
+          expect(merkez.x - TOP_YARICAP, JSON.stringify(girdi)).toBeGreaterThanOrEqual(vx);
+          expect(merkez.x + TOP_YARICAP, JSON.stringify(girdi)).toBeLessThanOrEqual(vx + DAR_PENCERE.genislik);
+          expect(merkez.y - TOP_YARICAP).toBeGreaterThanOrEqual(DAR_PENCERE.y);
+        }
+      }
     }
   });
 
