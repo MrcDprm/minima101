@@ -1,0 +1,83 @@
+---
+baslik: Vektör nedir, yapay zekada neden her şey vektördür
+terim: Vector
+karsilik: Vektör
+tanim: Sırası belli bir sayı listesi. Düzlemde başlangıçtan bir noktaya giden ok olarak da çizilir.
+zorluk: kolay
+sure: 5
+adimlar:
+  satir:
+    baslik: Tablonun bir satırı
+    metin: "Bir sabahın iki ölçümü var: sıcaklık {x} derece, yağış {y} milimetre. Bu iki sayı bir veri tablosunun tek satırı."
+  nokta:
+    baslik: İki sayı, bir nokta
+    metin: "Birinci sayıyı yatay eksene, ikinciyi dikey eksene koyunca satır düzlemde tek bir nokta olur: ({x}, {y})."
+  yatay:
+    baslik: Birinci bileşen
+    metin: "Yatay eksende {x} birim gidiliyor. Bu, vektörün birinci bileşeni: sıcaklık."
+  dikey:
+    baslik: İkinci bileşen
+    metin: "Oradan dikey olarak {y} birim gidiliyor. Bu da ikinci bileşen: yağış."
+  ok:
+    baslik: Başlangıçtan noktaya bir ok
+    metin: "Başlangıç noktasından ({x}, {y}) noktasına çizilen ok, v vektörüdür. Hem bir yönü hem bir uzunluğu var."
+  uzunluk:
+    baslik: Okun uzunluğu
+    metin: "Uzunluk Pisagor ile bulunur: √({x}² + {y}²) = {uzunluk}. İki sabahın birbirine ne kadar benzediğini ölçerken bu uzunluk işe yarar."
+  liste:
+    baslik: Kodda bir vektör
+    metin: "Kodda v yalnızca iki elemanlı bir listedir. Yapay zeka bir fotoğrafı, bir cümleyi ya da bir sabahı böyle sayı listelerine çevirerek işler."
+hesap:
+  - "v = ({x}, {y})"
+  - "uzunluk = √(x² + y²) = √({x}² + {y}²) = {uzunluk}"
+girdiler:
+  x:
+    etiket: Sıcaklık, x
+    ipucu: 0 ile 8 arasında.
+  y:
+    etiket: Yağış, y
+    ipucu: −1 ile 4,5 arasında.
+uyarilar:
+  sifir: İki bileşen de sıfır. Bu sıfır vektörü, yönü yok ve uzunluğu 0.
+etiketler:
+  x: sıcaklık
+  y: yağış
+  nokta: "({x}, {y})"
+  v: v
+  uzunluk: "|v| = {uzunluk}"
+cozumluSoru:
+  soru: v = (3, 4) vektörünün uzunluğu kaçtır?
+  adimlar:
+    - Uzunluk, bileşenlerin karelerinin toplamının kareköküdür.
+    - 3² + 4² = 9 + 16 = 25.
+    - √25 = 5.
+  cevap: Uzunluk 5. Bu, kenarları 3 ve 4 olan dik üçgenin hipotenüsüdür.
+sorular:
+  - soru: Sıcaklığı 10, yağışı 0 olan bir sabahın vektörü düzlemde nereye düşer?
+    secenekler:
+      - Dikey eksenin üstüne
+      - Yatay eksenin üstüne
+      - Başlangıç noktasına
+    dogru: 1
+    aciklama: İkinci bileşen 0 olduğu için nokta yatay eksende, başlangıçtan 10 birim sağda durur.
+  - soru: "(1, 2) ile (2, 1) aynı vektör müdür?"
+    secenekler:
+      - Evet, aynı sayılar
+      - Hayır, sıra farklı olduğu için farklı vektörlerdir
+    dogru: 1
+    aciklama: Vektörde sıra anlam taşır. Birinci bileşen sıcaklık, ikincisi yağış; yerlerini değiştirmek başka bir sabahı anlatır.
+  - soru: v = (−3, 0) vektörünün uzunluğu kaçtır?
+    secenekler:
+      - −3
+      - "3"
+      - "0"
+    dogru: 1
+    aciklama: Uzunluk hiçbir zaman negatif olmaz. √((−3)² + 0²) = √9 = 3.
+kaynaklar:
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.1"
+    baslik: Scalars, Vectors, Matrices and Tensors
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "3.1"
+    baslik: Norms
+---

@@ -1,0 +1,80 @@
+---
+baslik: Vektör toplama ve skalerle çarpma nasıl yapılır
+terim: Vector addition and scalar multiplication
+karsilik: Vektör toplama ve ölçekleme
+tanim: İki vektör bileşen bileşen toplanır; bir vektör bir sayıyla çarpılınca her bileşeni o sayıyla çarpılır.
+zorluk: kolay
+sure: 6
+adimlar:
+  a:
+    baslik: Birinci vektör a
+    metin: "a = ({ax}, {ay}). Başlangıçtan çıkan siyah ok."
+  b:
+    baslik: İkinci vektör b
+    metin: "b = ({bx}, {by}). O da başlangıçtan çıkıyor."
+  kaydir:
+    baslik: b'yi a'nın ucuna taşı
+    metin: "Ok kaydırılınca vektör değişmez, yalnızca başladığı yer değişir. b'yi a'nın ucuna koyunca iki ok uç uca dizilir."
+  toplam:
+    baslik: a + b
+    metin: "Başlangıçtan zincirin son ucuna giden kırmızı ok toplamdır: ({ax} + {bx}, {ay} + {by}) = ({tx}, {ty}). Bileşenler kendi aralarında toplanır."
+  olcek:
+    baslik: "a'yı {k} ile çarp"
+    metin: "Sayıyla çarpınca ok aynı doğru üzerinde kalır, yalnızca boyu {k} katına çıkar: ({kax}, {kay}). Sayı negatifse ok ters döner."
+  ozet:
+    baslik: Neden önemli
+    metin: "Bir sinir ağında katmana giren her değer bir vektördür. Ağ bu vektörleri ağırlıklarla çarpıp topluyor; bu iki işlem her şeyin temeli."
+hesap:
+  - "a + b = ({ax} + {bx}, {ay} + {by}) = ({tx}, {ty})"
+  - "k · a = ({k} · {ax}, {k} · {ay}) = ({kax}, {kay})"
+girdiler:
+  bx:
+    etiket: b'nin birinci bileşeni
+    ipucu: −3 ile 4 arasında.
+  by:
+    etiket: b'nin ikinci bileşeni
+    ipucu: −2 ile 3 arasında.
+  k:
+    etiket: Çarpan, k
+    ipucu: −1 ile 2,5 arasında. Negatif bir çarpan oku ters çevirir.
+uyarilar:
+  negatif: Çarpan negatif, bu yüzden ölçeklenen ok ters yöne dönüyor.
+  sifir: Çarpan sıfır. Ölçeklenen ok tek bir noktaya, sıfır vektörüne iniyor.
+etiketler:
+  a: a
+  b: b
+  t: a + b
+  ka: "{k} · a"
+cozumluSoru:
+  soru: a = (2, −1) ve b = (−1, 3) ise 2a + b kaçtır?
+  adimlar:
+    - Önce 2a bulunur, iki bileşen de 2 ile çarpılır, 2a = (4, −2).
+    - Sonra b eklenir, bileşenler ayrı ayrı toplanır, (4 + (−1), −2 + 3).
+    - Sonuç (3, 1).
+  cevap: 2a + b = (3, 1).
+sorular:
+  - soru: a + b ile b + a aynı vektör müdür?
+    secenekler:
+      - Evet, toplama sırası sonucu değiştirmez
+      - Hayır, uç uca dizme sırası değişince sonuç değişir
+    dogru: 0
+    aciklama: Bileşenler sayı olarak toplanır ve sayılarda sıra fark etmez. Uç uca dizilen iki yol da aynı noktaya varır.
+  - soru: a vektörü −1 ile çarpılırsa ne olur?
+    secenekler:
+      - Boyu sıfır olur
+      - Aynı boyda ama ters yöne bakan bir ok olur
+      - Boyu iki katına çıkar
+    dogru: 1
+    aciklama: Her bileşenin işareti değişir. Ok aynı doğru üzerinde kalır ama ters yöne döner.
+  - soru: Bir sinir ağında bu iki işlem nerede kullanılır?
+    secenekler:
+      - Yalnızca çıktıyı ekrana yazarken
+      - Girdiler ağırlıklarla çarpılıp toplanırken
+      - Hiç kullanılmaz
+    dogru: 1
+    aciklama: Bir nöron girdilerini ağırlıklarla ölçekler ve toplar. Vektör toplama ve ölçekleme bunun ta kendisidir.
+kaynaklar:
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.1"
+    baslik: Scalars, Vectors, Matrices and Tensors
+---

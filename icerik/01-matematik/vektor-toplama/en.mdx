@@ -1,0 +1,80 @@
+---
+baslik: How to add vectors and multiply them by a number
+terim: Vector addition and scalar multiplication
+karsilik: Vector addition and scaling
+tanim: Two vectors are added component by component; multiplying a vector by a number multiplies each of its components by that number.
+zorluk: kolay
+sure: 6
+adimlar:
+  a:
+    baslik: The first vector a
+    metin: "a = ({ax}, {ay}). The black arrow that leaves the origin."
+  b:
+    baslik: The second vector b
+    metin: "b = ({bx}, {by}). It also leaves the origin."
+  kaydir:
+    baslik: Move b to the tip of a
+    metin: "Moving an arrow does not change the vector, only where it starts. With b placed at the tip of a, the two arrows line up tip to tail."
+  toplam:
+    baslik: a + b
+    metin: "The red arrow from the origin to the end of the chain is the sum: ({ax} + {bx}, {ay} + {by}) = ({tx}, {ty}). The components add up among themselves."
+  olcek:
+    baslik: "Multiply a by {k}"
+    metin: "Multiplied by a number, the arrow stays on the same line and only its length becomes {k} times as long: ({kax}, {kay}). A negative number flips the arrow."
+  ozet:
+    baslik: Why it matters
+    metin: "Every value that enters a layer of a neural network is a vector. The network multiplies these vectors by weights and adds them up; these two operations are the base of everything."
+hesap:
+  - "a + b = ({ax} + {bx}, {ay} + {by}) = ({tx}, {ty})"
+  - "k · a = ({k} · {ax}, {k} · {ay}) = ({kax}, {kay})"
+girdiler:
+  bx:
+    etiket: First component of b
+    ipucu: Between −3 and 4.
+  by:
+    etiket: Second component of b
+    ipucu: Between −2 and 3.
+  k:
+    etiket: Multiplier, k
+    ipucu: Between −1 and 2.5. A negative multiplier flips the arrow.
+uyarilar:
+  negatif: The multiplier is negative, so the scaled arrow points the other way.
+  sifir: The multiplier is zero. The scaled arrow shrinks to a single point, the zero vector.
+etiketler:
+  a: a
+  b: b
+  t: a + b
+  ka: "{k} · a"
+cozumluSoru:
+  soru: If a = (2, −1) and b = (−1, 3), what is 2a + b?
+  adimlar:
+    - First find 2a by multiplying both components by 2, 2a = (4, −2).
+    - Then add b component by component, (4 + (−1), −2 + 3).
+    - The result is (3, 1).
+  cevap: 2a + b = (3, 1).
+sorular:
+  - soru: Are a + b and b + a the same vector?
+    secenekler:
+      - Yes, the order of addition does not change the result
+      - No, changing the order of the chain changes the result
+    dogru: 0
+    aciklama: The components are added as numbers, and order does not matter for numbers. Both tip-to-tail paths reach the same point.
+  - soru: What happens when a is multiplied by −1?
+    secenekler:
+      - Its length becomes zero
+      - It becomes an arrow of the same length pointing the opposite way
+      - Its length doubles
+    dogru: 1
+    aciklama: Every component changes sign. The arrow stays on the same line but turns around.
+  - soru: Where does a neural network use these two operations?
+    secenekler:
+      - Only when printing the output
+      - When the inputs are multiplied by weights and added up
+      - Nowhere
+    dogru: 1
+    aciklama: A neuron scales its inputs by weights and adds them up. That is exactly vector scaling and addition.
+kaynaklar:
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.1"
+    baslik: Scalars, Vectors, Matrices and Tensors
+---

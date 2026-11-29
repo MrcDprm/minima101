@@ -1,0 +1,81 @@
+---
+baslik: Nokta çarpım nedir, iki vektörün benzerliğini nasıl ölçer
+terim: Dot product
+karsilik: Nokta çarpım
+tanim: İki vektörün bileşenleri karşılıklı çarpılıp toplanır; sonuç, bir vektörün ötekinin üzerine düşen gölgesi çarpı ötekinin boyudur.
+zorluk: orta
+sure: 7
+adimlar:
+  a:
+    baslik: Birinci vektör a
+    metin: "a = ({ax}, {ay}), boyu {aBoy}."
+  b:
+    baslik: İkinci vektör b
+    metin: "b'nin boyu {boy}, bileşenleri ({bx}, {by})."
+  aci:
+    baslik: Aradaki açı
+    metin: "İki ok arasında {aci} derecelik bir açı var. Nokta çarpım bu açının iki vektörün ne kadar aynı yöne baktığını söyleyen bir ölçüsüdür."
+  golge:
+    baslik: b'nin a üzerindeki gölgesi
+    metin: "b'nin ucundan a'nın doğrultusuna dik inince bir gölge oluşur. Gölgenin boyu {golge}: b'nin a yönündeki payı."
+  carpim:
+    baslik: Gölge çarpı a'nın boyu
+    metin: "a · b = |a| · gölge = {aBoy} · {golge} = {ab}. Bileşenlerle de aynı sonuç çıkar: {ax} · {bx} + {ay} · {by}."
+  isaret:
+    baslik: İşaret ne anlatıyor
+    metin: "Açı 90 dereceden küçükse çarpım pozitif, büyükse negatif, tam 90 derecede sıfır. Yapay zekada iki vektörün benzerliği, örneğin iki kelimenin anlamca yakınlığı, böyle ölçülür."
+hesap:
+  - "a · b = ax · bx + ay · by = {ax} · {bx} + {ay} · {by} = {ab}"
+  - "a · b = |a| · |b| · cos θ = {aBoy} · {boy} · cos {aci}° = {ab}"
+girdiler:
+  aci:
+    etiket: Açı, derece
+    ipucu: 0 ile 180 arasında.
+  boy:
+    etiket: b'nin boyu
+    ipucu: 1 ile 3,5 arasında.
+uyarilar:
+  dik: Açı tam 90 derece. Gölge sıfıra iniyor ve nokta çarpım 0; bu iki vektör birbirine diktir.
+  negatif: Açı 90 dereceden büyük. Gölge a'nın tersine düşüyor ve nokta çarpım negatif.
+etiketler:
+  a: a
+  b: b
+  aci: "θ = {aci}°"
+  golge: "gölge = {golge}"
+cozumluSoru:
+  soru: a = (2, 1) ve b = (1, 3) için a · b kaçtır? Aradaki açı 90 dereceden küçük müdür?
+  adimlar:
+    - Bileşenler karşılıklı çarpılır, 2 · 1 = 2 ve 1 · 3 = 3.
+    - Çarpımlar toplanır, 2 + 3 = 5.
+    - Sonuç pozitif olduğu için cos θ pozitif, yani açı 90 dereceden küçüktür.
+  cevap: a · b = 5, açı 90 dereceden küçük.
+sorular:
+  - soru: İki vektörün nokta çarpımı 0 ise ne söylenebilir?
+    secenekler:
+      - Aynı yöne bakıyorlar
+      - Birbirlerine dikler
+      - İkisinin boyu da sıfır
+    dogru: 1
+    aciklama: cos 90° = 0 olduğu için dik iki vektörün nokta çarpımı sıfırdır. Boyu sıfır olan bir vektör de 0 verir ama bu tek açıklama değildir.
+  - soru: Açı 0 derece iken a · b neye eşittir?
+    secenekler:
+      - "|a| · |b|"
+      - "0"
+      - −|a| · |b|
+    dogru: 0
+    aciklama: cos 0° = 1. İki vektör aynı yöne baktığında gölge b'nin tamamıdır ve çarpım boylarının çarpımı olur.
+  - soru: Bir nöron girdileriyle ağırlıklarını nasıl birleştirir?
+    secenekler:
+      - Girdi vektörü ile ağırlık vektörünün nokta çarpımını alır
+      - Girdileri sıralar
+      - En büyük girdiyi seçer
+    dogru: 0
+    aciklama: Nöronun toplamı, girdi vektörüyle ağırlık vektörünün nokta çarpımıdır. Ağırlıklar hangi girdinin ne kadar sayılacağını belirler.
+kaynaklar:
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.2"
+    baslik: Multiplying Matrices and Vectors
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "3.2"
+    baslik: Inner Products
+---
