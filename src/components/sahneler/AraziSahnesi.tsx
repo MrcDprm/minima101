@@ -88,10 +88,25 @@ interface Props {
   readonly frame: SceneState;
   readonly baslik: string;
   readonly etiketler: Readonly<Record<string, string>>;
+  // Dar ekranda kamera sahnenin bir bölümüne yaklaşır; başlık ve grafik sahnenin dışında gösterilir.
+  readonly dar?: boolean;
+}
+
+// Telefonda görünen pencere: arazinin bir bölümü. Yazılar bu pencerede okunur boyda kalır.
+export const DAR_PENCERE = { genislik: 400, y: 92, yukseklik: 228 } as const;
+
+// Kamera topu takip eder; top bayrağa yakınsa ikisini birlikte gösterir. Geçiş sürekli olsun diye
+// uzaklık arttıkça orta nokta yavaşça topa kayar.
+export function kameraX(topX: number | null, bayrakX: number): number {
+  const hedef = topX ?? bayrakX;
+  const uzaklik = Math.abs(hedef - bayrakX);
+  const pay = Math.min(1, Math.max(0, (400 - uzaklik) / 200)) * 0.5;
+  const odak = hedef + (bayrakX - hedef) * pay;
+  return Math.min(SAHNE.genislik - DAR_PENCERE.genislik, Math.max(0, odak - DAR_PENCERE.genislik / 2));
 }
 
 // Kayıp vadisinin kesiti: katmanlı toprak, dipte bayrak, top, teğet, geçilen adımların izi ve köşede kayıp grafiği.
-export default function AraziSahnesi({ arazi, frame, baslik, etiketler }: Props) {
+export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = false }: Props) {
   const o = useMemo(() => olcekOf(arazi), [arazi]);
   const f = useMemo(() => fonksiyonOf(arazi), [arazi]);
   const katmanlar = useMemo(() => KATMAN_KAYMASI.map((dy) => kesitYolu(o, f, SAHNE, dy)), [o, f]);
@@ -118,9 +133,12 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler }: Props)
   const gy = (k: number) => g.y + g.yukseklik - 10 - (Math.min(Math.max(k, 0), ust) / ust) * (g.yukseklik - 32);
 
   const { fx, fy } = bayrakYeri(o, f, dip);
+  const gorunum = dar
+    ? `${kameraX(merkez?.x ?? null, fx).toFixed(1)} ${DAR_PENCERE.y} ${DAR_PENCERE.genislik} ${DAR_PENCERE.yukseklik}`
+    : `0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`;
 
   return (
-    <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="arazi-sahnesi">
+    <svg viewBox={gorunum} role="img" aria-label={baslik} className="arazi-sahnesi">
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
       <path
         d="M0 170 C120 124 220 146 300 156 C400 168 470 116 590 124 C700 132 790 158 880 144 L880 320 L0 320Z"
@@ -171,11 +189,13 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler }: Props)
         </g>
       )}
 
-      <text x={BOLGE.baslik.x} y={BOLGE.baslik.y + 22} className="sahne-basligi">
-        {baslik}
-      </text>
+      {!dar && (
+        <text x={BOLGE.baslik.x} y={BOLGE.baslik.y + 22} className="sahne-basligi">
+          {baslik}
+        </text>
+      )}
 
-      <g>
+      <g display={dar ? 'none' : undefined}>
         <rect x={g.x} y={g.y} width={g.genislik} height={g.yukseklik} rx={6} fill={RENK.levha} stroke={RENK.murekkep} strokeWidth={1.3} />
         <text x={g.x + 10} y={g.y + 17} className="sahne-etiketi">
           {etiketler['grafik'] ?? ''}

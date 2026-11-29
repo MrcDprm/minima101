@@ -1,0 +1,87 @@
+---
+baslik: What gradient descent is and how it works
+terim: Gradient descent
+karsilik: Gradient descent
+tanim: A method that lowers the loss by changing a weight in small steps against the slope of the loss.
+zorluk: orta
+sure: 8
+adimlar:
+  baslangic:
+    baslik: The ball starts somewhere random
+    metin: "The weight starts at w = {w} and the loss there is {kayip}. The goal is to reach the bottom of the valley, where the loss is lowest."
+  egim:
+    baslik: Measure the slope
+    metin: "The slope of the loss at this point is {grad}. A negative slope means the valley goes down to the right, a positive one to the left. The red arrow runs parallel to the surface and points the way down."
+  duz:
+    baslik: The slope is almost flat
+    metin: "The slope of the loss at this point is {grad}, very close to zero. The ball started right next to the bottom, so the steps will be short from the start."
+  adim:
+    baslik: Take a step against the slope
+    metin: "The new w is the old one minus the learning rate times the slope: {wOnce} − {lr} · ({gOnce}) = {wYeni}. The loss is now {kayip}."
+  tekrar:
+    baslik: "Step {adim}"
+    metin: "The same two moves repeat: measure the slope, step against it. Now w = {w} and the loss is {kayip}. As the slope shrinks the steps get shorter, and near the bottom the arrow is hidden."
+  dip:
+    baslik: The ball reached the bottom
+    metin: "After {adim} steps w = {w} and the loss is {kayip}. The slope is almost zero and so are the steps. Learning stops here."
+  kacti:
+    baslik: The ball flew out of the valley
+    metin: "A learning rate of {lr} is too large for this loss. Every step jumps over the bottom and lands higher on the other side, so the loss grows with each step."
+  yavas:
+    baslik: The ball has not reached the bottom yet
+    metin: "After {adim} steps w = {w} and the loss is still {kayip}. With a small learning rate the steps stay short and it takes more of them to reach the bottom."
+hesap:
+  - "slope = 2 · (w − 3) = 2 · ({wOnce} − 3) = {gOnce}"
+  - "new w = w − lr · slope = {wOnce} − {lr} · ({gOnce}) = {wYeni}"
+girdiler:
+  lr:
+    etiket: Learning rate, lr
+    ipucu: Between 0.01 and 1.1. Above 1 the ball flies out of the valley.
+  w0:
+    etiket: Starting point, w
+    ipucu: Between −2 and 8. Picks which side of the valley to start from.
+uyarilar:
+  buyuk: The learning rate is above 1. For this loss every step overshoots the bottom and the ball moves further away.
+  zikzak: The learning rate is above 0.5. The ball bounces from one side of the bottom to the other on the way down.
+  kucuk: The learning rate is small. Eight steps are not enough to reach the bottom.
+etiketler:
+  dip: lowest loss
+  grafik: loss, step by step
+cozumluSoru:
+  soru: The loss is L(w) = (w − 3)² + 0.5, the starting point is w = 5 and the learning rate is 0.25. What is w after the first two steps of gradient descent?
+  adimlar:
+    - The slope is L′(w) = 2(w − 3). At w = 5 the slope is 2 · 2 = 4.
+    - First step, w = 5 − 0.25 · 4 = 4.
+    - At w = 4 the slope is 2 · 1 = 2.
+    - Second step, w = 4 − 0.25 · 2 = 3.5.
+  cevap: w = 3.5. Each step halves the distance to the bottom, because 1 − 2 · 0.25 = 0.5.
+sorular:
+  - soru: If the slope is positive, how does gradient descent change w?
+    secenekler:
+      - It increases w
+      - It decreases w
+      - It leaves w unchanged
+    dogru: 1
+    aciklama: The step goes against the slope, new w = w − lr · slope. A positive slope makes w smaller.
+  - soru: What can happen if the learning rate is too large?
+    secenekler:
+      - The ball reaches the bottom more slowly
+      - The ball overshoots the bottom and bounces between the sides or moves away
+      - The loss function changes
+    dogru: 1
+    aciklama: Large steps overshoot the bottom. For this function, once lr passes 1 every step lands further from the bottom and the loss grows.
+  - soru: The learning rate is fixed, so why do the steps get shorter near the bottom?
+    secenekler:
+      - The learning rate is reduced at every step
+      - The step size is proportional to the slope, and the slope approaches zero at the bottom
+      - The loss becomes negative
+    dogru: 1
+    aciklama: The step size is lr times the slope. Near the bottom the slope shrinks, and the step shrinks with it.
+kaynaklar:
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "4.3"
+    baslik: Gradient-Based Optimization
+  - eser: Prince, Understanding Deep Learning, MIT Press, 2023
+    bolum: "6.1"
+    baslik: Gradient descent
+---

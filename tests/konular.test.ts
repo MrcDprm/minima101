@@ -1,4 +1,4 @@
-import { resolveStates } from '@root101/cekirdek';
+import { resolveStates, translationDiff } from '@root101/cekirdek';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -26,6 +26,10 @@ function ucGirdiler(konu: Konu): Record<string, number>[] {
 
 describe.each(YAZILMIS.map((y) => [y.yol, y] as const))('%s', (_, { klasor, yol, konu }) => {
   const metin = metniOku(klasor, 'tr');
+
+  it('İngilizce metin Türkçeyle aynı yapıda ve eksiksiz', () => {
+    expect(translationDiff(metin, metniOku(klasor, 'en'))).toEqual([]);
+  });
 
   it('yolda kayıtlı, ünite sırası tutuyor; ön koşul ve ilgili konular yolda var', () => {
     expect(konuBul(yol)?.sira).toBe(konu.sira);

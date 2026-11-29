@@ -1,6 +1,6 @@
 import type { Timeline } from '@root101/cekirdek';
 import { useStepPlayer } from '@root101/cekirdek/react';
-import { useId, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import AraziSahnesi, { type AraziVerisi } from '@/components/sahneler/AraziSahnesi.tsx';
 import { doldur } from '@/lib/bicim.ts';
 import { adimAnahtari, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
@@ -33,11 +33,28 @@ interface Props {
   readonly colab: string;
 }
 
+// Oynatıcı dar bir alana sığıyorsa, örneğin telefonda, sahne yaklaşır.
+const DAR_GENISLIK = 640;
+
+function useDar(ref: { current: HTMLElement | null }): boolean {
+  const [dar, setDar] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const gozlemci = new ResizeObserver(([g]) => setDar((g?.contentRect.width ?? Infinity) < DAR_GENISLIK));
+    gozlemci.observe(el);
+    return () => gozlemci.disconnect();
+  }, [ref]);
+  return dar;
+}
+
 // Hesaplanan bir konunun oynatıcısı: sahne, adım açıklaması, kontroller, kod paneli, hesap kutusu ve kendin dene.
 export default function KonuOynatici(props: Props) {
   const { konuKlasoru, dil, sahneBasligi, arazi, girdiler, kod, metin, colab } = props;
   const ui = UI[dil];
   const kimlik = useId();
+  const kok = useRef<HTMLElement | null>(null);
+  const dar = useDar(kok);
   const varsayilan = Object.fromEntries(girdiler.map((g) => [g.id, g.varsayilan]));
   const [girdi, setGirdi] = useState<Record<string, number>>(varsayilan);
   const [taslak, setTaslak] = useState<Record<string, string>>(
@@ -85,10 +102,15 @@ export default function KonuOynatici(props: Props) {
   }
 
   return (
-    <section className="oynatici" tabIndex={0} onKeyDown={onKeyDown} aria-label={sahneBasligi}>
+    <section ref={kok} className="oynatici" tabIndex={0} onKeyDown={onKeyDown} aria-label={sahneBasligi}>
+      {dar && (
+        <p className="sahne-basligi-dar" aria-hidden="true">
+          {baslik}
+        </p>
+      )}
       <div className="levha">
         <div className="ic">
-          <AraziSahnesi arazi={arazi} frame={frame} baslik={baslik} etiketler={metin.etiketler} />
+          <AraziSahnesi arazi={arazi} frame={frame} baslik={baslik} etiketler={metin.etiketler} dar={dar} />
         </div>
       </div>
 

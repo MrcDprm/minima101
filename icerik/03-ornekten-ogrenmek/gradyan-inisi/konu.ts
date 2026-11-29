@@ -78,6 +78,7 @@ export default konuTanimla({
     { id: 'w0', min: -2, max: 8, adim: 0.1, varsayilan: -1 },
   ],
   uret,
+  defter: { hesapla: (g) => inis(g['w0'] ?? -1, g['lr'] ?? 0.2) },
   kod: {
     sifirdan: {
       kutuphane: 'Python',
