@@ -42,6 +42,12 @@ export const UI = {
     adimSayisi: '{n} adım',
     unite: 'Ünite {n}',
     adimAdim: 'Adım adım',
+    kaynaklar: 'Kaynaklar',
+    sekmeKisa: { kod: 'Kod', hesap: 'Hesap', dene: 'Dene', cozum: 'Çözüm', sina: 'Sına', kaynak: 'Kaynak' },
+    soruSayaci: 'Soru {n} / {toplam}',
+    oncekiSoru: 'Önceki soru',
+    sonrakiSoru: 'Sonraki soru',
+    panel: 'Çalışma paneli',
   },
   en: {
     onceki: 'Previous step',
@@ -83,6 +89,12 @@ export const UI = {
     adimSayisi: '{n} steps',
     unite: 'Unit {n}',
     adimAdim: 'Step by step',
+    kaynaklar: 'Sources',
+    sekmeKisa: { kod: 'Code', hesap: 'Math', dene: 'Try', cozum: 'Worked', sina: 'Quiz', kaynak: 'Sources' },
+    soruSayaci: 'Question {n} of {toplam}',
+    oncekiSoru: 'Previous question',
+    sonrakiSoru: 'Next question',
+    panel: 'Study panel',
   },
 } as const;
 
