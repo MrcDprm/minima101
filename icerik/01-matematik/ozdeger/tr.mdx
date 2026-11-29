@@ -1,0 +1,81 @@
+---
+baslik: Özdeğer ve özvektör nedir, sezgisel anlatım
+terim: Eigenvalues and eigenvectors
+karsilik: Özdeğer ve özvektör
+tanim: Bir matrisin yönünü değiştirmeden yalnızca uzattığı ya da kısalttığı vektörler özvektördür; uzama oranı da özdeğerdir.
+zorluk: orta
+sure: 8
+adimlar:
+  oklar:
+    baslik: Sekiz yöne sekiz ok
+    metin: "Başlangıç noktasından her yöne birer birim ok çıkıyor. Matris M = [[{a}, {s}], [{s}, {d}]] bunların hepsini dönüştürecek."
+  donusum:
+    baslik: Hepsi dönüşüyor
+    metin: "Her ok matrisle çarpılıyor. Okların çoğu hem uzuyor hem de yön değiştiriyor."
+  yon:
+    baslik: Yönünü koruyanlar
+    metin: "Bazı oklar aynı doğru üzerinde kalıyor, yalnızca boyları değişiyor. Bu yönler matrisin kendine ait yönleri."
+  ozvektor:
+    baslik: Özvektörler
+    metin: "Matrisin iki özvektörü var ve bu matriste birbirine dik. Kesik doğrular bu iki yönü gösteriyor: üzerlerindeki her vektör yalnızca uzar ya da kısalır."
+  ozdeger:
+    baslik: Özdeğerler
+    metin: "Birinci yönde vektörler {l1} katına, ikinci yönde {l2} katına çıkıyor. Bu iki sayı matrisin özdeğerleri: λ₁ = {l1}, λ₂ = {l2}."
+  ozet:
+    baslik: Neden önemli
+    metin: "PCA, verinin en çok yayıldığı yönleri özvektörlerle bulur. Matrisi özvektörleriyle görmek, onu iki ayrı yönde yapılan iki uzatma olarak görmektir."
+hesap:
+  - "λ = (a + d) / 2 ± √(((a − d) / 2)² + s²)"
+  - "λ₁ = {l1}, λ₂ = {l2}"
+  - "M · e₁ = λ₁ · e₁, M · e₂ = λ₂ · e₂"
+girdiler:
+  a:
+    etiket: a, sol üst
+    ipucu: 0,3 ile 1,6 arasında.
+  s:
+    etiket: s, köşegenin dışındaki iki sayı
+    ipucu: −0,8 ile 0,8 arasında. Matris simetrik kalır.
+  d:
+    etiket: d, sağ alt
+    ipucu: 0,3 ile 1,6 arasında.
+uyarilar:
+  esit: İki özdeğer eşit. Matris her yönü aynı oranda uzatıyor, bu yüzden her vektör bir özvektör.
+etiketler:
+  l1: "λ₁ = {l1}"
+  l2: "λ₂ = {l2}"
+cozumluSoru:
+  soru: M = [[3, 0], [0, 1]] matrisinin özdeğerleri ve özvektörleri nedir?
+  adimlar:
+    - M, (1, 0) vektörünü (3, 0) vektörüne götürür. Yön aynı, boy 3 katı.
+    - M, (0, 1) vektörünü (0, 1) vektörüne götürür. Yön de boy da aynı.
+    - Köşegen bir matrisin özvektörleri eksenlerdir, özdeğerleri köşegendeki sayılardır.
+  cevap: Özdeğerler 3 ve 1, özvektörler (1, 0) ve (0, 1).
+sorular:
+  - soru: Bir vektörün özvektör olması ne demektir?
+    secenekler:
+      - Matris onu yalnızca uzatır ya da kısaltır, yönünü değiştirmez
+      - Matris onu sıfıra götürür
+      - Matris onu 90 derece döndürür
+    dogru: 0
+    aciklama: M · v = λ · v. Sonuç aynı doğru üzerinde kalır, yalnızca λ ile ölçeklenir.
+  - soru: Özdeğer negatif olursa özvektöre ne olur?
+    secenekler:
+      - Aynı doğru üzerinde kalır ama ters yöne döner
+      - Kaybolur
+      - Yönü 45 derece döner
+    dogru: 0
+    aciklama: Negatif bir sayıyla ölçeklenen vektör aynı doğru üzerinde ters yöne bakar.
+  - soru: Düzlemi 90 derece döndüren bir matrisin gerçek bir özvektörü var mıdır?
+    secenekler:
+      - Hayır, her vektörün yönü değişir
+      - Evet, her vektör özvektördür
+    dogru: 0
+    aciklama: Döndürme sıfır dışındaki her vektörün yönünü değiştirir. Bu yüzden gerçek sayılarda özvektörü yoktur.
+kaynaklar:
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "4.2"
+    baslik: Eigenvalues and Eigenvectors
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.7"
+    baslik: Eigendecomposition
+---

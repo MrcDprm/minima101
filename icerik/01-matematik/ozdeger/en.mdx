@@ -1,0 +1,81 @@
+---
+baslik: Eigenvalues and eigenvectors, an intuitive explanation
+terim: Eigenvalues and eigenvectors
+karsilik: Eigenvalues and eigenvectors
+tanim: The vectors a matrix only stretches or shrinks without turning are its eigenvectors; the stretch factor is the eigenvalue.
+zorluk: orta
+sure: 8
+adimlar:
+  oklar:
+    baslik: Eight arrows in eight directions
+    metin: "A unit arrow leaves the origin in every direction. The matrix M = [[{a}, {s}], [{s}, {d}]] will transform all of them."
+  donusum:
+    baslik: All of them transform
+    metin: "Every arrow is multiplied by the matrix. Most arrows both stretch and change direction."
+  yon:
+    baslik: The ones that keep their direction
+    metin: "Some arrows stay on the same line and only their length changes. These are the matrix's own directions."
+  ozvektor:
+    baslik: Eigenvectors
+    metin: "The matrix has two eigenvectors, and for this matrix they are perpendicular. The dashed lines show the two directions: any vector on them only stretches or shrinks."
+  ozdeger:
+    baslik: Eigenvalues
+    metin: "Along the first direction vectors become {l1} times longer, along the second {l2} times. These two numbers are the eigenvalues: λ₁ = {l1}, λ₂ = {l2}."
+  ozet:
+    baslik: Why it matters
+    metin: "PCA finds the directions in which data spreads the most using eigenvectors. Seeing a matrix through its eigenvectors means seeing it as two stretches in two separate directions."
+hesap:
+  - "λ = (a + d) / 2 ± √(((a − d) / 2)² + s²)"
+  - "λ₁ = {l1}, λ₂ = {l2}"
+  - "M · e₁ = λ₁ · e₁, M · e₂ = λ₂ · e₂"
+girdiler:
+  a:
+    etiket: a, top left
+    ipucu: Between 0.3 and 1.6.
+  s:
+    etiket: s, the two numbers off the diagonal
+    ipucu: Between −0.8 and 0.8. The matrix stays symmetric.
+  d:
+    etiket: d, bottom right
+    ipucu: Between 0.3 and 1.6.
+uyarilar:
+  esit: The two eigenvalues are equal. The matrix stretches every direction by the same factor, so every vector is an eigenvector.
+etiketler:
+  l1: "λ₁ = {l1}"
+  l2: "λ₂ = {l2}"
+cozumluSoru:
+  soru: What are the eigenvalues and eigenvectors of M = [[3, 0], [0, 1]]?
+  adimlar:
+    - M takes (1, 0) to (3, 0). Same direction, three times the length.
+    - M takes (0, 1) to (0, 1). Same direction and same length.
+    - The eigenvectors of a diagonal matrix are the axes and its eigenvalues are the numbers on the diagonal.
+  cevap: The eigenvalues are 3 and 1, the eigenvectors (1, 0) and (0, 1).
+sorular:
+  - soru: What does it mean for a vector to be an eigenvector?
+    secenekler:
+      - The matrix only stretches or shrinks it, without changing its direction
+      - The matrix sends it to zero
+      - The matrix rotates it by 90 degrees
+    dogru: 0
+    aciklama: M · v = λ · v. The result stays on the same line and is only scaled by λ.
+  - soru: What happens to an eigenvector if its eigenvalue is negative?
+    secenekler:
+      - It stays on the same line but points the other way
+      - It disappears
+      - Its direction turns by 45 degrees
+    dogru: 0
+    aciklama: A vector scaled by a negative number points the opposite way on the same line.
+  - soru: Does a matrix that rotates the plane by 90 degrees have a real eigenvector?
+    secenekler:
+      - No, every vector changes direction
+      - Yes, every vector is an eigenvector
+    dogru: 0
+    aciklama: A rotation changes the direction of every nonzero vector, so it has no eigenvector among real numbers.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "4.2"
+    baslik: Eigenvalues and Eigenvectors
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.7"
+    baslik: Eigendecomposition
+---
