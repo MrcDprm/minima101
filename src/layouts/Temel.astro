@@ -19,6 +19,7 @@ const site = Astro.site ?? new URL('https://minima101.miracdeprem.com');
 const tam = (yol: string) => new URL(yol, site).href;
 const oteki = lang === 'tr' ? 'en' : 'tr';
 const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
+const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
 ---
 
 <!doctype html>
@@ -45,14 +46,39 @@ const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
   </head>
   <body class={masa ? 'masa-sayfasi' : undefined}>
     <header class="ust">
+      {
+        masa && (
+          <button type="button" class="konular-dugmesi" aria-controls="konu-agaci" aria-expanded="false" data-agac-ac>
+            {KONULAR[lang]}
+          </button>
+        )
+      }
       <a href={lang === 'tr' ? '/' : '/en'} class="marka">Minima 101</a>
       <a href={diger[oteki]} hreflang={oteki} lang={oteki} class="dil">{DIL_ADI[oteki]}</a>
     </header>
     <slot />
-    <footer class="alt-bilgi">© <span id="yil">2026</span> Miraç Deprem</footer>
+    {!masa && <footer class="alt-bilgi">© <span data-yil>2026</span> Miraç Deprem</footer>}
     <script>
-      const yil = document.getElementById('yil');
-      if (yil) yil.textContent = String(new Date().getFullYear());
+      // Alt bilgideki yıl sayfanın açıldığı yıldan gelir; konu sayfasında bu satır konu ağacının altındadır.
+      for (const yil of document.querySelectorAll('[data-yil]')) yil.textContent = String(new Date().getFullYear());
+
+      // Dar ekranda konu ağacı soldan açılan bir paneldir. Esc, perde ya da kapat düğmesi kapatır.
+      const agac = document.getElementById('konu-agaci');
+      const ac = document.querySelector<HTMLButtonElement>('[data-agac-ac]');
+      const perde = document.querySelector<HTMLElement>('.agac-perdesi');
+      const ayarla = (acik: boolean) => {
+        if (!agac || !ac) return;
+        agac.dataset['acik'] = String(acik);
+        ac.setAttribute('aria-expanded', String(acik));
+        if (perde) perde.hidden = !acik;
+        if (acik) agac.querySelector<HTMLElement>('[aria-current="page"], a, summary')?.focus();
+        else ac.focus();
+      };
+      ac?.addEventListener('click', () => ayarla(agac?.dataset['acik'] !== 'true'));
+      for (const k of document.querySelectorAll('[data-agac-kapat]')) k.addEventListener('click', () => ayarla(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && agac?.dataset['acik'] === 'true') ayarla(false);
+      });
     </script>
   </body>
 </html>

@@ -5,7 +5,7 @@ export default konuTanimla({
   unite: 'arama',
   slug: 'sezgisel',
   sira: 6,
-  sahne: { tur: 'labirent' },
+  sahne: { tur: 'labirent', sayi: 'h' },
   onKosul: ["arama/uniform-cost"],
   ilgili: ["arama/a-yildiz"],
   girdiler: [{ id: 'harita', min: 1, max: 3, adim: 1, varsayilan: 2 }],

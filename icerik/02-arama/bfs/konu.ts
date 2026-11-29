@@ -5,7 +5,7 @@ export default konuTanimla({
   unite: 'arama',
   slug: 'bfs',
   sira: 3,
-  sahne: { tur: 'labirent' },
+  sahne: { tur: 'labirent', sayi: 'adim' },
   onKosul: ["arama/arama-problemi"],
   ilgili: ["arama/dfs", "arama/uniform-cost"],
   girdiler: [{ id: 'harita', min: 1, max: 3, adim: 1, varsayilan: 1 }],

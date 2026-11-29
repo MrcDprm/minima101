@@ -8,24 +8,31 @@ sure: 8
 adimlar:
   kare:
     baslik: The whole population is a square
+    kisa: "Population"
     metin: "The area of the square is 1, that is everyone. The area of each region will be the probability that a randomly chosen person falls into it."
   hasta:
     baslik: The sick and the healthy
+    kisa: "The sick"
     metin: "A share of {p} of people are sick. The square splits at this ratio: the sick on the left, the healthy on the right."
   dp:
     baslik: The test on the sick
+    kisa: "True positive"
     metin: "The test catches {duy} of the sick. The red area is the true positives: p · sensitivity = {dogru}."
   yp:
     baslik: The test on the healthy
+    kisa: "False positive"
     metin: "The test also wrongly says positive to {yp} of the healthy. The blue area is the false positives: {yanlis}."
   pozitif:
     baslik: Those who test positive
+    kisa: "Positives"
     metin: "Someone who tests positive is in either the red or the blue area. From now on we only look at these two areas."
   bayes:
     baslik: Is someone who tests positive really sick
+    kisa: "Bayes"
     metin: "The probability is the red area over the sum of both areas: {dogru} / ({dogru} + {yanlis}) = {sonsal}."
   ozet:
     baslik: Why it matters
+    kisa: "Summary"
     metin: "When evidence arrives, belief is updated. The Naive Bayes classifier updates the probability that an email is spam with exactly this rule as it sees each word."
 hesap:
   - "true positive = p · sensitivity = {p} · {duy} = {dogru}"

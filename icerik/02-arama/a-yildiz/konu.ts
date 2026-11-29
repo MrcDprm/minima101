@@ -5,7 +5,7 @@ export default konuTanimla({
   unite: 'arama',
   slug: 'a-yildiz',
   sira: 7,
-  sahne: { tur: 'labirent' },
+  sahne: { tur: 'labirent', sayi: 'f' },
   onKosul: ["arama/uniform-cost", "arama/sezgisel"],
   ilgili: ["arama/bfs", "ornekten-ogrenmek/gradyan-inisi"],
   girdiler: [{ id: 'harita', min: 1, max: 3, adim: 1, varsayilan: 2 }],

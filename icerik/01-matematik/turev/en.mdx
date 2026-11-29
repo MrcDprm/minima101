@@ -8,24 +8,31 @@ sure: 7
 adimlar:
   egri:
     baslik: A curve that rises and falls
+    kisa: "Curve"
     metin: "In some places the curve rises and in others it falls. We want to measure how fast it rises at one point."
   p:
     baslik: Pick a point
+    kisa: "P"
     metin: "Point P is at x = {x}. We are looking for the slope of the curve here."
   q:
     baslik: A second point a little further
+    kisa: "Q"
     metin: "Point Q is h = {h} to the right. Measuring the rise between two points is easy."
   kesen:
     baslik: The line through both points
+    kisa: "Secant"
     metin: "The slope of the dashed line through P and Q is rise over run: {kesenEgim}. It is the average slope of the curve over this interval."
   kucult:
     baslik: "Shrink h: {h}"
+    kisa: "h = {h}"
     metin: "Q moves closer to P and the secant line turns. Its slope is now {kesenEgim}. As h shrinks, this number settles on one value."
   teget:
     baslik: The tangent
+    kisa: "Tangent"
     metin: "As h approaches zero, the secant becomes the tangent that only touches the curve at P. The slope of the tangent is {turev}."
   egim:
     baslik: The derivative
+    kisa: "Derivative"
     metin: "This number is the derivative of the function at x = {x}: f′({x}) = {turev}. Positive means the curve rises there, negative means it falls, zero means a peak or a dip."
 hesap:
   - "slope ≈ (f(x + h) − f(x)) / h = ({fxh} − {fx0}) / {h} = {kesenEgim}"

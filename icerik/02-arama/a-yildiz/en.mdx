@@ -8,15 +8,19 @@ sure: 8
 adimlar:
   baslangic:
     baslik: "The maze"
+    kisa: "Maze"
     metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. A* will look both back and ahead."
   genislet:
     baslik: "f = g + h: {acilan} cells opened"
+    kisa: "{acilan} cells"
     metin: "The numbers are f: the cost to get here g plus the estimate left to the goal h. A* always opens the cell with the smallest f; cheap paths that lead away from the goal fall behind. {sinir} cells are on the frontier."
   yol:
     baslik: "The cheapest path with less work"
+    kisa: "Path"
     metin: "The path costs {maliyet}, the same as uniform cost. But A* opened only {acilan} cells. The estimate gave the search a direction."
   ozet:
     baslik: "Why it matters"
+    kisa: "Summary"
     metin: "Characters finding their way in games, route planning in map apps and robots moving around use A* or its variants."
 hesap:
   - "f = g + h"

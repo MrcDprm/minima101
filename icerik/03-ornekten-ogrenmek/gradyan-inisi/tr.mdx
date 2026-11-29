@@ -8,27 +8,35 @@ sure: 8
 adimlar:
   baslangic:
     baslik: Top rastgele bir yerden başlar
+    kisa: "Başlangıç"
     metin: "Ağırlık w = {w} değerinden başlıyor ve bu noktada kayıp {kayip}. Amaç, kaybın en düşük olduğu vadinin dibine inmek."
   egim:
     baslik: Eğimi ölç
+    kisa: "Eğim"
     metin: "Kaybın bu noktadaki eğimi {grad}. Eğim negatifse vadi sağa doğru iniyor, pozitifse sola. Kırmızı ok yüzeye paralel ve inilecek yönü gösteriyor."
   duz:
     baslik: Eğim neredeyse düz
+    kisa: "Düz"
     metin: "Kaybın bu noktadaki eğimi {grad}, sıfıra çok yakın. Top dibin hemen yanından başladı, adımlar baştan kısa olacak."
   adim:
     baslik: Eğimin tersine bir adım at
+    kisa: "İlk adım"
     metin: "Yeni w, eskisinden öğrenme oranı çarpı eğim kadar uzakta: {wOnce} − {lr} · ({gOnce}) = {wYeni}. Kayıp {kayip} oldu."
   tekrar:
     baslik: "Adım {adim}"
+    kisa: "Adım {adim}"
     metin: "Aynı iki iş tekrar ediliyor: eğimi ölç, tersine adım at. Şimdi w = {w}, kayıp {kayip}. Eğim küçüldükçe adımlar da kısalıyor; dibe yaklaşınca ok gizlenir."
   dip:
     baslik: Top dibe ulaştı
+    kisa: "Dip"
     metin: "{adim} adımda w = {w} oldu, kayıp {kayip}. Eğim neredeyse sıfır, adımlar da sıfıra yaklaştı. Öğrenme burada durur."
   kacti:
     baslik: Top vadiden fırladı
+    kisa: "Fırladı"
     metin: "Öğrenme oranı {lr} bu kayıp için çok büyük. Her adım dibi aşıp karşı yamaçta daha yükseğe düşüyor ve kayıp her adımda artıyor."
   yavas:
     baslik: Top henüz dibe varmadı
+    kisa: "Yarı yolda"
     metin: "{adim} adımda w = {w} oldu, kayıp hala {kayip}. Öğrenme oranı küçük olunca adımlar kısa kalır ve dibe varmak için daha çok adım gerekir."
 hesap:
   - "eğim = 2 · (w − 3) = 2 · ({wOnce} − 3) = {gOnce}"

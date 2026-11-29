@@ -1,0 +1,68 @@
+---
+import { UI } from '@/i18n/ui.ts';
+import { doldur } from '@/lib/bicim.ts';
+import { YAZILMIS, yazildiMi } from '@/lib/katalog.ts';
+import { konuAdresi, TOPLAM_KONU, UNITELER, type Dil } from '@/lib/yol.ts';
+
+interface Props {
+  dil: Dil;
+  // Şu anki konunun "unite/konu" yolu: ünitesi açık, kendisi vurgulu çizilir.
+  yol: string;
+}
+
+// Solda ünite ve konu ağacı. Geniş ekranda hep açık; 1100 pikselden dar ekranda Konular düğmesiyle soldan açılır.
+// Her ünite bir details: JavaScript olmadan da açılıp kapanır.
+const { dil, yol } = Astro.props;
+const ui = UI[dil];
+const [uniteSlug] = yol.split('/');
+const hazir = YAZILMIS.length;
+const yuzde = Math.round((hazir / TOPLAM_KONU) * 100);
+---
+
+<aside class="konu-agaci" id="konu-agaci" aria-label={ui.konuAgaci} data-acik="false">
+  <div class="agac-ust">
+    <span class="agac-basligi">{ui.konular}</span>
+    <button type="button" class="agac-kapat" data-agac-kapat aria-label={ui.kapat}>×</button>
+  </div>
+  <nav class="agac-listesi">
+    <ol class="uniteler">
+      {
+        UNITELER.map((u) => {
+          const hazirSayi = u.konular.filter((k) => yazildiMi(`${u.slug}/${k.slug}`)).length;
+          return (
+            <li>
+              <details open={u.slug === uniteSlug}>
+                <summary>
+                  <span class="unite-no">{String(u.no).padStart(2, '0')}</span>
+                  <span class="unite-adi">{dil === 'tr' ? u.ad : u.adEn}</span>
+                  <span class="unite-hazir" aria-label={doldur(ui.hazirUzun, { n: hazirSayi, toplam: u.konular.length })}>
+                    {doldur(ui.hazir, { n: hazirSayi, toplam: u.konular.length })}
+                  </span>
+                </summary>
+                <ol class="konular">
+                  {u.konular.map((k) => {
+                    const kYol = `${u.slug}/${k.slug}`;
+                    const ad = dil === 'tr' ? k.ad : k.adEn;
+                    const adres = konuAdresi(kYol, dil);
+                    if (kYol === yol) return <li><a href={adres} aria-current="page">{ad}</a></li>;
+                    if (yazildiMi(kYol) && adres) return <li><a href={adres}>{ad}</a></li>;
+                    return <li><span class="yazilmadi">{ad}</span></li>;
+                  })}
+                </ol>
+              </details>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+  <div class="agac-alt">
+    <div class="ilerleme">
+      <span>{ui.ilerleme}</span>
+      <span class="ilerleme-sayi">{doldur(ui.ilerlemeSayisi, { n: hazir, toplam: TOPLAM_KONU })}</span>
+    </div>
+    <progress max={TOPLAM_KONU} value={hazir} aria-label={doldur(ui.ilerlemeSayisi, { n: hazir, toplam: TOPLAM_KONU })}>{yuzde}%</progress>
+    <p class="telif">© <span data-yil>2026</span> Miraç Deprem</p>
+  </div>
+</aside>
+<div class="agac-perdesi" data-agac-kapat hidden></div>

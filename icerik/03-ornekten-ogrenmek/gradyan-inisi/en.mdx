@@ -8,27 +8,35 @@ sure: 8
 adimlar:
   baslangic:
     baslik: The ball starts somewhere random
+    kisa: "Start"
     metin: "The weight starts at w = {w} and the loss there is {kayip}. The goal is to reach the bottom of the valley, where the loss is lowest."
   egim:
     baslik: Measure the slope
+    kisa: "Slope"
     metin: "The slope of the loss at this point is {grad}. A negative slope means the valley goes down to the right, a positive one to the left. The red arrow runs parallel to the surface and points the way down."
   duz:
     baslik: The slope is almost flat
+    kisa: "Flat"
     metin: "The slope of the loss at this point is {grad}, very close to zero. The ball started right next to the bottom, so the steps will be short from the start."
   adim:
     baslik: Take a step against the slope
+    kisa: "First step"
     metin: "The new w is the old one minus the learning rate times the slope: {wOnce} − {lr} · ({gOnce}) = {wYeni}. The loss is now {kayip}."
   tekrar:
     baslik: "Step {adim}"
+    kisa: "Step {adim}"
     metin: "The same two moves repeat: measure the slope, step against it. Now w = {w} and the loss is {kayip}. As the slope shrinks the steps get shorter, and near the bottom the arrow is hidden."
   dip:
     baslik: The ball reached the bottom
+    kisa: "Bottom"
     metin: "After {adim} steps w = {w} and the loss is {kayip}. The slope is almost zero and so are the steps. Learning stops here."
   kacti:
     baslik: The ball flew out of the valley
+    kisa: "Flew out"
     metin: "A learning rate of {lr} is too large for this loss. Every step jumps over the bottom and lands higher on the other side, so the loss grows with each step."
   yavas:
     baslik: The ball has not reached the bottom yet
+    kisa: "Halfway"
     metin: "After {adim} steps w = {w} and the loss is still {kayip}. With a small learning rate the steps stay short and it takes more of them to reach the bottom."
 hesap:
   - "slope = 2 · (w − 3) = 2 · ({wOnce} − 3) = {gOnce}"

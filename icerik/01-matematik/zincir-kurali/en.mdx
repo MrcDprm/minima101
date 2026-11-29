@@ -8,21 +8,27 @@ sure: 6
 adimlar:
   carklar:
     baslik: Three meshing gears
+    kisa: "Gears"
     metin: "Gear x turns u, and gear u turns y. u is a function of x, and y is a function of u."
   xu:
     baslik: When x turns once
+    kisa: "x → u"
     metin: "When x turns once, u turns {a} times. That is the rate of change of u with respect to x: du/dx = {a}."
   uy:
     baslik: When u turns once
+    kisa: "u → y"
     metin: "When u turns once, y turns {b} times: dy/du = {b}."
   xy:
     baslik: From x to y
+    kisa: "x → y"
     metin: "When x turns once, y turns {ab} times. That is the product of the two rates: {a} · {b} = {ab}."
   formul:
     baslik: The chain rule
+    kisa: "Rule"
     metin: "dy/dx = dy/du · du/dx. However many gears there are in between, the rates multiply along the chain."
   ag:
     baslik: Why it matters
+    kisa: "Summary"
     metin: "A neural network is functions nested layer by layer. Backpropagation computes the derivative of the loss with respect to every weight with these products, from the end back to the start."
 hesap:
   - "du/dx = {a}"

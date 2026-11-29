@@ -5,7 +5,7 @@ export default konuTanimla({
   unite: 'arama',
   slug: 'dfs',
   sira: 4,
-  sahne: { tur: 'labirent' },
+  sahne: { tur: 'labirent', sayi: null },
   onKosul: ["arama/bfs"],
   ilgili: ["arama/bfs", "arama/kisit-saglama"],
   girdiler: [{ id: 'harita', min: 1, max: 3, adim: 1, varsayilan: 3 }],
