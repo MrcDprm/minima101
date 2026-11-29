@@ -8,15 +8,19 @@ sure: 7
 adimlar:
   baslangic:
     baslik: "An estimate in every cell"
+    kisa: "Estimate"
     metin: "The numbers are h: the Manhattan distance from the cell to the goal, ignoring walls and mud, the sum of horizontal and vertical steps. The real cost cannot be smaller."
   genislet:
     baslik: "Running towards the goal: {acilan} cells opened"
+    kisa: "{acilan} cells"
     metin: "Greedy search only looks at h and opens the cell that looks closest to the goal. It moves fast and opens few cells. {sinir} cells are on the frontier."
   yol:
     baslik: "Fast but possibly expensive"
+    kisa: "Path"
     metin: "The path is {yolUzunlugu} steps and costs {maliyet}. Greedy search did not hesitate to walk through mud, because it never counts the cost of getting here. It opened only {acilan} cells."
   ozet:
     baslik: "Why it matters"
+    kisa: "Summary"
     metin: "A good heuristic keeps the search from spreading in every direction. A* combines this estimate with the g of uniform cost and becomes both fast and cheapest."
 hesap:
   - "h = |row − goal row| + |column − goal column|"

@@ -8,24 +8,31 @@ sure: 8
 adimlar:
   harita:
     baslik: A map of the loss surface
+    kisa: "Map"
     metin: "A loss that depends on two weights: f(w₁, w₂) = w₁² / 4 + w₂². Seen from above, the contour lines are nested ellipses and the darkest region is the bottom."
   nokta:
     baslik: A point on the map
+    kisa: "Point"
     metin: "P = ({w1}, {w2}). The loss at this point is {f}."
   w1:
     baslik: The slope along w₁
+    kisa: "w₁ slope"
     metin: "If w₂ is held still and only w₁ changes, the slope is ∂f/∂w₁ = w₁ / 2 = {g1}. That is a partial derivative."
   w2:
     baslik: The slope along w₂
+    kisa: "w₂ slope"
     metin: "Now w₁ is held still: ∂f/∂w₂ = 2 · w₂ = {g2}. The ellipses are closer together in this direction, so the slope is steeper."
   gradyan:
     baslik: The gradient
+    kisa: "Gradient"
     metin: "Writing the two partial derivatives side by side gives the gradient: ∇f = ({g1}, {g2}). The red arrow points where the loss rises fastest. The arrows are drawn at a quarter of the gradient's length."
   dik:
     baslik: The gradient is perpendicular to the line
+    kisa: "Perpendicular"
     metin: "At every point the gradient is perpendicular to the contour line through it. Walking along the line does not change the loss; walking along the gradient raises it fastest."
   inis:
     baslik: A step the other way
+    kisa: "Descent"
     metin: "Gradient descent steps against the gradient: P′ = ({yw1}, {yw2}), and the loss drops from {f} to {yf}."
 hesap:
   - "∂f/∂w₁ = w₁ / 2 = {g1}"

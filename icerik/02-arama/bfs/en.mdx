@@ -8,15 +8,19 @@ sure: 6
 adimlar:
   baslangic:
     baslik: "The maze"
+    kisa: "Maze"
     metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. BFS ignores the mud and only counts steps."
   genislet:
     baslik: "The wave spreads: {acilan} cells opened"
+    kisa: "{acilan} cells"
     metin: "BFS takes the oldest cell from the queue and adds its neighbours to the back of the queue. The blue rings are the {sinir} cells waiting in the queue. The numbers show how many steps each cell is from the start."
   yol:
     baslik: "A path is found"
+    kisa: "Path"
     metin: "The goal is reached in {yolUzunlugu} steps, the fewest possible. The cost of the path is {maliyet}. In total {acilan} cells were opened."
   ozet:
     baslik: "Why it matters"
+    kisa: "Summary"
     metin: "BFS guarantees the shortest path when every step counts the same: the fewest links between two people in a social network, the solution of a puzzle with the fewest moves."
 hesap:
   - "cells opened = {acilan}"

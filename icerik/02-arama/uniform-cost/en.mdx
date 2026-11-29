@@ -8,15 +8,19 @@ sure: 7
 adimlar:
   baslangic:
     baslik: "The maze"
+    kisa: "Maze"
     metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1."
   genislet:
     baslik: "Growing from the cheapest: {acilan} cells opened"
+    kisa: "{acilan} cells"
     metin: "The priority queue puts the cell with the lowest cost from the start first. The numbers are the cost of the cheapest path found so far to each cell, g. Paths through mud are expensive, so they fall behind. {sinir} cells are on the frontier."
   yol:
     baslik: "The cheapest path"
+    kisa: "Path"
     metin: "The path costs {maliyet} and is {yolUzunlugu} steps long. Taking a few extra steps to avoid the mud is cheaper. {acilan} cells were opened."
   ozet:
     baslik: "Why it matters"
+    kisa: "Summary"
     metin: "In map apps roads differ in length and traffic; this idea finds the cheapest route. Dijkstra’s algorithm does the same job."
 hesap:
   - "cells opened = {acilan}"

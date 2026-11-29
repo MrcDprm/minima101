@@ -8,15 +8,19 @@ sure: 6
 adimlar:
   baslangic:
     baslik: "The maze"
+    kisa: "Maze"
     metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. DFS ignores the mud too."
   genislet:
     baslik: "Going deep: {acilan} cells opened"
+    kisa: "{acilan} cells"
     metin: "DFS opens the cell on top of the stack, the one added last. That is why it keeps going in one direction and backs up at a dead end. {sinir} cells wait on the stack."
   yol:
     baslik: "A path is found"
+    kisa: "Path"
     metin: "The goal is reached in {yolUzunlugu} steps with cost {maliyet}. This may not be the shortest path: DFS stops at the first path it finds. {acilan} cells were opened."
   ozet:
     baslik: "Why it matters"
+    kisa: "Summary"
     metin: "DFS can explore deep trees with little memory. Puzzle solvers, constraint satisfaction and game trees use its idea of backtracking."
 hesap:
   - "cells opened = {acilan}"

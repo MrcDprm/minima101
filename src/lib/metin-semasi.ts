@@ -21,8 +21,9 @@ export const konuMetniSemasi = z.object({
   zorluk: z.enum(['kolay', 'orta', 'zor']),
   // Dakika cinsinden okuma ve izleme süresi.
   sure: z.number().int().min(1).max(60),
-  // Sahnenin üstündeki kısa başlık ve altındaki açıklama, adım anahtarına göre.
-  adimlar: z.record(z.string(), z.object({ baslik: dolu, metin: dolu })),
+  // Adım kartının başlığı ve metni, adım anahtarına göre. kisa, adım çizgisinde ve Sıradaki düğmesinde görünen ad;
+  // yerleri doldurulduktan sonra da kısa kalsın diye 16 karakterle sınırlıdır.
+  adimlar: z.record(z.string(), z.object({ baslik: dolu, kisa: dolu.max(16), metin: dolu })),
   // Hesap kutusunun satırları; yerleri sahnenin değerleriyle dolar.
   hesap: z.array(dolu).min(1),
   // Kendin dene: her girdinin etiketi ve ipucu, uç durum uyarıları.
