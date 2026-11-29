@@ -9,7 +9,8 @@ import { konuMetniSemasi } from '@/lib/metin-semasi';
 import { konuBul, YOL } from '@/lib/yol';
 
 // Mobilde kod paneli yatay kaydırma yapmasın diye sitede gösterilen kod satırı bu sınırı geçemez.
-const KOD_SATIRI = 44;
+// Martian Mono geniş bir yazı tipi: 375 piksel telefonda 38 karakter sığıyor, önizlemede ölçüldü.
+const KOD_SATIRI = 38;
 
 function metniOku(klasor: string, dil: string) {
   const ham = readFileSync(new URL(`../icerik/${klasor}/${dil}.mdx`, import.meta.url), 'utf8');
@@ -18,10 +19,11 @@ function metniOku(klasor: string, dil: string) {
   return konuMetniSemasi.parse(parse(on[1]));
 }
 
-// Girdilerin uç değerleri: her girdinin en küçüğü, en büyüğü ve varsayılanı.
+// Girdilerin uç değerleri: varsayılan, her girdinin tek başına en küçüğü ve en büyüğü, hepsinin birden en küçüğü ve en büyüğü.
 function ucGirdiler(konu: Konu): Record<string, number>[] {
   const v = varsayilanGirdi(konu);
-  return [v, ...konu.girdiler.flatMap((g) => [{ ...v, [g.id]: g.min }, { ...v, [g.id]: g.max }])];
+  const hepsi = (k: 'min' | 'max') => Object.fromEntries(konu.girdiler.map((g) => [g.id, g[k]]));
+  return [v, hepsi('min'), hepsi('max'), ...konu.girdiler.flatMap((g) => [{ ...v, [g.id]: g.min }, { ...v, [g.id]: g.max }])];
 }
 
 describe.each(YAZILMIS.map((y) => [y.yol, y] as const))('%s', (_, { klasor, yol, konu }) => {

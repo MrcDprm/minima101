@@ -30,10 +30,10 @@ const kutu = (b: { x: number; y: number; genislik: number; yukseklik: number }) 
 const daire = (x: number, y: number, r: number): Vec2[] =>
   Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), y + r * Math.sin((i * Math.PI) / 8)] as Vec2);
 
-const araziKonulari = YAZILMIS.filter((y) => y.konu.sahne === 'arazi');
+const araziKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'arazi' ? [{ ...y, tanim: y.konu.sahne.arazi }] : []));
 
-describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, { konu }) => {
-  const arazi = araziOrnekle(konu.arazi);
+describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, { konu, tanim }) => {
+  const arazi = araziOrnekle(tanim);
   const o = olcekOf(arazi);
   const f = fonksiyonOf(arazi);
   let dip = 0;

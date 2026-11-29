@@ -4,12 +4,12 @@ import { getEntry } from 'astro:content';
 import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
 import KendiniSina from '@/components/konu/KendiniSina.tsx';
 import KonuOynatici from '@/components/oynatici/KonuOynatici.tsx';
-import AraziSahnesi from '@/components/sahneler/AraziSahnesi.tsx';
+import Sahne from '@/components/sahneler/Sahne.tsx';
 import Temel from '@/layouts/Temel.astro';
 import { UI } from '@/i18n/ui.ts';
-import { araziOrnekle } from '@/lib/arazi.ts';
 import { doldur } from '@/lib/bicim.ts';
 import { yazildiMi, type YazilmisKonu } from '@/lib/katalog.ts';
+import { sahneVerisi } from '@/lib/sahne.ts';
 import { adimAnahtari, varsayilanGirdi } from '@/lib/konu.ts';
 import { konuAdi, konuAdresi, konuBul, YOL, type Dil } from '@/lib/yol.ts';
 
@@ -30,7 +30,7 @@ if (!yer) throw new Error(`Konu yolda yok: ${y.yol}`);
 const { konu } = y;
 const uretim = konu.uret(varsayilanGirdi(konu));
 const durumlar = resolveStates(uretim.timeline);
-const arazi = araziOrnekle(konu.arazi);
+const sahne = sahneVerisi(konu.sahne);
 const colab = `https://colab.research.google.com/github/MrcDprm/minima101/blob/main/icerik/${y.klasor}/defter.ipynb`;
 
 // Yazılmış konular bağlantı olur, henüz yazılmamışlar yalnızca adıyla görünür.
@@ -50,7 +50,7 @@ const uniteAdi = dil === 'tr' ? yer.unite.ad : yer.unite.adEn;
 const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
   const d = { ...durumlar[i]?.['deger'], ...durumlar[i]?.['hesap'] };
   const yazi = m.adimlar[adimAnahtari(adim.id)];
-  return { durum: durumlar[i] ?? {}, baslik: doldur(yazi?.baslik ?? '', d, dil), metin: doldur(yazi?.metin ?? '', d, dil) };
+  return { durum: durumlar[i] ?? {}, degerler: d, baslik: doldur(yazi?.baslik ?? '', d, dil), metin: doldur(yazi?.metin ?? '', d, dil) };
 });
 ---
 
@@ -93,7 +93,7 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
       konuKlasoru={y.klasor}
       dil={dil}
       sahneBasligi={m.karsilik}
-      arazi={arazi}
+      sahne={sahne}
       timeline={uretim.timeline}
       uyari={uretim.uyari}
       girdiler={konu.girdiler}
@@ -112,7 +112,7 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
                 <h3>{a.baslik}</h3>
                 <div class="levha">
                   <div class="ic">
-                    <AraziSahnesi arazi={arazi} frame={a.durum} baslik={a.baslik} etiketler={m.etiketler} />
+                    <Sahne sahne={sahne} frame={a.durum} baslik={a.baslik} etiketler={m.etiketler} degerler={a.degerler} dil={dil} />
                   </div>
                 </div>
                 <p>{a.metin}</p>

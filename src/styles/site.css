@@ -321,6 +321,22 @@ input[type='range'] {
   fill: #22302b;
 }
 
+.duzlem-etiketi {
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-size: 15px;
+  fill: #22302b;
+}
+
+/* Harita etiketleri gibi: yazının çevresinde levha renginde bir hare, altındaki çizgiler yazıyı bozmasın */
+.duzlem-etiketi,
+.sahne-etiketi {
+  paint-order: stroke;
+  stroke: #f4f6f1;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .sahne-etiketi {
   font-family: var(--font-ui);
   font-style: italic;
@@ -646,8 +662,18 @@ input[type='range'] {
     border-top: 1px solid var(--cizgi);
   }
 
+  /* 44 karakterlik satır 375 piksel telefona sığsın: yazı ve satır numarası boşluğu küçülür */
   .kod-satirlari {
-    font-size: 0.74rem;
+    font-size: 0.68rem;
+  }
+
+  .kod-satirlari li {
+    padding: 0 8px 0 4px;
+  }
+
+  .kod-satirlari li::before {
+    width: 1.6em;
+    margin-right: 6px;
   }
 }
 

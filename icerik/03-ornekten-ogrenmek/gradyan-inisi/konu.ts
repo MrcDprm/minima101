@@ -69,8 +69,7 @@ export default konuTanimla({
   unite: 'ornekten-ogrenmek',
   slug: 'gradyan-inisi',
   sira: 6,
-  sahne: 'arazi',
-  arazi: { wMin: -2, wMax: 8, yMax: 25, f: kayip },
+  sahne: { tur: 'arazi', arazi: { wMin: -2, wMax: 8, yMax: 25, f: kayip } },
   onKosul: ['matematik/turev', 'ornekten-ogrenmek/kayip-fonksiyonu'],
   ilgili: ['ornekten-ogrenmek/ogrenme-orani', 'ornekten-ogrenmek/cok-degiskenli-regresyon', 'derin-egitim/momentum'],
   girdiler: [
@@ -103,7 +102,8 @@ export default konuTanimla({
       satirlar: [
         'import torch',
         '',
-        'w = torch.tensor({w0}, requires_grad=True)',
+        'w = torch.tensor({w0},',
+        '                 requires_grad=True)',
         'opt = torch.optim.SGD([w], lr={lr})',
         'for adim in range(8):',
         '    kayip = (w - 3) ** 2 + 0.5',
@@ -111,7 +111,7 @@ export default konuTanimla({
         '    kayip.backward()',
         '    opt.step()',
       ],
-      isaret: { baslangic: [3, 4], egim: [6, 7, 8], adim: [9], tekrar: [5, 6, 7, 8, 9] },
+      isaret: { baslangic: [3, 4, 5], egim: [7, 8, 9], adim: [10], tekrar: [6, 7, 8, 9, 10] },
     },
   },
 });

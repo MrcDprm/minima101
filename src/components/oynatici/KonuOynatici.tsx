@@ -1,7 +1,8 @@
 import type { Timeline } from '@root101/cekirdek';
 import { useStepPlayer } from '@root101/cekirdek/react';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
-import AraziSahnesi, { type AraziVerisi } from '@/components/sahneler/AraziSahnesi.tsx';
+import Sahne from '@/components/sahneler/Sahne.tsx';
+import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
 import { adimAnahtari, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
 import type { KonuMetni } from '@/lib/metin-semasi.ts';
@@ -24,7 +25,7 @@ interface Props {
   readonly konuKlasoru: string;
   readonly dil: Dil;
   readonly sahneBasligi: string;
-  readonly arazi: AraziVerisi;
+  readonly sahne: SahneVerisi;
   readonly timeline: Timeline;
   readonly uyari?: string | undefined;
   readonly girdiler: readonly Girdi[];
@@ -50,7 +51,7 @@ function useDar(ref: { current: HTMLElement | null }): boolean {
 
 // Hesaplanan bir konunun oynatıcısı: sahne, adım açıklaması, kontroller, kod paneli, hesap kutusu ve kendin dene.
 export default function KonuOynatici(props: Props) {
-  const { konuKlasoru, dil, sahneBasligi, arazi, girdiler, kod, metin, colab } = props;
+  const { konuKlasoru, dil, sahneBasligi, sahne, girdiler, kod, metin, colab } = props;
   const ui = UI[dil];
   const kimlik = useId();
   const kok = useRef<HTMLElement | null>(null);
@@ -110,7 +111,7 @@ export default function KonuOynatici(props: Props) {
       )}
       <div className="levha">
         <div className="ic">
-          <AraziSahnesi arazi={arazi} frame={frame} baslik={baslik} etiketler={metin.etiketler} dar={dar} />
+          <Sahne sahne={sahne} frame={frame} baslik={baslik} etiketler={metin.etiketler} degerler={doldurulan} dil={dil} dar={dar} />
         </div>
       </div>
 

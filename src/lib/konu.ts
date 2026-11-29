@@ -17,7 +17,6 @@ export interface KodSekmesi {
   readonly isaret: Readonly<Record<string, readonly number[]>>;
 }
 
-export type SahneTuru = 'arazi';
 
 // Arazi sahnesinin fonksiyonu ve çizilecek aralığı. Sayfa bunu örnekleyip sahneye gönderir.
 export interface AraziTanimi {
@@ -26,6 +25,17 @@ export interface AraziTanimi {
   readonly yMax: number;
   readonly f: (w: number) => number;
 }
+
+// Vektör düzleminin görünen aralığı. Birimler iki eksende eşit çizilir; yMax sahnenin oranından türetilir.
+export interface DuzlemTanimi {
+  readonly xMin: number;
+  readonly xMax: number;
+  readonly yMin: number;
+}
+
+export type SahneTanimi =
+  | { readonly tur: 'arazi'; readonly arazi: AraziTanimi }
+  | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.
@@ -40,8 +50,7 @@ export interface Konu {
   readonly slug: string;
   // Ünite içindeki sırası, 1'den başlar.
   readonly sira: number;
-  readonly sahne: SahneTuru;
-  readonly arazi: AraziTanimi;
+  readonly sahne: SahneTanimi;
   // Önce bunları bil ve ilgili konular: "unite/konu" biçiminde adresler.
   readonly onKosul: readonly string[];
   readonly ilgili: readonly string[];
