@@ -1,15 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { TOPLAM_KONU, UNITELER } from '@/lib/yol';
+import { konuBul, TOPLAM_KONU, UNITELER, YOL } from '@/lib/yol';
+
+const PLAN = [11, 10, 11, 10, 12, 11, 6, 9, 14, 10, 8, 11, 7];
 
 describe('yol', () => {
-  it('planla aynı: 13 ünite, 130 konu', () => {
-    expect(UNITELER).toHaveLength(13);
+  it('planla aynı: 13 ünite, ünite başına plandaki konu sayısı, 130 konu', () => {
+    expect(UNITELER.map((u) => u.konular.length)).toEqual(PLAN);
     expect(TOPLAM_KONU).toBe(130);
   });
 
-  it('üniteler 1den başlayıp sırayla numaralı, adresleri tekil', () => {
+  it('üniteler 1den başlayıp sırayla numaralı', () => {
     expect(UNITELER.map((u) => u.no)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
-    expect(new Set(UNITELER.map((u) => u.slug)).size).toBe(UNITELER.length);
-    for (const u of UNITELER) expect(u.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it('adresler tekil ve küçük harfli tireli', () => {
+    expect(new Set(YOL).size).toBe(YOL.length);
+    for (const yol of YOL) expect(yol).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*\/[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it('levha numarası konunun yoldaki sırasıdır', () => {
+    expect(konuBul('matematik/vektor')?.levha).toBe(1);
+    expect(konuBul('ornekten-ogrenmek/gradyan-inisi')).toMatchObject({ levha: 27, sira: 6 });
+    expect(konuBul('uretici-modeller/gan-sorunlari')?.levha).toBe(130);
+    expect(konuBul('yok/boyle-konu')).toBeNull();
   });
 });
