@@ -8,9 +8,15 @@ interface Props {
   title: string;
   description: string;
   lang?: 'tr' | 'en';
+  // Aynı sayfanın iki dildeki adresi: dil geçişi, hreflang ve canonical bunlardan üretilir.
+  diger: { tr: string; en: string };
 }
 
-const { title, description, lang = 'tr' } = Astro.props;
+const { title, description, lang = 'tr', diger } = Astro.props;
+const site = Astro.site ?? new URL('https://minima101.miracdeprem.com');
+const tam = (yol: string) => new URL(yol, site).href;
+const oteki = lang === 'tr' ? 'en' : 'tr';
+const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
 ---
 
 <!doctype html>
@@ -22,13 +28,26 @@ const { title, description, lang = 'tr' } = Astro.props;
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={tam(diger[lang])} />
+    <link rel="alternate" hreflang="tr" href={tam(diger.tr)} />
+    <link rel="alternate" hreflang="en" href={tam(diger.en)} />
+    <link rel="alternate" hreflang="x-default" href={tam(diger.tr)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Minima 101" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={tam(diger[lang])} />
+    <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#eaeee6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e2622" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
-    <header class="ust"><a href="/">Minima 101</a></header>
+    <header class="ust">
+      <a href={lang === 'tr' ? '/' : '/en'} class="marka">Minima 101</a>
+      <a href={diger[oteki]} hreflang={oteki} lang={oteki} class="dil">{DIL_ADI[oteki]}</a>
+    </header>
     <slot />
     <footer class="alt-bilgi">© <span id="yil">2026</span> Miraç Deprem</footer>
     <script>

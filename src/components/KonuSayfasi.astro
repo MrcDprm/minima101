@@ -1,0 +1,181 @@
+---
+import { resolveStates } from '@root101/cekirdek';
+import { getEntry } from 'astro:content';
+import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
+import KendiniSina from '@/components/konu/KendiniSina.tsx';
+import KonuOynatici from '@/components/oynatici/KonuOynatici.tsx';
+import AraziSahnesi from '@/components/sahneler/AraziSahnesi.tsx';
+import Temel from '@/layouts/Temel.astro';
+import { UI } from '@/i18n/ui.ts';
+import { araziOrnekle } from '@/lib/arazi.ts';
+import { doldur } from '@/lib/bicim.ts';
+import { yazildiMi, type YazilmisKonu } from '@/lib/katalog.ts';
+import { adimAnahtari, varsayilanGirdi } from '@/lib/konu.ts';
+import { konuAdi, konuAdresi, konuBul, YOL, type Dil } from '@/lib/yol.ts';
+
+interface Props {
+  y: YazilmisKonu;
+  dil: Dil;
+}
+
+// Bir konunun sayfası, iki dilde aynı yapıda. Metinler konunun dil dosyasından gelir.
+const { y, dil } = Astro.props;
+const ui = UI[dil];
+const metin = await getEntry('konuMetinleri', `${y.klasor}/${dil}`);
+if (!metin) throw new Error(`Metin dosyası yok: icerik/${y.klasor}/${dil}.mdx`);
+const m = metin.data;
+const yer = konuBul(y.yol);
+if (!yer) throw new Error(`Konu yolda yok: ${y.yol}`);
+
+const { konu } = y;
+const uretim = konu.uret(varsayilanGirdi(konu));
+const durumlar = resolveStates(uretim.timeline);
+const arazi = araziOrnekle(konu.arazi);
+const colab = `https://colab.research.google.com/github/MrcDprm/minima101/blob/main/icerik/${y.klasor}/defter.ipynb`;
+
+// Yazılmış konular bağlantı olur, henüz yazılmamışlar yalnızca adıyla görünür.
+const baglanti = (yol: string) => {
+  const ad = konuAdi(yol, dil);
+  const adres = konuAdresi(yol, dil);
+  return ad && adres ? { ad, adres, var: yazildiMi(yol) } : null;
+};
+const onKosul = konu.onKosul.map(baglanti).filter((b) => b !== null);
+const ilgili = konu.ilgili.map(baglanti).filter((b) => b !== null);
+const sira = YOL.indexOf(y.yol);
+const onceki = sira > 0 ? baglanti(YOL[sira - 1] ?? '') : null;
+const sonraki = sira < YOL.length - 1 ? baglanti(YOL[sira + 1] ?? '') : null;
+const uniteAdi = dil === 'tr' ? yer.unite.ad : yer.unite.adEn;
+
+// JavaScript kapalıyken her adım metin ve çizim olarak okunur.
+const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
+  const d = { ...durumlar[i]?.['deger'], ...durumlar[i]?.['hesap'] };
+  const yazi = m.adimlar[adimAnahtari(adim.id)];
+  return { durum: durumlar[i] ?? {}, baslik: doldur(yazi?.baslik ?? '', d, dil), metin: doldur(yazi?.metin ?? '', d, dil) };
+});
+---
+
+<Temel
+  title={`${m.baslik} | Minima 101`}
+  description={m.tanim}
+  lang={dil}
+  diger={{ tr: konuAdresi(y.yol, 'tr') ?? '/', en: konuAdresi(y.yol, 'en') ?? '/en' }}
+>
+  <main class="sayfa konu-sayfasi">
+    <header class="konu-baslik">
+      <p class="levha-no">
+        {doldur(ui.levha, { n: yer.levha })}, {doldur(ui.unite, { n: yer.unite.no })}: {uniteAdi}
+      </p>
+      <h1>{m.karsilik}</h1>
+      {dil === 'tr' && <p class="terim" lang="en">{m.terim}</p>}
+      <ul class="kunye">
+        <li>{ui.zorluk[m.zorluk]}</li>
+        <li>{doldur(ui.dakika, { n: m.sure })}</li>
+        <li>{doldur(ui.adimSayisi, { n: uretim.timeline.steps.length })}</li>
+      </ul>
+      {
+        onKosul.length > 0 && (
+          <p class="on-kosul">
+            <span>{ui.oncekiBil}: </span>
+            {onKosul.map((b, i) => (
+              <>
+                {i > 0 && ', '}
+                {b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}
+              </>
+            ))}
+          </p>
+        )
+      }
+      <p class="tanim">{m.tanim}</p>
+    </header>
+
+    <KonuOynatici
+      client:load
+      konuKlasoru={y.klasor}
+      dil={dil}
+      sahneBasligi={m.karsilik}
+      arazi={arazi}
+      timeline={uretim.timeline}
+      uyari={uretim.uyari}
+      girdiler={konu.girdiler}
+      kod={konu.kod}
+      metin={{ adimlar: m.adimlar, hesap: m.hesap, girdiler: m.girdiler, uyarilar: m.uyarilar, etiketler: m.etiketler }}
+      colab={colab}
+    />
+
+    <noscript>
+      <section class="bolum statik-adimlar" aria-labelledby="statik">
+        <h2 id="statik">{ui.adimAdim}</h2>
+        <ol>
+          {
+            statikAdimlar.map((a) => (
+              <li>
+                <h3>{a.baslik}</h3>
+                <div class="levha">
+                  <div class="ic">
+                    <AraziSahnesi arazi={arazi} frame={a.durum} baslik={a.baslik} etiketler={m.etiketler} />
+                  </div>
+                </div>
+                <p>{a.metin}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </noscript>
+
+    <section class="bolum" aria-labelledby="cozumlu">
+      <h2 id="cozumlu">{ui.cozumluSoru}</h2>
+      <CozumluSoru client:visible soru={m.cozumluSoru.soru} adimlar={m.cozumluSoru.adimlar} cevap={m.cozumluSoru.cevap} dil={dil} />
+    </section>
+
+    <section class="bolum" aria-labelledby="sina">
+      <h2 id="sina">{ui.kendiniSina}</h2>
+      <KendiniSina client:visible sorular={m.sorular} dil={dil} />
+    </section>
+
+    <section class="bolum" aria-labelledby="kitap">
+      <h2 id="kitap">{ui.kitaptaNerede}</h2>
+      <ul class="kaynaklar">
+        {
+          m.kaynaklar.map((k) => (
+            <li>
+              {k.eser}
+              {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <nav class="bolum ilgili" aria-label={ui.ilgili}>
+      {
+        ilgili.length > 0 && (
+          <>
+            <h2>{ui.ilgili}</h2>
+            <ul>
+              {ilgili.map((b) => (
+                <li>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <div class="onceki-sonraki">
+        {
+          onceki && (
+            <p>
+              {ui.oncekiKonu}: {onceki.var ? <a href={onceki.adres}>{onceki.ad}</a> : <span>{onceki.ad}</span>}
+            </p>
+          )
+        }
+        {
+          sonraki && (
+            <p>
+              {ui.sonrakiKonu}: {sonraki.var ? <a href={sonraki.adres}>{sonraki.ad}</a> : <span>{sonraki.ad}</span>}
+            </p>
+          )
+        }
+      </div>
+    </nav>
+  </main>
+</Temel>

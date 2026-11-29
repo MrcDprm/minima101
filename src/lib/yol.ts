@@ -4,134 +4,137 @@
 export interface KonuKaydi {
   readonly slug: string;
   readonly ad: string;
+  readonly slugEn: string;
+  readonly adEn: string;
 }
 
 export interface Unite {
   readonly no: number;
   readonly slug: string;
+  readonly slugEn: string;
   readonly ad: string;
   readonly adEn: string;
   readonly konular: readonly KonuKaydi[];
 }
 
-const k = (slug: string, ad: string): KonuKaydi => ({ slug, ad });
+const k = (slug: string, ad: string, slugEn: string, adEn: string): KonuKaydi => ({ slug, ad, slugEn, adEn });
 
 export const UNITELER: readonly Unite[] = [
   {
-    no: 1, slug: 'matematik', ad: 'Matematik temelleri', adEn: 'Math foundations',
+    no: 1, slug: 'matematik', slugEn: 'math', ad: 'Matematik temelleri', adEn: 'Math foundations',
     konular: [
-      k('vektor', 'Vektör'), k('vektor-toplama', 'Vektör toplama ve ölçekleme'), k('nokta-carpim', 'Nokta çarpım'),
-      k('matris-carpimi', 'Matris çarpımı'), k('matris-donusumu', 'Matris dönüşümü'), k('ozdeger', 'Özdeğer ve özvektör'),
-      k('turev', 'Türev'), k('zincir-kurali', 'Zincir kuralı'), k('gradyan', 'Kısmi türev ve gradyan'),
-      k('olasilik', 'Olasılık ve Bayes'), k('dagilimlar', 'Dağılımlar ve entropi'),
+      k('vektor', 'Vektör', 'vector', 'Vector'), k('vektor-toplama', 'Vektör toplama ve ölçekleme', 'vector-addition', 'Vector addition and scaling'), k('nokta-carpim', 'Nokta çarpım', 'dot-product', 'Dot product'),
+      k('matris-carpimi', 'Matris çarpımı', 'matrix-multiplication', 'Matrix multiplication'), k('matris-donusumu', 'Matris dönüşümü', 'matrix-transformation', 'Matrix transformation'), k('ozdeger', 'Özdeğer ve özvektör', 'eigenvalues', 'Eigenvalues and eigenvectors'),
+      k('turev', 'Türev', 'derivative', 'Derivative'), k('zincir-kurali', 'Zincir kuralı', 'chain-rule', 'Chain rule'), k('gradyan', 'Kısmi türev ve gradyan', 'gradient', 'Partial derivatives and the gradient'),
+      k('olasilik', 'Olasılık ve Bayes', 'probability', 'Probability and Bayes'), k('dagilimlar', 'Dağılımlar ve entropi', 'distributions', 'Distributions and entropy'),
     ],
   },
   {
-    no: 2, slug: 'arama', ad: 'Arama ile çözmek', adEn: 'Solving by search',
+    no: 2, slug: 'arama', slugEn: 'search', ad: 'Arama ile çözmek', adEn: 'Solving by search',
     konular: [
-      k('ajan', 'Ajan ve ortam'), k('arama-problemi', 'Problemi arama olarak kurmak'), k('bfs', 'BFS'), k('dfs', 'DFS'),
-      k('uniform-cost', 'Uniform cost search'), k('sezgisel', 'Sezgisel fonksiyon'), k('a-yildiz', 'A*'),
-      k('minimax', 'Minimax'), k('alfa-beta', 'Alfa-beta budama'), k('kisit-saglama', 'Kısıt sağlama'),
+      k('ajan', 'Ajan ve ortam', 'agents', 'Agents and environments'), k('arama-problemi', 'Problemi arama olarak kurmak', 'search-problems', 'Framing a problem as search'), k('bfs', 'BFS', 'bfs', 'BFS'), k('dfs', 'DFS', 'dfs', 'DFS'),
+      k('uniform-cost', 'Uniform cost search', 'uniform-cost-search', 'Uniform cost search'), k('sezgisel', 'Sezgisel fonksiyon', 'heuristics', 'Heuristic functions'), k('a-yildiz', 'A*', 'a-star', 'A*'),
+      k('minimax', 'Minimax', 'minimax', 'Minimax'), k('alfa-beta', 'Alfa-beta budama', 'alpha-beta', 'Alpha-beta pruning'), k('kisit-saglama', 'Kısıt sağlama', 'constraint-satisfaction', 'Constraint satisfaction'),
     ],
   },
   {
-    no: 3, slug: 'ornekten-ogrenmek', ad: 'Örnekten öğrenmek', adEn: 'Learning from examples',
+    no: 3, slug: 'ornekten-ogrenmek', slugEn: 'learning', ad: 'Örnekten öğrenmek', adEn: 'Learning from examples',
     konular: [
-      k('kural-ve-ogrenme', 'Kural yazmak ve örnekten öğrenmek'), k('veri', 'Veri, özellik ve etiket'),
-      k('dogrusal-regresyon', 'Doğrusal regresyon'), k('kayip-fonksiyonu', 'Kayıp fonksiyonu'),
-      k('en-kucuk-kareler', 'En küçük kareler'), k('gradyan-inisi', 'Gradyan inişi'), k('ogrenme-orani', 'Öğrenme oranı'),
-      k('cok-degiskenli-regresyon', 'Çok değişkenli regresyon'), k('egitim-test', 'Eğitim, doğrulama ve test'),
-      k('asiri-ogrenme', 'Aşırı ve eksik öğrenme'), k('regresyon-olcutleri', 'Regresyon ölçütleri'),
+      k('kural-ve-ogrenme', 'Kural yazmak ve örnekten öğrenmek', 'rules-and-learning', 'Writing rules and learning from examples'), k('veri', 'Veri, özellik ve etiket', 'data', 'Data, features and labels'),
+      k('dogrusal-regresyon', 'Doğrusal regresyon', 'linear-regression', 'Linear regression'), k('kayip-fonksiyonu', 'Kayıp fonksiyonu', 'loss-function', 'Loss function'),
+      k('en-kucuk-kareler', 'En küçük kareler', 'least-squares', 'Least squares'), k('gradyan-inisi', 'Gradyan inişi', 'gradient-descent', 'Gradient descent'), k('ogrenme-orani', 'Öğrenme oranı', 'learning-rate', 'Learning rate'),
+      k('cok-degiskenli-regresyon', 'Çok değişkenli regresyon', 'multiple-regression', 'Multiple regression'), k('egitim-test', 'Eğitim, doğrulama ve test', 'train-test', 'Training, validation and test'),
+      k('asiri-ogrenme', 'Aşırı ve eksik öğrenme', 'overfitting', 'Overfitting and underfitting'), k('regresyon-olcutleri', 'Regresyon ölçütleri', 'regression-metrics', 'Regression metrics'),
     ],
   },
   {
-    no: 4, slug: 'siniflandirma', ad: 'Sınıflandırma', adEn: 'Classification',
+    no: 4, slug: 'siniflandirma', slugEn: 'classification', ad: 'Sınıflandırma', adEn: 'Classification',
     konular: [
-      k('lojistik-regresyon', 'Lojistik regresyon'), k('ikili-capraz-entropi', 'İkili çapraz entropi'), k('knn', 'kNN'),
-      k('naive-bayes', 'Naive Bayes'), k('karar-agaci', 'Karar ağacı'), k('topluluk', 'Topluluk yöntemleri'),
-      k('svm', 'SVM'), k('kernel', 'Kernel hilesi'), k('karisiklik-matrisi', 'Karışıklık matrisi ve ölçütler'),
-      k('roc', 'ROC eğrisi'),
+      k('lojistik-regresyon', 'Lojistik regresyon', 'logistic-regression', 'Logistic regression'), k('ikili-capraz-entropi', 'İkili çapraz entropi', 'binary-cross-entropy', 'Binary cross-entropy'), k('knn', 'kNN', 'knn', 'kNN'),
+      k('naive-bayes', 'Naive Bayes', 'naive-bayes', 'Naive Bayes'), k('karar-agaci', 'Karar ağacı', 'decision-tree', 'Decision tree'), k('topluluk', 'Topluluk yöntemleri', 'ensembles', 'Ensemble methods'),
+      k('svm', 'SVM', 'svm', 'SVM'), k('kernel', 'Kernel hilesi', 'kernel-trick', 'Kernel trick'), k('karisiklik-matrisi', 'Karışıklık matrisi ve ölçütler', 'confusion-matrix', 'Confusion matrix and metrics'),
+      k('roc', 'ROC eğrisi', 'roc', 'ROC curve'),
     ],
   },
   {
-    no: 5, slug: 'sinir-agi', ad: 'Sıfırdan sinir ağı', adEn: 'A neural network from scratch',
+    no: 5, slug: 'sinir-agi', slugEn: 'neural-networks', ad: 'Sıfırdan sinir ağı', adEn: 'A neural network from scratch',
     konular: [
-      k('noron', 'Nöron'), k('aktivasyon', 'Aktivasyon fonksiyonları'), k('perceptron', 'Perceptron öğrenme kuralı'),
-      k('xor', 'Tek doğrunun sınırı'), k('gizli-katman', 'Gizli katman'), k('ileri-yayilim', 'İleri yayılım'),
-      k('hesaplama-grafigi', 'Hesaplama grafiği'), k('geri-yayilim', 'Geri yayılım'),
-      k('softmax', 'Softmax ve çapraz entropi'), k('egitim-dongusu', 'Eğitim döngüsü'),
-      k('rakam-tanima', 'Rakam tanıyan ağ'), k('kendin-ciz', 'Kendin çiz'),
+      k('noron', 'Nöron', 'neuron', 'Neuron'), k('aktivasyon', 'Aktivasyon fonksiyonları', 'activation', 'Activation functions'), k('perceptron', 'Perceptron öğrenme kuralı', 'perceptron', 'Perceptron learning rule'),
+      k('xor', 'Tek doğrunun sınırı', 'xor', 'The limit of a single line'), k('gizli-katman', 'Gizli katman', 'hidden-layer', 'Hidden layer'), k('ileri-yayilim', 'İleri yayılım', 'forward-pass', 'Forward pass'),
+      k('hesaplama-grafigi', 'Hesaplama grafiği', 'computational-graph', 'Computational graph'), k('geri-yayilim', 'Geri yayılım', 'backpropagation', 'Backpropagation'),
+      k('softmax', 'Softmax ve çapraz entropi', 'softmax', 'Softmax and cross-entropy'), k('egitim-dongusu', 'Eğitim döngüsü', 'training-loop', 'Training loop'),
+      k('rakam-tanima', 'Rakam tanıyan ağ', 'digit-recognition', 'A network that reads digits'), k('kendin-ciz', 'Kendin çiz', 'draw-a-digit', 'Draw it yourself'),
     ],
   },
   {
-    no: 6, slug: 'optimizasyon', ad: 'Doğadan ilham alan optimizasyon', adEn: 'Nature-inspired optimization',
+    no: 6, slug: 'optimizasyon', slugEn: 'optimization', ad: 'Doğadan ilham alan optimizasyon', adEn: 'Nature-inspired optimization',
     konular: [
-      k('optimizasyon-arazisi', 'Optimizasyon arazisi'), k('tepe-tirmanma', 'Tepe tırmanma'),
-      k('tavlama', 'Tavlama benzetimi'), k('genetik-algoritma', 'Genetik algoritma'), k('secim', 'Seçim yöntemleri'),
-      k('gezgin-satici', 'Gezgin satıcı'), k('ga-ile-ag', 'Ağı genetik algoritmayla eğitmek'),
-      k('parcacik-surusu', 'Parçacık sürüsü'), k('karinca-kolonisi', 'Karınca kolonisi'),
-      k('ari-kolonisi', 'Yapay arı kolonisi'), k('gri-kurt', 'Gri kurt'),
+      k('optimizasyon-arazisi', 'Optimizasyon arazisi', 'optimization-landscape', 'Optimization landscape'), k('tepe-tirmanma', 'Tepe tırmanma', 'hill-climbing', 'Hill climbing'),
+      k('tavlama', 'Tavlama benzetimi', 'simulated-annealing', 'Simulated annealing'), k('genetik-algoritma', 'Genetik algoritma', 'genetic-algorithm', 'Genetic algorithm'), k('secim', 'Seçim yöntemleri', 'selection', 'Selection methods'),
+      k('gezgin-satici', 'Gezgin satıcı', 'travelling-salesman', 'Travelling salesman'), k('ga-ile-ag', 'Ağı genetik algoritmayla eğitmek', 'neuroevolution', 'Training a network with a genetic algorithm'),
+      k('parcacik-surusu', 'Parçacık sürüsü', 'particle-swarm', 'Particle swarm'), k('karinca-kolonisi', 'Karınca kolonisi', 'ant-colony', 'Ant colony'),
+      k('ari-kolonisi', 'Yapay arı kolonisi', 'bee-colony', 'Artificial bee colony'), k('gri-kurt', 'Gri kurt', 'grey-wolf', 'Grey wolf'),
     ],
   },
   {
-    no: 7, slug: 'etiketsiz', ad: 'Etiketsiz öğrenmek', adEn: 'Learning without labels',
+    no: 7, slug: 'etiketsiz', slugEn: 'unsupervised', ad: 'Etiketsiz öğrenmek', adEn: 'Learning without labels',
     konular: [
-      k('etiketsiz-veri', 'Etiketsiz veri'), k('k-means', 'k-means'), k('k-secimi', "k'yı seçmek"),
-      k('hiyerarsik', 'Hiyerarşik kümeleme'), k('dbscan', 'DBSCAN'), k('pca', 'PCA'),
+      k('etiketsiz-veri', 'Etiketsiz veri', 'unlabeled-data', 'Unlabeled data'), k('k-means', 'k-means', 'k-means', 'k-means'), k('k-secimi', "k'yı seçmek", 'choosing-k', 'Choosing k'),
+      k('hiyerarsik', 'Hiyerarşik kümeleme', 'hierarchical-clustering', 'Hierarchical clustering'), k('dbscan', 'DBSCAN', 'dbscan', 'DBSCAN'), k('pca', 'PCA', 'pca', 'PCA'),
     ],
   },
   {
-    no: 8, slug: 'derin-egitim', ad: 'Derin ağları eğitmek', adEn: 'Training deep networks',
+    no: 8, slug: 'derin-egitim', slugEn: 'deep-training', ad: 'Derin ağları eğitmek', adEn: 'Training deep networks',
     konular: [
-      k('kaybolan-gradyan', 'Kaybolan ve patlayan gradyan'), k('baslangic-agirliklari', 'Başlangıç ağırlıkları'),
-      k('momentum', 'Momentum'), k('adam', 'RMSProp ve Adam'), k('ogrenme-orani-plani', 'Öğrenme oranı planı'),
-      k('duzenlilestirme', 'L1 ve L2 düzenlileştirme'), k('dropout', 'Dropout'),
-      k('batch-normalization', 'Batch normalization'), k('erken-durdurma', 'Erken durdurma'),
+      k('kaybolan-gradyan', 'Kaybolan ve patlayan gradyan', 'vanishing-gradients', 'Vanishing and exploding gradients'), k('baslangic-agirliklari', 'Başlangıç ağırlıkları', 'weight-initialization', 'Weight initialization'),
+      k('momentum', 'Momentum', 'momentum', 'Momentum'), k('adam', 'RMSProp ve Adam', 'adam', 'RMSProp and Adam'), k('ogrenme-orani-plani', 'Öğrenme oranı planı', 'learning-rate-schedule', 'Learning rate schedule'),
+      k('duzenlilestirme', 'L1 ve L2 düzenlileştirme', 'regularization', 'L1 and L2 regularization'), k('dropout', 'Dropout', 'dropout', 'Dropout'),
+      k('batch-normalization', 'Batch normalization', 'batch-normalization', 'Batch normalization'), k('erken-durdurma', 'Erken durdurma', 'early-stopping', 'Early stopping'),
     ],
   },
   {
-    no: 9, slug: 'goruntu-isleme', ad: 'Görüntü işleme', adEn: 'Image processing',
+    no: 9, slug: 'goruntu-isleme', slugEn: 'image-processing', ad: 'Görüntü işleme', adEn: 'Image processing',
     konular: [
-      k('dijital-goruntu', 'Dijital görüntü'), k('ornekleme', 'Örnekleme ve niceleme'), k('renk-uzaylari', 'Renk uzayları'),
-      k('geometrik-donusum', 'Geometrik dönüşümler'), k('nokta-islemleri', 'Nokta işlemleri'),
-      k('histogram', 'Histogram ve eşitleme'), k('evrisim', 'Evrişim'), k('yumusatma', 'Yumuşatma filtreleri'),
-      k('kenar-bulma', 'Kenar bulma'), k('canny', 'Canny'), k('fourier', 'Fourier dönüşümü'),
-      k('esikleme', 'Eşikleme ve Otsu'), k('morfoloji', 'Morfoloji'), k('segmentasyon', 'Bölge tabanlı segmentasyon'),
+      k('dijital-goruntu', 'Dijital görüntü', 'digital-image', 'Digital image'), k('ornekleme', 'Örnekleme ve niceleme', 'sampling-quantization', 'Sampling and quantization'), k('renk-uzaylari', 'Renk uzayları', 'color-spaces', 'Color spaces'),
+      k('geometrik-donusum', 'Geometrik dönüşümler', 'geometric-transforms', 'Geometric transformations'), k('nokta-islemleri', 'Nokta işlemleri', 'point-operations', 'Point operations'),
+      k('histogram', 'Histogram ve eşitleme', 'histogram', 'Histogram and equalization'), k('evrisim', 'Evrişim', 'convolution', 'Convolution'), k('yumusatma', 'Yumuşatma filtreleri', 'smoothing', 'Smoothing filters'),
+      k('kenar-bulma', 'Kenar bulma', 'edge-detection', 'Edge detection'), k('canny', 'Canny', 'canny', 'Canny'), k('fourier', 'Fourier dönüşümü', 'fourier', 'Fourier transform'),
+      k('esikleme', 'Eşikleme ve Otsu', 'thresholding', 'Thresholding and Otsu'), k('morfoloji', 'Morfoloji', 'morphology', 'Morphology'), k('segmentasyon', 'Bölge tabanlı segmentasyon', 'region-segmentation', 'Region-based segmentation'),
     ],
   },
   {
-    no: 10, slug: 'evrisimli-aglar', ad: 'Evrişimli ağlar', adEn: 'Convolutional networks',
+    no: 10, slug: 'evrisimli-aglar', slugEn: 'cnn', ad: 'Evrişimli ağlar', adEn: 'Convolutional networks',
     konular: [
-      k('evrisim-katmani', 'Evrişim katmanı'), k('stride-padding', 'Stride ve padding'), k('pooling', 'Pooling'),
-      k('kanallar', 'Kanallar'), k('katmanlar-ne-gorur', 'Ağ katman katman ne görür'), k('lenet-alexnet', 'LeNet ve AlexNet'),
-      k('vgg-inception', 'VGG ve Inception'), k('resnet', 'ResNet'), k('transfer-ogrenme', 'Transfer öğrenme'),
-      k('veri-artirma', 'Veri artırma'),
+      k('evrisim-katmani', 'Evrişim katmanı', 'convolutional-layer', 'Convolutional layer'), k('stride-padding', 'Stride ve padding', 'stride-padding', 'Stride and padding'), k('pooling', 'Pooling', 'pooling', 'Pooling'),
+      k('kanallar', 'Kanallar', 'channels', 'Channels'), k('katmanlar-ne-gorur', 'Ağ katman katman ne görür', 'what-layers-see', 'What each layer sees'), k('lenet-alexnet', 'LeNet ve AlexNet', 'lenet-alexnet', 'LeNet and AlexNet'),
+      k('vgg-inception', 'VGG ve Inception', 'vgg-inception', 'VGG and Inception'), k('resnet', 'ResNet', 'resnet', 'ResNet'), k('transfer-ogrenme', 'Transfer öğrenme', 'transfer-learning', 'Transfer learning'),
+      k('veri-artirma', 'Veri artırma', 'data-augmentation', 'Data augmentation'),
     ],
   },
   {
-    no: 11, slug: 'bilgisayarli-goru', ad: 'Bilgisayarlı görü', adEn: 'Computer vision',
+    no: 11, slug: 'bilgisayarli-goru', slugEn: 'computer-vision', ad: 'Bilgisayarlı görü', adEn: 'Computer vision',
     konular: [
-      k('arka-plan-cikarma', 'Arka plan çıkarma'), k('hog', 'HOG ile klasik tanıma'), k('iou', 'Sınırlayıcı kutu ve IoU'),
-      k('nms', 'Non-maximum suppression'), k('iki-asamali-tespit', 'İki aşamalı tespit'),
-      k('tek-asamali-tespit', 'Tek aşamalı tespit'), k('anlamsal-segmentasyon', 'Anlamsal segmentasyon'),
-      k('nesne-takibi', 'Nesne takibi'),
+      k('arka-plan-cikarma', 'Arka plan çıkarma', 'background-subtraction', 'Background subtraction'), k('hog', 'HOG ile klasik tanıma', 'hog', 'Classic recognition with HOG'), k('iou', 'Sınırlayıcı kutu ve IoU', 'iou', 'Bounding boxes and IoU'),
+      k('nms', 'Non-maximum suppression', 'nms', 'Non-maximum suppression'), k('iki-asamali-tespit', 'İki aşamalı tespit', 'two-stage-detection', 'Two-stage detection'),
+      k('tek-asamali-tespit', 'Tek aşamalı tespit', 'one-stage-detection', 'One-stage detection'), k('anlamsal-segmentasyon', 'Anlamsal segmentasyon', 'semantic-segmentation', 'Semantic segmentation'),
+      k('nesne-takibi', 'Nesne takibi', 'object-tracking', 'Object tracking'),
     ],
   },
   {
-    no: 12, slug: 'diziler', ad: 'Diziler', adEn: 'Sequences',
+    no: 12, slug: 'diziler', slugEn: 'sequences', ad: 'Diziler', adEn: 'Sequences',
     konular: [
-      k('dizi-verisi', 'Dizi verisi'), k('tokenizasyon', 'Tokenizasyon'), k('kelime-gommeleri', 'Kelime gömmeleri'),
-      k('rnn', 'RNN'), k('zamanda-geri-yayilim', 'Zamanda geri yayılım'), k('lstm-gru', 'LSTM ve GRU'),
-      k('kodlayici-cozucu', 'Kodlayıcı ve çözücü'), k('dikkat', 'Dikkat mekanizması'), k('self-attention', 'Self-attention'),
-      k('transformer', 'Transformer bloğu'), k('dil-modeli', 'Dil modeli metni nasıl üretir'),
+      k('dizi-verisi', 'Dizi verisi', 'sequence-data', 'Sequence data'), k('tokenizasyon', 'Tokenizasyon', 'tokenization', 'Tokenization'), k('kelime-gommeleri', 'Kelime gömmeleri', 'word-embeddings', 'Word embeddings'),
+      k('rnn', 'RNN', 'rnn', 'RNN'), k('zamanda-geri-yayilim', 'Zamanda geri yayılım', 'backprop-through-time', 'Backpropagation through time'), k('lstm-gru', 'LSTM ve GRU', 'lstm-gru', 'LSTM and GRU'),
+      k('kodlayici-cozucu', 'Kodlayıcı ve çözücü', 'encoder-decoder', 'Encoder and decoder'), k('dikkat', 'Dikkat mekanizması', 'attention', 'Attention mechanism'), k('self-attention', 'Self-attention', 'self-attention', 'Self-attention'),
+      k('transformer', 'Transformer bloğu', 'transformer', 'Transformer block'), k('dil-modeli', 'Dil modeli metni nasıl üretir', 'language-model', 'How a language model writes text'),
     ],
   },
   {
-    no: 13, slug: 'uretici-modeller', ad: 'Üretici modeller', adEn: 'Generative models',
+    no: 13, slug: 'uretici-modeller', slugEn: 'generative-models', ad: 'Üretici modeller', adEn: 'Generative models',
     konular: [
-      k('autoencoder', 'Autoencoder'), k('gurultu-giderici', 'Gürültü giderici autoencoder'),
-      k('vae', 'Varyasyonel autoencoder'), k('rbm', 'Kısıtlı Boltzmann makinesi'), k('dbn', 'Derin inanç ağları'),
-      k('gan', 'GAN'), k('gan-sorunlari', 'GAN eğitim sorunları'),
+      k('autoencoder', 'Autoencoder', 'autoencoder', 'Autoencoder'), k('gurultu-giderici', 'Gürültü giderici autoencoder', 'denoising-autoencoder', 'Denoising autoencoder'),
+      k('vae', 'Varyasyonel autoencoder', 'vae', 'Variational autoencoder'), k('rbm', 'Kısıtlı Boltzmann makinesi', 'rbm', 'Restricted Boltzmann machine'), k('dbn', 'Derin inanç ağları', 'dbn', 'Deep belief networks'),
+      k('gan', 'GAN', 'gan', 'GAN'), k('gan-sorunlari', 'GAN eğitim sorunları', 'gan-training-problems', 'GAN training problems'),
     ],
   },
 ];
@@ -154,3 +157,17 @@ export function konuBul(yol: string): { unite: Unite; konu: KonuKaydi; levha: nu
 
 // Yoldaki bütün konular sırayla, "unite/konu" adresleriyle.
 export const YOL: readonly string[] = UNITELER.flatMap((u) => u.konular.map((c) => `${u.slug}/${c.slug}`));
+
+export type Dil = 'tr' | 'en';
+
+// Bir konunun sitedeki adresi: Türkçe sayfalar kökte, İngilizceler /en altında ve İngilizce adreslerle.
+export function konuAdresi(yol: string, dil: Dil): string | null {
+  const b = konuBul(yol);
+  if (!b) return null;
+  return dil === 'tr' ? `/${b.unite.slug}/${b.konu.slug}` : `/en/${b.unite.slugEn}/${b.konu.slugEn}`;
+}
+
+export function konuAdi(yol: string, dil: Dil): string | null {
+  const b = konuBul(yol);
+  return b ? (dil === 'tr' ? b.konu.ad : b.konu.adEn) : null;
+}

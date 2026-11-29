@@ -1,0 +1,82 @@
+---
+import VadiKesiti from '@/components/VadiKesiti.astro';
+import Temel from '@/layouts/Temel.astro';
+import { yazildiMi } from '@/lib/katalog.ts';
+import { konuAdresi, TOPLAM_KONU, UNITELER, type Dil } from '@/lib/yol.ts';
+
+interface Props {
+  dil: Dil;
+}
+
+const { dil } = Astro.props;
+
+const METIN = {
+  tr: {
+    title: 'Minima 101: yapay zekayı en temelden adım adım öğren',
+    description:
+      'Matematikten transformer ve üretici modellere, yapay zekanın 130 konusu adım adım animasyonla ve yanında akan kodla.',
+    giris:
+      'Yapay zekayı en temelden, adım adım. Matematikten başlayıp arama, makine öğrenmesi, sinir ağları ve görüntü işlemeden transformer ve üretici modellere kadar tek bir yol.',
+    levha: 'Kayıp vadisinin kesiti: top her adımda eğimin tersine iner, dipteki bayrak en düşük kayıp.',
+    icindekiler: 'İçindekiler',
+    konu: 'konu',
+    ozet: `${UNITELER.length} ünite, ${TOPLAM_KONU} konu. Site yapım aşamasında.`,
+  },
+  en: {
+    title: 'Minima 101: learn artificial intelligence from the ground up, step by step',
+    description:
+      'From mathematics to transformers and generative models, 130 topics of artificial intelligence as step-by-step animations with the code beside them.',
+    giris:
+      'Artificial intelligence from the ground up, step by step. One path that starts with mathematics and goes through search, machine learning, neural networks and image processing to transformers and generative models.',
+    levha: 'A cross-section of the loss valley: each step the ball moves against the slope, and the flag at the bottom marks the lowest loss.',
+    icindekiler: 'Contents',
+    konu: 'topics',
+    ozet: `${UNITELER.length} units, ${TOPLAM_KONU} topics. The site is under construction.`,
+  },
+}[dil];
+---
+
+<Temel title={METIN.title} description={METIN.description} lang={dil} diger={{ tr: '/', en: '/en' }}>
+  <main class="sayfa">
+    <section class="kapak">
+      <h1>Minima 101</h1>
+      <p class="giris">{METIN.giris}</p>
+      <VadiKesiti aciklama={METIN.levha} />
+    </section>
+
+    <section class="icindekiler" aria-labelledby="icindekiler-baslik">
+      <h2 id="icindekiler-baslik">{METIN.icindekiler}</h2>
+      <ol>
+        {
+          UNITELER.map((u) => {
+            const yazilan = u.konular.filter((k) => yazildiMi(`${u.slug}/${k.slug}`));
+            return (
+              <li>
+                <span class="no">{u.no}</span>
+                <span>
+                  {dil === 'tr' ? u.ad : u.adEn}
+                  {dil === 'tr' && (
+                    <span class="en" lang="en">
+                      {u.adEn}
+                    </span>
+                  )}
+                  {yazilan.length > 0 && (
+                    <span class="yazilan">
+                      {yazilan.map((k) => (
+                        <a href={konuAdresi(`${u.slug}/${k.slug}`, dil)}>{dil === 'tr' ? k.ad : k.adEn}</a>
+                      ))}
+                    </span>
+                  )}
+                </span>
+                <span class="sayi">
+                  {u.konular.length} {METIN.konu}
+                </span>
+              </li>
+            );
+          })
+        }
+      </ol>
+      <p class="levha-alti"><span>{METIN.ozet}</span></p>
+    </section>
+  </main>
+</Temel>

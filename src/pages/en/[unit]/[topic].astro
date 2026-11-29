@@ -1,0 +1,18 @@
+---
+import KonuSayfasi from '@/components/KonuSayfasi.astro';
+import { YAZILMIS, type YazilmisKonu } from '@/lib/katalog.ts';
+import { konuBul } from '@/lib/yol.ts';
+
+// İngilizce sayfalar İngilizce adreslerle: /en/learning/gradient-descent
+export function getStaticPaths() {
+  return YAZILMIS.map((y) => {
+    const b = konuBul(y.yol);
+    if (!b) throw new Error(`Konu yolda yok: ${y.yol}`);
+    return { params: { unit: b.unite.slugEn, topic: b.konu.slugEn }, props: { y } };
+  });
+}
+
+const { y } = Astro.props as { y: YazilmisKonu };
+---
+
+<KonuSayfasi y={y} dil="en" />
