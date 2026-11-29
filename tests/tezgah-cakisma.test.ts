@@ -1,0 +1,36 @@
+import { findOverlaps, outOfView, rectPolygon, resolveStates, type Shape } from '@root101/cekirdek';
+import { describe, expect, it } from 'vitest';
+import { matrisKutusu, SAHNE, tezgahYerlesimi, type Kutu } from '@/components/sahneler/TezgahSahnesi.tsx';
+import { YAZILMIS } from '@/lib/katalog';
+import { varsayilanGirdi } from '@/lib/konu';
+
+const kutu = (k: Kutu) => rectPolygon({ x: k.x, y: k.y, width: k.genislik, height: k.yukseklik });
+
+const tezgahKonulari = YAZILMIS.filter((y) => y.konu.sahne.tur === 'tezgah');
+
+describe.each(tezgahKonulari.map((y) => [y.yol, y] as const))('%s tezgahı', (_, { konu }) => {
+  const girdiler = [varsayilanGirdi(konu)];
+  const hepsi = (k: 'min' | 'max') => Object.fromEntries(konu.girdiler.map((g) => [g.id, g[k]]));
+  girdiler.push(hepsi('min'), hepsi('max'));
+  for (const g of konu.girdiler) girdiler.push({ ...varsayilanGirdi(konu), [g.id]: g.min }, { ...varsayilanGirdi(konu), [g.id]: g.max });
+
+  it('matrisler, işaretler ve ifade birbirine binmez ve sahnenin içinde kalır', () => {
+    for (const girdi of girdiler) {
+      resolveStates(konu.uret(girdi).timeline).forEach((d, i) => {
+        const y = tezgahYerlesimi(d);
+        const sekiller: Shape[] = [
+          ...y.matrisler.map((m) => ({ id: m.id, parts: [kutu(matrisKutusu(m))] })),
+          // İşaretler, 26 piksellik × ve =, ortalanmış küçük bir kutu kaplar.
+          ...y.isaretler.map((s) => ({ id: s.id, parts: [rectPolygon({ x: s.x - 9, y: s.y - 20, width: 18, height: 22 })] })),
+        ];
+        if (y.ifade) {
+          // İfade yazısı: 16 piksel Martian Mono için karakter başına 0,68 em, bilerek geniş.
+          sekiller.push({ id: 'ifade', parts: [rectPolygon({ x: y.ifade.x, y: y.ifade.y - 16, width: y.ifade.metin.length * 16 * 0.68, height: 21 })] });
+        }
+        const yer = `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`;
+        expect(findOverlaps(sekiller), yer).toEqual([]);
+        expect(outOfView(sekiller, SAHNE.genislik, SAHNE.yukseklik), yer).toEqual([]);
+      });
+    }
+  });
+});
