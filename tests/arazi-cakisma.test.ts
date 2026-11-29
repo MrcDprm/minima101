@@ -52,14 +52,23 @@ describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, {
     for (const girdi of girdiler) {
       const durumlar = resolveStates(konu.uret(girdi).timeline);
       durumlar.forEach((d, i) => {
-        const { merkez, teget, okUcu } = araziYerlesimi(o, f, d);
-        const sekiller: Shape[] = [
-          { id: 'baslik', parts: [kutu(BOLGE.baslik)] },
-          { id: 'grafik', parts: [kutu(BOLGE.grafik)] },
+        const { merkez, teget, okUcu, isaretler } = araziYerlesimi(o, f, d);
+        const sekiller: Shape[] = [];
+        if (d['grafik']) sekiller.push({ id: 'grafik', parts: [kutu(BOLGE.grafik)] });
+        if (tanim.bayrak !== false) {
           // Top dibe varınca bayrağın yanına gelir; bu sahnenin anlamıdır, top ile bayrak direği çakışabilir.
-          { id: 'bayrak', parts: [rectPolygon({ x: fx - 1, y: fy - 52, width: 29, height: 52 })], allow: ['top'] },
-          { id: 'bayrak-etiketi', parts: [yaziKutusu(fx, fy - ETIKET_YUKSEKLIGI, 'en düşük kayıp')] },
-        ];
+          sekiller.push(
+            { id: 'bayrak', parts: [rectPolygon({ x: fx - 1, y: fy - 52, width: 29, height: 52 })], allow: ['top'] },
+            { id: 'bayrak-etiketi', parts: [yaziKutusu(fx, fy - ETIKET_YUKSEKLIGI, 'en düşük kayıp')] },
+          );
+        }
+        // İşaretli noktaların etiketleri noktanın sol üstünde, sağa hizalı yazılır.
+        for (const n of isaretler) {
+          const metin = n.etiket.toUpperCase();
+          const genislik = metin.length * 15 * 0.62;
+          const x = n.sag ? n.x + 10 : n.x - 10 - genislik;
+          sekiller.push({ id: `etiket-${n.id}`, parts: [rectPolygon({ x, y: n.y - 27, width: genislik, height: 19 })] });
+        }
         if (merkez) sekiller.push({ id: 'top', parts: [daire(merkez.x, merkez.y, TOP_YARICAP + 1)] });
         if (teget && okUcu) {
           sekiller.push({

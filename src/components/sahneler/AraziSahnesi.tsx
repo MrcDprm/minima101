@@ -8,6 +8,7 @@ export interface AraziVerisi {
   readonly wMax: number;
   readonly yMax: number;
   readonly ornekler: readonly number[];
+  readonly bayrak?: boolean;
 }
 
 export const SAHNE = { genislik: 880, yukseklik: 320 } as const;
@@ -67,8 +68,52 @@ export function araziYerlesimi(o: Olcek, f: (w: number) => number, frame: SceneS
     .filter((iz) => gorunur(o, f, iz.w))
     .map((iz) => ({ ...iz, x: xOf(o, iz.w), y: yOf(o, f(iz.w)) - 4 }));
 
-  return { merkez, teget, okUcu, izler };
+  // Yüzeydeki işaretli noktalar, örneğin türevdeki P ve Q.
+  const isaretler = Object.entries(frame)
+    .filter(([id]) => id.startsWith('isaret-'))
+    .map(([id, e]) => {
+      const w = sayiOf(e['w'], Number.NaN);
+      // sag: 1 ise etiket noktanın sağ üstüne yazılır; yan yana iki noktanın etiketleri böylece ayrışır.
+      const sag = sayiOf(e['sag']) === 1;
+      return { id, w, x: xOf(o, w), y: yOf(o, f(w)), sag, etiket: typeof e['etiket'] === 'string' ? e['etiket'] : '', opak: sayiOf(e['opacity'], 1) };
+    })
+    .filter((n) => gorunur(o, f, n.w));
+
+  // Yüzeyi kesen ya da ona değen doğrular: {w1, w2} iki noktadan geçen kesen, {w, g} bir noktadaki teğet.
+  // Her iki uçtan biraz uzatılır ki doğrunun eğimi okunabilsin.
+  const birimX = o.alan.genislik / (o.wMax - o.wMin);
+  const birimY = o.alan.yukseklik / o.yMax;
+  const cizgiler = Object.entries(frame)
+    .filter(([id]) => id.startsWith('cizgi-'))
+    .flatMap(([id, e]) => {
+      let x1: number, y1: number, x2: number, y2: number;
+      if (typeof e['w1'] === 'number' && typeof e['w2'] === 'number') {
+        [x1, y1, x2, y2] = [xOf(o, e['w1']), yOf(o, f(e['w1'])), xOf(o, e['w2']), yOf(o, f(e['w2']))];
+      } else if (typeof e['w'] === 'number' && typeof e['g'] === 'number') {
+        const m = -(e['g'] * birimY) / birimX;
+        [x1, y1] = [xOf(o, e['w']), yOf(o, f(e['w']))];
+        [x2, y2] = [x1 + 1, y1 + m];
+      } else return [];
+      const uzunluk = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const [ux, uy] = [(x2 - x1) / uzunluk, (y2 - y1) / uzunluk];
+      const uzat = CIZGI_UZATMA;
+      const kesen = typeof e['w1'] === 'number';
+      return [{
+        id,
+        x1: x1 - ux * uzat,
+        y1: y1 - uy * uzat,
+        x2: (kesen ? x2 : x1) + ux * uzat,
+        y2: (kesen ? y2 : y1) + uy * uzat,
+        renk: typeof e['renk'] === 'string' && e['renk'] === 'gol' ? RENK.gol : RENK.rota,
+        kesik: kesen,
+        opak: sayiOf(e['opacity'], 1),
+      }];
+    });
+
+  return { merkez, teget, okUcu, izler, isaretler, cizgiler };
 }
+
+export const CIZGI_UZATMA = 110;
 
 // Doğru parçasının bir ucuna üçgen ok başı.
 function okBasi(t: { x1: number; y1: number; x2: number; y2: number }, sonUc: boolean): string {
@@ -118,7 +163,8 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
     return arazi.wMin + ((arazi.wMax - arazi.wMin) * enIyi) / (arazi.ornekler.length - 1);
   }, [arazi]);
 
-  const { merkez, teget, okUcu, izler } = araziYerlesimi(o, f, frame);
+  const { merkez, teget, okUcu, izler, isaretler, cizgiler } = araziYerlesimi(o, f, frame);
+  const bayrakVar = arazi.bayrak !== false;
   const egim = frame['egim'];
 
   const grafik = frame['grafik'];
@@ -133,8 +179,11 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
   const gy = (k: number) => g.y + g.yukseklik - 10 - (Math.min(Math.max(k, 0), ust) / ust) * (g.yukseklik - 32);
 
   const { fx, fy } = bayrakYeri(o, f, dip);
+  // Bayrak yoksa kamera topu ya da ilk işaretli noktayı ortalar.
+  const odakX = merkez?.x ?? isaretler[0]?.x ?? null;
+  const kamera = bayrakVar ? kameraX(odakX, fx) : kameraX(odakX, odakX ?? fx);
   const gorunum = dar
-    ? `${kameraX(merkez?.x ?? null, fx).toFixed(1)} ${DAR_PENCERE.y} ${DAR_PENCERE.genislik} ${DAR_PENCERE.yukseklik}`
+    ? `${kamera.toFixed(1)} ${DAR_PENCERE.y} ${DAR_PENCERE.genislik} ${DAR_PENCERE.yukseklik}`
     : `0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`;
 
   return (
@@ -157,6 +206,8 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
         />
       ))}
 
+      {bayrakVar && (
+        <g>
       <line x1={fx} y1={fy} x2={fx} y2={fy - 52} stroke={RENK.murekkep} strokeWidth={2} />
       <path
         d={`M${fx} ${fy - 52} L${fx + 28} ${fy - 44} L${fx} ${fy - 36}Z`}
@@ -170,6 +221,38 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
           {etiketler['dip']}
         </text>
       )}
+        </g>
+      )}
+
+      <clipPath id="arazi-kirp">
+        <rect width={SAHNE.genislik} height={SAHNE.yukseklik} />
+      </clipPath>
+      <g clipPath="url(#arazi-kirp)">
+        {cizgiler.map((c) => (
+          <line
+            key={c.id}
+            x1={c.x1}
+            y1={c.y1}
+            x2={c.x2}
+            y2={c.y2}
+            stroke={c.renk}
+            strokeWidth={c.kesik ? 2.2 : 3}
+            strokeDasharray={c.kesik ? '8 6' : undefined}
+            strokeLinecap="round"
+            opacity={c.opak}
+          />
+        ))}
+      </g>
+      {isaretler.map((n) => (
+        <g key={n.id} opacity={n.opak}>
+          <circle cx={n.x} cy={n.y} r={6} fill={RENK.pirinc} stroke={RENK.murekkep} strokeWidth={1.8} />
+          {n.etiket && etiketler[n.etiket] && (
+            <text x={n.sag ? n.x + 10 : n.x - 10} y={n.y - 12} textAnchor={n.sag ? 'start' : 'end'} className="duzlem-etiketi">
+              {etiketler[n.etiket]}
+            </text>
+          )}
+        </g>
+      ))}
 
       {izler.map((iz) => (
         <circle key={iz.id} cx={iz.x} cy={iz.y} r={3.4} fill={RENK.rota} opacity={iz.opak} />
@@ -189,7 +272,7 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
         </g>
       )}
 
-      <g display={dar ? 'none' : undefined}>
+      <g display={dar || !grafik ? 'none' : undefined}>
         <rect x={g.x} y={g.y} width={g.genislik} height={g.yukseklik} rx={6} fill={RENK.levha} stroke={RENK.murekkep} strokeWidth={1.3} />
         <text x={g.x + 10} y={g.y + 17} className="sahne-etiketi">
           {etiketler['grafik'] ?? ''}

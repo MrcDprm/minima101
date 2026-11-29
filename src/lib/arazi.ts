@@ -9,6 +9,7 @@ export function araziOrnekle(t: AraziTanimi): AraziVerisi {
     wMin: t.wMin,
     wMax: t.wMax,
     yMax: t.yMax,
+    bayrak: t.bayrak ?? true,
     ornekler: Array.from({ length: ORNEK + 1 }, (_, i) => t.f(t.wMin + ((t.wMax - t.wMin) * i) / ORNEK)),
   };
 }

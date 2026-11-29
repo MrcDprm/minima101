@@ -819,7 +819,7 @@ body.masa-sayfasi .alt-bilgi {
   display: grid;
   min-height: 0;
   gap: 10px 18px;
-  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(370px, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'sahne metin'
@@ -961,7 +961,7 @@ body.masa-sayfasi .alt-bilgi {
 
 .masa .kod-satirlari {
   padding: 6px 0;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   line-height: 1.7;
 }
 
@@ -1106,9 +1106,14 @@ body.masa-sayfasi .alt-bilgi {
     display: none;
   }
 
-  /* 38 karakterlik kod satırı telefona sığsın */
+  /* 38 karakterlik kod satırı 360 piksel telefona da sığsın */
   .masa .kod-satirlari {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
+  }
+
+  .masa .kod-satirlari li::before {
+    width: 1.5em;
+    margin-right: 5px;
   }
 
   .konu-ust {
@@ -1130,4 +1135,40 @@ body.masa-sayfasi .alt-bilgi {
     padding: 2px 16px 4px;
     font-size: 0.7rem;
   }
+}
+
+/* Matris tezgahı */
+.tezgah-sayi {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  fill: #22302b;
+}
+
+.tezgah-ad {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 18px;
+  fill: #22302b;
+}
+
+.tezgah-isaret {
+  font-family: var(--font-ui);
+  font-size: 26px;
+  fill: #22302b;
+}
+
+.tezgah-ifade {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  fill: #b5452f;
+  paint-order: stroke;
+  stroke: #f4f6f1;
+  stroke-width: 4px;
+}
+
+.grafik-centik {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: #4e5d55;
 }

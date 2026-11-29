@@ -1,0 +1,110 @@
+import type { SceneState, Value } from '@root101/cekirdek';
+import { RENK } from '@minima101/cizim';
+import { doldur, sayi } from '@/lib/bicim.ts';
+
+// Grafik tahtası: çubuklar, üstüne oturan bir eğri ve üstte bir ölçek çubuğu.
+// Eksenler adım adım yeniden ölçeklenir; çubuklar ve eğri bu ölçeğe göre akarak yer değiştirir.
+export const SAHNE = { genislik: 560, yukseklik: 320 } as const;
+export const ALAN = { x: 52, y: 64, genislik: 484, yukseklik: 208 } as const;
+export const OLCEK_BANDI = { x: 52, y: 14, genislik: 484, yukseklik: 34 } as const;
+export const ETIKET_BOYU = 13;
+
+const sayiOf = (v: Value | undefined, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
+const yaziOf = (v: Value | undefined): string => (typeof v === 'string' ? v : '');
+
+// Çentik aralığı: çubuk sayısı arttıkça çentik yazıları seyrekleşir, birbirine binmez.
+export const centikAraligi = (aralik: number): number => (aralik > 24 ? 5 : aralik > 12 ? 2 : 1);
+
+export function grafikYerlesimi(frame: SceneState) {
+  const g = frame['grafik'];
+  const xMin = sayiOf(g?.['xMin']);
+  const xMax = sayiOf(g?.['xMax'], 1);
+  const yMax = Math.max(1e-9, sayiOf(g?.['yMax'], 1));
+  const px = (x: number) => ALAN.x + ((x - xMin + 0.5) / (xMax - xMin + 1)) * ALAN.genislik;
+  const py = (y: number) => ALAN.y + ALAN.yukseklik - (Math.min(y, yMax) / yMax) * ALAN.yukseklik;
+  const birim = ALAN.genislik / (xMax - xMin + 1);
+  const cubuklar = Object.entries(frame)
+    .filter(([id]) => id.startsWith('cubuk-'))
+    .map(([id, e]) => {
+      const x = sayiOf(e['x']);
+      const h = sayiOf(e['h']);
+      return { id, x: px(x) - birim * 0.4, genislik: birim * 0.8, y: py(h), yukseklik: ALAN.y + ALAN.yukseklik - py(h), deger: x, etiket: yaziOf(e['etiket']), opak: sayiOf(e['opacity'], 1) };
+    });
+  // Çentikler: çubukların tam sayı değerleri, aralığa göre seyreltilerek.
+  const adim = centikAraligi(Math.round(xMax - xMin + 1));
+  const centikler: { x: number; deger: number }[] = [];
+  const etiketliCubuk = cubuklar.some((c) => c.etiket);
+  if (!etiketliCubuk) {
+    for (let v = Math.ceil(xMin); v <= Math.floor(xMax); v++) if ((v - Math.ceil(xMin)) % adim === 0) centikler.push({ x: px(v), deger: v });
+  }
+  const e = frame['egri'];
+  let egri: string | null = null;
+  if (e) {
+    const mu = sayiOf(e['mu']);
+    const sigma = Math.max(1e-6, sayiOf(e['sigma'], 1));
+    const parcalar: string[] = [];
+    for (let k = 0; k <= 120; k++) {
+      const x = xMin - 0.5 + ((xMax - xMin + 1) * k) / 120;
+      const yogunluk = Math.exp(-((x - mu) ** 2) / (2 * sigma * sigma)) / (sigma * Math.sqrt(2 * Math.PI));
+      parcalar.push(`${k ? 'L' : 'M'}${px(x).toFixed(1)} ${py(yogunluk).toFixed(1)}`);
+    }
+    egri = parcalar.join(' ');
+  }
+  const olcek = frame['olcek'];
+  const olcekCubugu = olcek ? { oran: Math.min(1, Math.max(0, sayiOf(olcek['oran']))), etiket: yaziOf(olcek['etiket']), opak: sayiOf(olcek['opacity'], 1) } : null;
+  return { cubuklar, centikler, egri, egriOpak: sayiOf(e?.['opacity'], 1), olcek: olcekCubugu, xEtiket: yaziOf(g?.['xEtiket']) };
+}
+
+interface Props {
+  readonly frame: SceneState;
+  readonly baslik: string;
+  readonly etiketler: Readonly<Record<string, string>>;
+  readonly degerler: Readonly<Record<string, Value | undefined>>;
+  readonly dil: 'tr' | 'en';
+}
+
+export default function GrafikSahnesi({ frame, baslik, etiketler, degerler, dil }: Props) {
+  const y = grafikYerlesimi(frame);
+  const tabanY = ALAN.y + ALAN.yukseklik;
+  return (
+    <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="grafik-sahnesi">
+      <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
+      {y.cubuklar.map((c) => (
+        <g key={c.id} opacity={c.opak}>
+          <rect x={c.x} y={c.y} width={c.genislik} height={Math.max(0, c.yukseklik)} fill={RENK.toprak[2]} stroke={RENK.murekkep} strokeWidth={1.2} />
+          {c.etiket && etiketler[c.etiket] && (
+            <text x={c.x + c.genislik / 2} y={tabanY + 20} textAnchor="middle" className="sahne-etiketi">
+              {etiketler[c.etiket]}
+            </text>
+          )}
+        </g>
+      ))}
+      {y.egri && <path d={y.egri} fill="none" stroke={RENK.rota} strokeWidth={2.6} opacity={y.egriOpak} />}
+      <line x1={ALAN.x} y1={tabanY} x2={ALAN.x + ALAN.genislik} y2={tabanY} stroke={RENK.murekkep} strokeWidth={1.6} />
+      {y.centikler.map((c) => (
+        <g key={c.deger}>
+          <line x1={c.x} y1={tabanY} x2={c.x} y2={tabanY + 5} stroke={RENK.murekkep} strokeWidth={1.2} />
+          <text x={c.x} y={tabanY + 19} textAnchor="middle" className="grafik-centik">
+            {sayi(c.deger, dil)}
+          </text>
+        </g>
+      ))}
+      {y.xEtiket && etiketler[y.xEtiket] && (
+        <text x={ALAN.x + ALAN.genislik} y={tabanY + 40} textAnchor="end" className="sahne-etiketi">
+          {etiketler[y.xEtiket]}
+        </text>
+      )}
+      {y.olcek && (
+        <g opacity={y.olcek.opak}>
+          <rect x={OLCEK_BANDI.x} y={OLCEK_BANDI.y + 18} width={OLCEK_BANDI.genislik} height={12} rx={3} fill={RENK.levha} stroke={RENK.murekkep} strokeWidth={1.2} />
+          <rect x={OLCEK_BANDI.x} y={OLCEK_BANDI.y + 18} width={OLCEK_BANDI.genislik * y.olcek.oran} height={12} rx={3} fill={RENK.rota} />
+          {y.olcek.etiket && etiketler[y.olcek.etiket] && (
+            <text x={OLCEK_BANDI.x} y={OLCEK_BANDI.y + 12} className="duzlem-etiketi">
+              {doldur(etiketler[y.olcek.etiket] ?? '', degerler, dil)}
+            </text>
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}

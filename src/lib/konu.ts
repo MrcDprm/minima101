@@ -24,6 +24,8 @@ export interface AraziTanimi {
   readonly wMax: number;
   readonly yMax: number;
   readonly f: (w: number) => number;
+  // Dipteki bayrak; türev gibi en düşük noktanın konu olmadığı yerlerde kapatılır.
+  readonly bayrak?: boolean;
 }
 
 // Vektör düzleminin görünen aralığı. Birimler iki eksende eşit çizilir; yMax sahnenin oranından türetilir.
@@ -35,7 +37,9 @@ export interface DuzlemTanimi {
 
 export type SahneTanimi =
   | { readonly tur: 'arazi'; readonly arazi: AraziTanimi }
-  | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi };
+  | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
+  | { readonly tur: 'tezgah' }
+  | { readonly tur: 'grafik' };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.

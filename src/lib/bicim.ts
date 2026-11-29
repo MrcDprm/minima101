@@ -27,9 +27,11 @@ export function koddaSayi(v: number): string {
   return String(Number(v.toFixed(4)));
 }
 
+// {ad} ondalıklı sayı olarak, {ad:t} tam sayı olarak yazılır; range({k:t}) gibi yerlerde tam sayı gerekir.
 export function koduDoldur(satir: string, girdi: Readonly<Record<string, number>>): string {
-  return satir.replace(/\{(\w+)\}/g, (tam, ad: string) => {
+  return satir.replace(/\{(\w+)(:t)?\}/g, (tam, ad: string, tamSayi?: string) => {
     const v = girdi[ad];
-    return v === undefined ? tam : koddaSayi(v);
+    if (v === undefined) return tam;
+    return tamSayi ? String(Math.round(v)) : koddaSayi(v);
   });
 }
