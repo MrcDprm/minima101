@@ -41,6 +41,7 @@ export const UI = {
     dakika: '{n} dk',
     adimSayisi: '{n} adım',
     unite: 'Ünite {n}',
+    adimAdim: 'Adım adım',
   },
   en: {
     onceki: 'Previous step',
@@ -81,6 +82,7 @@ export const UI = {
     dakika: '{n} min',
     adimSayisi: '{n} steps',
     unite: 'Unit {n}',
+    adimAdim: 'Step by step',
   },
 } as const;
 

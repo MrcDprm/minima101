@@ -80,10 +80,24 @@ a {
   padding: 20px 20px 0;
 }
 
-.ust a {
+.ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.ust .marka {
   font-weight: 700;
   font-size: 1.05rem;
   text-decoration: none;
+}
+
+.ust .dil {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.95rem;
 }
 
 .sayfa {
@@ -641,4 +655,26 @@ input[type='range'] {
   margin: 0 0 8px;
   font-size: 1.15rem;
   font-weight: 700;
+}
+
+.icindekiler .yazilan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+
+.statik-adimlar ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.statik-adimlar li {
+  margin: 0 0 24px;
+}
+
+.statik-adimlar h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
 }
