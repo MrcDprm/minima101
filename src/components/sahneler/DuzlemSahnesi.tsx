@@ -193,11 +193,6 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
           {e.metin}
         </text>
       ))}
-      {!dar && (
-        <text x={BOLGE.baslik.x} y={BOLGE.baslik.y + 22} className="sahne-basligi">
-          {baslik}
-        </text>
-      )}
     </svg>
   );
 }

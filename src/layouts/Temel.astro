@@ -10,9 +10,11 @@ interface Props {
   lang?: 'tr' | 'en';
   // Aynı sayfanın iki dildeki adresi: dil geçişi, hreflang ve canonical bunlardan üretilir.
   diger: { tr: string; en: string };
+  // Konu sayfaları tek ekranlık çalışma masasıdır: sayfa kaymaz, her şey ekran yüksekliğine sığar.
+  masa?: boolean;
 }
 
-const { title, description, lang = 'tr', diger } = Astro.props;
+const { title, description, lang = 'tr', diger, masa = false } = Astro.props;
 const site = Astro.site ?? new URL('https://minima101.miracdeprem.com');
 const tam = (yol: string) => new URL(yol, site).href;
 const oteki = lang === 'tr' ? 'en' : 'tr';
@@ -43,7 +45,7 @@ const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
     <meta name="theme-color" content="#eaeee6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e2622" media="(prefers-color-scheme: dark)" />
   </head>
-  <body>
+  <body class={masa ? 'masa-sayfasi' : undefined}>
     <header class="ust">
       <a href={lang === 'tr' ? '/' : '/en'} class="marka">Minima 101</a>
       <a href={diger[oteki]} hreflang={oteki} lang={oteki} class="dil">{DIL_ADI[oteki]}</a>
