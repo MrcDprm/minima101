@@ -1,6 +1,8 @@
 import type { Timeline } from '@root101/cekirdek';
 import { useStepPlayer } from '@root101/cekirdek/react';
-import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
+import KendiniSina, { type Soru } from '@/components/konu/KendiniSina.tsx';
 import Sahne from '@/components/sahneler/Sahne.tsx';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
@@ -21,6 +23,12 @@ export interface OynaticiMetni {
   readonly etiketler: KonuMetni['etiketler'];
 }
 
+export interface Baglanti {
+  readonly ad: string;
+  readonly adres: string;
+  readonly var: boolean;
+}
+
 interface Props {
   readonly konuKlasoru: string;
   readonly dil: Dil;
@@ -32,10 +40,20 @@ interface Props {
   readonly kod: { readonly sifirdan: KodSekmesi; readonly kutuphane: KodSekmesi };
   readonly metin: OynaticiMetni;
   readonly colab: string;
+  readonly cozumluSoru: KonuMetni['cozumluSoru'];
+  readonly sorular: readonly Soru[];
+  readonly kaynaklar: KonuMetni['kaynaklar'];
+  readonly ilgili: readonly Baglanti[];
+  readonly onKosul: readonly Baglanti[];
+  readonly onceki: Baglanti | null;
+  readonly sonraki: Baglanti | null;
 }
 
-// Oynatıcı dar bir alana sığıyorsa, örneğin telefonda, sahne yaklaşır.
-const DAR_GENISLIK = 640;
+type Sekme = 'kod' | 'hesap' | 'dene' | 'cozum' | 'sina' | 'kaynak';
+const SEKMELER: readonly Sekme[] = ['kod', 'hesap', 'dene', 'cozum', 'sina', 'kaynak'];
+
+// Sahne dar bir alana sığıyorsa, örneğin telefonda, kamera yaklaşır.
+const DAR_GENISLIK = 560;
 
 function useDar(ref: { current: HTMLElement | null }): boolean {
   const [dar, setDar] = useState(false);
@@ -49,13 +67,15 @@ function useDar(ref: { current: HTMLElement | null }): boolean {
   return dar;
 }
 
-// Hesaplanan bir konunun oynatıcısı: sahne, adım açıklaması, kontroller, kod paneli, hesap kutusu ve kendin dene.
+// Bir konunun çalışma masası: tek ekrana yayılır, sayfa kaymaz. Sahne, adım metni ve kontroller hep görünür;
+// kod, hesap, kendin dene, sorular ve kaynaklar aynı paneli sekmelerle paylaşır.
 export default function KonuOynatici(props: Props) {
   const { konuKlasoru, dil, sahneBasligi, sahne, girdiler, kod, metin, colab } = props;
   const ui = UI[dil];
   const kimlik = useId();
-  const kok = useRef<HTMLElement | null>(null);
-  const dar = useDar(kok);
+  const sahneKutusu = useRef<HTMLDivElement | null>(null);
+  const dar = useDar(sahneKutusu);
+  const [sekme, setSekme] = useState<Sekme>('kod');
   const varsayilan = Object.fromEntries(girdiler.map((g) => [g.id, g.varsayilan]));
   const [girdi, setGirdi] = useState<Record<string, number>>(varsayilan);
   const [taslak, setTaslak] = useState<Record<string, string>>(
@@ -83,6 +103,13 @@ export default function KonuOynatici(props: Props) {
     return y ? doldur(y.baslik, yerler(i), dil) : s.id;
   });
 
+  // Ok tuşları ve boşluk adım değiştirir; ama paneldeki kutular, sekmeler ve düğmeler kendi işini yapar.
+  function tusaBas(e: KeyboardEvent<HTMLElement>) {
+    const hedef = e.target as HTMLElement;
+    if (hedef !== e.currentTarget && hedef.closest('.masa-panel, input, textarea, select')) return;
+    onKeyDown(e);
+  }
+
   async function yenidenUret(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const yeni: Record<string, number> = {};
@@ -102,93 +129,174 @@ export default function KonuOynatici(props: Props) {
     setUretim(konu.uret(yeni));
   }
 
+  const sekmeAdi: Record<Sekme, string> = {
+    kod: ui.kod,
+    hesap: ui.hesap,
+    dene: ui.kendinDene,
+    cozum: ui.cozumluSoru,
+    sina: ui.kendiniSina,
+    kaynak: ui.kaynaklar,
+  };
+
+  function sekmeTusu(e: KeyboardEvent<HTMLButtonElement>, s: Sekme) {
+    const i = SEKMELER.indexOf(s);
+    const yon = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!yon) return;
+    e.preventDefault();
+    const yeni = SEKMELER[(i + yon + SEKMELER.length) % SEKMELER.length] ?? 'kod';
+    setSekme(yeni);
+    document.getElementById(`${kimlik}-sekme-${yeni}`)?.focus();
+  }
+
   return (
-    <section ref={kok} className="oynatici" tabIndex={0} onKeyDown={onKeyDown} aria-label={sahneBasligi}>
-      {dar && (
-        <p className="sahne-basligi-dar" aria-hidden="true">
-          {baslik}
-        </p>
-      )}
-      <div className="levha">
-        <div className="ic">
-          <Sahne sahne={sahne} frame={frame} baslik={baslik} etiketler={metin.etiketler} degerler={doldurulan} dil={dil} dar={dar} />
+    <section className="masa" tabIndex={0} onKeyDown={tusaBas} aria-label={sahneBasligi} aria-keyshortcuts="ArrowLeft ArrowRight Space">
+      <div className="masa-sahne" ref={sahneKutusu}>
+        <div className="levha">
+          <div className="ic">
+            <Sahne sahne={sahne} frame={frame} baslik={baslik} etiketler={metin.etiketler} degerler={doldurulan} dil={dil} dar={dar} />
+          </div>
         </div>
       </div>
 
-      <p className="aciklama" aria-live="polite">
-        {aciklama}
-      </p>
-
-      <Kontroller player={player} dispatch={dispatch} basliklar={basliklar} ui={ui} />
-      <p className="ipucu">{ui.klavye}</p>
-
-      {uretim.uyari && metin.uyarilar[uretim.uyari] && (
-        <p className="uyari" role="status">
-          {metin.uyarilar[uretim.uyari]}
+      <div className="masa-metin">
+        <h2 className="adim-basligi">{baslik}</h2>
+        <p className="aciklama" aria-live="polite">
+          {aciklama}
         </p>
-      )}
+        {uretim.uyari && metin.uyarilar[uretim.uyari] && (
+          <p className="uyari" role="status">
+            {metin.uyarilar[uretim.uyari]}
+          </p>
+        )}
+      </div>
 
-      <KodPaneli kod={kod} girdi={girdi} anahtar={anahtar} degerler={degerler} colab={colab} ui={ui} dil={dil} />
+      <div className="masa-kontrol">
+        <Kontroller player={player} dispatch={dispatch} basliklar={basliklar} ui={ui} />
+        <span className="gizli">{ui.klavye}</span>
+      </div>
 
-      <div className="alt-paneller">
-        <section className="panel hesap" aria-labelledby={`${kimlik}-hesap`}>
-          <h2 id={`${kimlik}-hesap`}>{ui.hesap}</h2>
-          {metin.hesap.map((satir, i) => (
-            <p key={i} className="hesap-satiri">
-              {doldur(satir, doldurulan, dil)}
-            </p>
+      <div className="masa-panel">
+        <div role="tablist" aria-label={ui.panel} className="panel-sekmeleri">
+          {SEKMELER.map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              id={`${kimlik}-sekme-${s}`}
+              aria-selected={sekme === s}
+              aria-controls={`${kimlik}-panel`}
+              tabIndex={sekme === s ? 0 : -1}
+              onClick={() => setSekme(s)}
+              onKeyDown={(e) => sekmeTusu(e, s)}
+              aria-label={sekmeAdi[s]}
+              title={sekmeAdi[s]}
+            >
+              {ui.sekmeKisa[s]}
+            </button>
           ))}
-        </section>
-
-        <form className="panel kendin-dene" onSubmit={yenidenUret} aria-labelledby={`${kimlik}-dene`} noValidate>
-          <h2 id={`${kimlik}-dene`}>{ui.kendinDene}</h2>
-          {girdiler.map((g) => {
-            const m = metin.girdiler[g.id];
-            const deger = taslak[g.id] ?? '';
-            const sayi = Number(deger.replace(',', '.'));
-            return (
-              <div key={g.id} className="girdi">
-                <label htmlFor={`${kimlik}-${g.id}`}>{m?.etiket ?? g.id}</label>
-                <div className="girdi-satiri">
-                  <input
-                    type="range"
-                    min={g.min}
-                    max={g.max}
-                    step={g.adim}
-                    value={Number.isFinite(sayi) ? Math.min(g.max, Math.max(g.min, sayi)) : g.varsayilan}
-                    aria-hidden="true"
-                    tabIndex={-1}
-                    onChange={(e) => {
-                      setTaslak({ ...taslak, [g.id]: e.target.value });
-                      setHata(null);
-                    }}
-                  />
-                  <input
-                    id={`${kimlik}-${g.id}`}
-                    type="text"
-                    inputMode="decimal"
-                    value={deger}
-                    aria-describedby={`${kimlik}-${g.id}-ipucu`}
-                    aria-invalid={hata !== null}
-                    onChange={(e) => {
-                      setTaslak({ ...taslak, [g.id]: e.target.value });
-                      setHata(null);
-                    }}
-                  />
-                </div>
-                <p id={`${kimlik}-${g.id}-ipucu`} className="ipucu">
-                  {m?.ipucu}
+        </div>
+        <div className="panel-govde" role="tabpanel" id={`${kimlik}-panel`} aria-labelledby={`${kimlik}-sekme-${sekme}`} tabIndex={0}>
+          {sekme === 'kod' && <KodPaneli kod={kod} girdi={girdi} anahtar={anahtar} degerler={degerler} colab={colab} ui={ui} dil={dil} />}
+          {sekme === 'hesap' &&
+            metin.hesap.map((satir, i) => (
+              <p key={i} className="hesap-satiri">
+                {doldur(satir, doldurulan, dil)}
+              </p>
+            ))}
+          {sekme === 'dene' && (
+            <form className="kendin-dene" onSubmit={yenidenUret} noValidate>
+              {girdiler.map((g) => {
+                const m = metin.girdiler[g.id];
+                const deger = taslak[g.id] ?? '';
+                const sayi = Number(deger.replace(',', '.'));
+                return (
+                  <div key={g.id} className="girdi">
+                    <label htmlFor={`${kimlik}-${g.id}`}>{m?.etiket ?? g.id}</label>
+                    <div className="girdi-satiri">
+                      <input
+                        type="range"
+                        min={g.min}
+                        max={g.max}
+                        step={g.adim}
+                        value={Number.isFinite(sayi) ? Math.min(g.max, Math.max(g.min, sayi)) : g.varsayilan}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        onChange={(e) => {
+                          setTaslak({ ...taslak, [g.id]: e.target.value });
+                          setHata(null);
+                        }}
+                      />
+                      <input
+                        id={`${kimlik}-${g.id}`}
+                        type="text"
+                        inputMode="decimal"
+                        value={deger}
+                        aria-describedby={`${kimlik}-${g.id}-ipucu`}
+                        aria-invalid={hata !== null}
+                        onChange={(e) => {
+                          setTaslak({ ...taslak, [g.id]: e.target.value });
+                          setHata(null);
+                        }}
+                      />
+                    </div>
+                    <p id={`${kimlik}-${g.id}-ipucu`} className="ipucu">
+                      {m?.ipucu}
+                    </p>
+                  </div>
+                );
+              })}
+              {hata && (
+                <p className="hata" role="alert">
+                  {hata}
                 </p>
-              </div>
-            );
-          })}
-          {hata && (
-            <p className="hata" role="alert">
-              {hata}
-            </p>
+              )}
+              <button type="submit">{ui.yeniden}</button>
+            </form>
           )}
-          <button type="submit">{ui.yeniden}</button>
-        </form>
+          {sekme === 'cozum' && (
+            <CozumluSoru soru={props.cozumluSoru.soru} adimlar={props.cozumluSoru.adimlar} cevap={props.cozumluSoru.cevap} dil={dil} />
+          )}
+          {sekme === 'sina' && <KendiniSina sorular={props.sorular} dil={dil} />}
+          {sekme === 'kaynak' && (
+            <div className="kaynak-paneli">
+              {props.onKosul.length > 0 && (
+                <>
+                  <h3>{ui.oncekiBil}</h3>
+                  <ul className="ilgili-liste">
+                    {props.onKosul.map((b) => (
+                      <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h3>{ui.kitaptaNerede}</h3>
+              <ul className="kaynaklar">
+                {props.kaynaklar.map((k, i) => (
+                  <li key={i}>
+                    {k.eser}
+                    {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
+                  </li>
+                ))}
+              </ul>
+              {(props.onceki || props.sonraki) && (
+                <p className="kaynak-gezinme">
+                  {props.onceki && (props.onceki.var ? <a href={props.onceki.adres}>← {props.onceki.ad}</a> : <span>← {props.onceki.ad}</span>)}
+                  {props.sonraki && (props.sonraki.var ? <a href={props.sonraki.adres}>{props.sonraki.ad} →</a> : <span>{props.sonraki.ad} →</span>)}
+                </p>
+              )}
+              {props.ilgili.length > 0 && (
+                <>
+                  <h3>{ui.ilgili}</h3>
+                  <ul className="ilgili-liste">
+                    {props.ilgili.map((b) => (
+                      <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

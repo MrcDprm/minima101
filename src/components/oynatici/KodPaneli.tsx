@@ -1,5 +1,5 @@
 import type { EntityState } from '@root101/cekirdek';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { koduDoldur, sayi } from '@/lib/bicim.ts';
 import type { KodSekmesi } from '@/lib/konu.ts';
 import type { Dil, UiMetni } from '@/i18n/ui.ts';
@@ -27,6 +27,18 @@ export default function KodPaneli({ kod, girdi, anahtar, degerler, colab, ui, di
     ['kutuphane', `${ui.kutuphaneyle}: ${kod.kutuphane.kutuphane}`],
   ];
   const gosterilen = Object.entries(degerler ?? {}).filter(([ad, v]) => ad !== 'opacity' && typeof v === 'number');
+  const liste = useRef<HTMLOListElement | null>(null);
+
+  // Yanan satır panelin görünen kısmının dışındaysa panel o satıra kayar; sayfa yerinde kalır.
+  useEffect(() => {
+    const ilk = liste.current?.querySelector<HTMLElement>('li.yanik');
+    const kap = liste.current?.closest<HTMLElement>('.panel-govde');
+    if (!ilk || !kap) return;
+    const ust = ilk.offsetTop - kap.offsetTop;
+    if (ust < kap.scrollTop || ust + ilk.offsetHeight > kap.scrollTop + kap.clientHeight) {
+      kap.scrollTop = Math.max(0, ust - kap.clientHeight / 3);
+    }
+  }, [anahtar, sekme]);
 
   return (
     <section className="kod-paneli" aria-label={ui.kod}>
@@ -58,7 +70,7 @@ export default function KodPaneli({ kod, girdi, anahtar, degerler, colab, ui, di
         </a>
       </div>
       <div className="kod-govde" role="tabpanel" id={`${kimlik}-panel`} aria-labelledby={`${kimlik}-${sekme}`}>
-        <ol className="kod-satirlari" lang="en">
+        <ol className="kod-satirlari" lang="en" ref={liste}>
           {secili.satirlar.map((s, i) => (
             <li key={i} className={yanan.has(i + 1) ? 'yanik' : undefined}>
               <code>{koduDoldur(s, girdi) || ' '}</code>

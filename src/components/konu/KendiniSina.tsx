@@ -1,5 +1,6 @@
 import { useQuizQuestion } from '@root101/cekirdek/react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { doldur } from '@/lib/bicim.ts';
 import { UI, type Dil } from '@/i18n/ui.ts';
 
 export interface Soru {
@@ -9,15 +10,13 @@ export interface Soru {
   readonly aciklama: string;
 }
 
-function SoruKarti({ soru, sira, dil }: { soru: Soru; sira: number; dil: Dil }) {
+function SoruKarti({ soru, dil }: { soru: Soru; dil: Dil }) {
   const ui = UI[dil];
   const kimlik = useId();
   const { choice, missingChoice, result, choose, check } = useQuizQuestion(soru.dogru);
   return (
     <fieldset className="soru-karti">
-      <legend>
-        {sira}. {soru.soru}
-      </legend>
+      <legend>{soru.soru}</legend>
       {soru.secenekler.map((s, i) => (
         <label key={i} className="secenek">
           <input type="radio" name={kimlik} checked={choice === i} onChange={() => choose(i)} />
@@ -39,13 +38,25 @@ function SoruKarti({ soru, sira, dil }: { soru: Soru; sira: number; dil: Dil }) 
   );
 }
 
-// Kendini sına: her soru ayrı kontrol edilir, cevabın açıklaması hemen altında çıkar.
+// Kendini sına: sorular tek tek gelir, böylece panelin içinde de kaydırma gerekmez.
+// Her soru kendi anahtarıyla çizilir; soru değişince seçim ve sonuç sıfırlanır.
 export default function KendiniSina({ sorular, dil }: { sorular: readonly Soru[]; dil: Dil }) {
+  const ui = UI[dil];
+  const [sira, setSira] = useState(0);
+  const soru = sorular[sira];
+  if (!soru) return null;
   return (
     <div className="kendini-sina">
-      {sorular.map((s, i) => (
-        <SoruKarti key={i} soru={s} sira={i + 1} dil={dil} />
-      ))}
+      <div className="soru-gezinme">
+        <button type="button" onClick={() => setSira(sira - 1)} disabled={sira === 0} aria-label={ui.oncekiSoru}>
+          ←
+        </button>
+        <span className="sayac">{doldur(ui.soruSayaci, { n: sira + 1, toplam: sorular.length })}</span>
+        <button type="button" onClick={() => setSira(sira + 1)} disabled={sira === sorular.length - 1} aria-label={ui.sonrakiSoru}>
+          →
+        </button>
+      </div>
+      <SoruKarti key={sira} soru={soru} dil={dil} />
     </div>
   );
 }

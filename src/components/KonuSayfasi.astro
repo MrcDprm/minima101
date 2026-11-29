@@ -1,8 +1,6 @@
 ---
 import { resolveStates } from '@root101/cekirdek';
 import { getEntry } from 'astro:content';
-import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
-import KendiniSina from '@/components/konu/KendiniSina.tsx';
 import KonuOynatici from '@/components/oynatici/KonuOynatici.tsx';
 import Sahne from '@/components/sahneler/Sahne.tsx';
 import Temel from '@/layouts/Temel.astro';
@@ -59,33 +57,44 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
   description={m.tanim}
   lang={dil}
   diger={{ tr: konuAdresi(y.yol, 'tr') ?? '/', en: konuAdresi(y.yol, 'en') ?? '/en' }}
+  masa
 >
-  <main class="sayfa konu-sayfasi">
-    <header class="konu-baslik">
-      <p class="levha-no">
-        {doldur(ui.levha, { n: yer.levha })}, {doldur(ui.unite, { n: yer.unite.no })}: {uniteAdi}
-      </p>
-      <h1>{m.karsilik}</h1>
-      {dil === 'tr' && <p class="terim" lang="en">{m.terim}</p>}
-      <ul class="kunye">
-        <li>{ui.zorluk[m.zorluk]}</li>
-        <li>{doldur(ui.dakika, { n: m.sure })}</li>
-        <li>{doldur(ui.adimSayisi, { n: uretim.timeline.steps.length })}</li>
-      </ul>
-      {
-        onKosul.length > 0 && (
-          <p class="on-kosul">
-            <span>{ui.oncekiBil}: </span>
-            {onKosul.map((b, i) => (
-              <>
-                {i > 0 && ', '}
-                {b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}
-              </>
-            ))}
-          </p>
-        )
-      }
-      <p class="tanim">{m.tanim}</p>
+  <main class="konu-sayfasi">
+    <header class="konu-ust">
+      <div class="konu-kimlik">
+        <p class="levha-no">
+          {doldur(ui.levha, { n: yer.levha })}, {doldur(ui.unite, { n: yer.unite.no })}: {uniteAdi}
+        </p>
+        <h1>
+          {m.karsilik}
+          {dil === 'tr' && <span class="terim" lang="en">{m.terim}</span>}
+        </h1>
+        <p class="tanim">{m.tanim}</p>
+      </div>
+      <div class="konu-kunye">
+        <ul class="kunye">
+          <li>{ui.zorluk[m.zorluk]}</li>
+          <li>{doldur(ui.dakika, { n: m.sure })}</li>
+          <li>{doldur(ui.adimSayisi, { n: uretim.timeline.steps.length })}</li>
+        </ul>
+        {
+          onKosul.length > 0 && (
+            <p class="on-kosul">
+              <span>{ui.oncekiBil}: </span>
+              {onKosul.map((b, i) => (
+                <>
+                  {i > 0 && ', '}
+                  {b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}
+                </>
+              ))}
+            </p>
+          )
+        }
+        <nav class="konu-gezinme" aria-label={ui.ilgili}>
+          {onceki && (onceki.var ? <a href={onceki.adres}>← {onceki.ad}</a> : <span>← {onceki.ad}</span>)}
+          {sonraki && (sonraki.var ? <a href={sonraki.adres}>{sonraki.ad} →</a> : <span>{sonraki.ad} →</span>)}
+        </nav>
+      </div>
     </header>
 
     <KonuOynatici
@@ -100,82 +109,69 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
       kod={konu.kod}
       metin={{ adimlar: m.adimlar, hesap: m.hesap, girdiler: m.girdiler, uyarilar: m.uyarilar, etiketler: m.etiketler }}
       colab={colab}
+      cozumluSoru={m.cozumluSoru}
+      sorular={m.sorular}
+      kaynaklar={m.kaynaklar}
+      ilgili={ilgili}
+      onKosul={onKosul}
+      onceki={onceki}
+      sonraki={sonraki}
     />
 
     <noscript>
-      <section class="bolum statik-adimlar" aria-labelledby="statik">
-        <h2 id="statik">{ui.adimAdim}</h2>
-        <ol>
-          {
-            statikAdimlar.map((a) => (
-              <li>
-                <h3>{a.baslik}</h3>
-                <div class="levha">
-                  <div class="ic">
-                    <Sahne sahne={sahne} frame={a.durum} baslik={a.baslik} etiketler={m.etiketler} degerler={a.degerler} dil={dil} />
+      <div class="statik">
+        <section aria-labelledby="statik">
+          <h2 id="statik">{ui.adimAdim}</h2>
+          <ol class="statik-adimlar">
+            {
+              statikAdimlar.map((a) => (
+                <li>
+                  <h3>{a.baslik}</h3>
+                  <div class="levha">
+                    <div class="ic">
+                      <Sahne sahne={sahne} frame={a.durum} baslik={a.baslik} etiketler={m.etiketler} degerler={a.degerler} dil={dil} />
+                    </div>
                   </div>
-                </div>
-                <p>{a.metin}</p>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-    </noscript>
-
-    <section class="bolum" aria-labelledby="cozumlu">
-      <h2 id="cozumlu">{ui.cozumluSoru}</h2>
-      <CozumluSoru client:visible soru={m.cozumluSoru.soru} adimlar={m.cozumluSoru.adimlar} cevap={m.cozumluSoru.cevap} dil={dil} />
-    </section>
-
-    <section class="bolum" aria-labelledby="sina">
-      <h2 id="sina">{ui.kendiniSina}</h2>
-      <KendiniSina client:visible sorular={m.sorular} dil={dil} />
-    </section>
-
-    <section class="bolum" aria-labelledby="kitap">
-      <h2 id="kitap">{ui.kitaptaNerede}</h2>
-      <ul class="kaynaklar">
-        {
-          m.kaynaklar.map((k) => (
-            <li>
-              {k.eser}
-              {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <nav class="bolum ilgili" aria-label={ui.ilgili}>
-      {
-        ilgili.length > 0 && (
-          <>
-            <h2>{ui.ilgili}</h2>
-            <ul>
-              {ilgili.map((b) => (
-                <li>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
-              ))}
-            </ul>
-          </>
-        )
-      }
-      <div class="onceki-sonraki">
-        {
-          onceki && (
-            <p>
-              {ui.oncekiKonu}: {onceki.var ? <a href={onceki.adres}>{onceki.ad}</a> : <span>{onceki.ad}</span>}
-            </p>
-          )
-        }
-        {
-          sonraki && (
-            <p>
-              {ui.sonrakiKonu}: {sonraki.var ? <a href={sonraki.adres}>{sonraki.ad}</a> : <span>{sonraki.ad}</span>}
-            </p>
-          )
-        }
+                  <p>{a.metin}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+        <section aria-labelledby="statik-cozum">
+          <h2 id="statik-cozum">{ui.cozumluSoru}</h2>
+          <p>{m.cozumluSoru.soru}</p>
+          <ol>{m.cozumluSoru.adimlar.map((a) => <li>{a}</li>)}</ol>
+          <p><strong>{ui.cevap}:</strong> {m.cozumluSoru.cevap}</p>
+        </section>
+        <section aria-labelledby="statik-sina">
+          <h2 id="statik-sina">{ui.kendiniSina}</h2>
+          <ol>
+            {
+              m.sorular.map((q) => (
+                <li>
+                  <p>{q.soru}</p>
+                  <ul>{q.secenekler.map((c, i) => <li>{i === q.dogru ? <strong>{c}</strong> : c}</li>)}</ul>
+                  <p>{q.aciklama}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+        <section aria-labelledby="statik-kaynak">
+          <h2 id="statik-kaynak">{ui.kitaptaNerede}</h2>
+          <ul>
+            {
+              m.kaynaklar.map((k) => (
+                <li>
+                  {k.eser}
+                  {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
       </div>
-    </nav>
+    </noscript>
   </main>
 </Temel>

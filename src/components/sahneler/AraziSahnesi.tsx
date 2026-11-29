@@ -189,12 +189,6 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
         </g>
       )}
 
-      {!dar && (
-        <text x={BOLGE.baslik.x} y={BOLGE.baslik.y + 22} className="sahne-basligi">
-          {baslik}
-        </text>
-      )}
-
       <g display={dar ? 'none' : undefined}>
         <rect x={g.x} y={g.y} width={g.genislik} height={g.yukseklik} rx={6} fill={RENK.levha} stroke={RENK.murekkep} strokeWidth={1.3} />
         <text x={g.x + 10} y={g.y + 17} className="sahne-etiketi">
