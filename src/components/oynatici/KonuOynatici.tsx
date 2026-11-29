@@ -3,14 +3,14 @@ import { useStepPlayer } from '@root101/cekirdek/react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
 import KendiniSina, { type Soru } from '@/components/konu/KendiniSina.tsx';
-import Sahne from '@/components/sahneler/Sahne.tsx';
+import Sahne, { secilebilirMi, secimBilgisi } from '@/components/sahneler/Sahne.tsx';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
 import { adimAnahtari, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
 import type { KonuMetni } from '@/lib/metin-semasi.ts';
 import { UI, type Dil } from '@/i18n/ui.ts';
 import KodPaneli from './KodPaneli.tsx';
-import Kontroller from './Kontroller.tsx';
+import AdimCizgisi from './AdimCizgisi.tsx';
 
 // Konuların kodu ayrı parçalar halinde yüklenir; sayfa yalnızca kullanıcı girdiyi değiştirince kendi konusunu indirir.
 const konuYukleyicileri = import.meta.glob<{ default: Konu }>('../../../icerik/*/*/konu.ts');
@@ -29,7 +29,17 @@ export interface Baglanti {
   readonly var: boolean;
 }
 
+// Orta sütunun üstündeki künye: ünite ve konu sırası, başlık, terim, tanım ve kısa bilgiler.
+export interface KonuUstu {
+  readonly sira: string;
+  readonly baslik: string;
+  readonly terim?: string | undefined;
+  readonly tanim: string;
+  readonly kunye: readonly string[];
+}
+
 interface Props {
+  readonly ust: KonuUstu;
   readonly konuKlasoru: string;
   readonly dil: Dil;
   readonly sahneBasligi: string;
@@ -52,7 +62,7 @@ interface Props {
 type Sekme = 'kod' | 'hesap' | 'dene' | 'cozum' | 'sina' | 'kaynak';
 const SEKMELER: readonly Sekme[] = ['kod', 'hesap', 'dene', 'cozum', 'sina', 'kaynak'];
 
-// Sahne dar bir alana sığıyorsa, örneğin telefonda, kamera yaklaşır.
+// Sahne dar bir alana sığıyorsa, örneğin telefonda, kamera yaklaşır ve yazılar büyür.
 const DAR_GENISLIK = 560;
 
 function useDar(ref: { current: HTMLElement | null }): boolean {
@@ -69,13 +79,19 @@ function useDar(ref: { current: HTMLElement | null }): boolean {
 
 // Bir konunun çalışma masası: tek ekrana yayılır, sayfa kaymaz. Sahne, adım metni ve kontroller hep görünür;
 // kod, hesap, kendin dene, sorular ve kaynaklar aynı paneli sekmelerle paylaşır.
+// Bir konunun çalışma masası. Ortada künye, sahne ve numaralı adım çizgisi; sağda üstte adım kartı, altta sekme kartı.
+// Sayfa hiçbir ekranda kaymaz. Telefonda sahne üstte, adım kartı altında durur; sekmeler alttan açılan bir paneldir.
 export default function KonuOynatici(props: Props) {
-  const { konuKlasoru, dil, sahneBasligi, sahne, girdiler, kod, metin, colab } = props;
+  const { ust, konuKlasoru, dil, sahneBasligi, sahne, girdiler, kod, metin, colab } = props;
   const ui = UI[dil];
   const kimlik = useId();
   const sahneKutusu = useRef<HTMLDivElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const dar = useDar(sahneKutusu);
   const [sekme, setSekme] = useState<Sekme>('kod');
+  // Telefonda sekme paneli kapalı başlar, bir sekmeye dokununca alttan açılır. Geniş ekranda bu durum kullanılmaz.
+  const [panelAcik, setPanelAcik] = useState(false);
+  const [secim, setSecim] = useState<string | null>(null);
   const varsayilan = Object.fromEntries(girdiler.map((g) => [g.id, g.varsayilan]));
   const [girdi, setGirdi] = useState<Record<string, number>>(varsayilan);
   const [taslak, setTaslak] = useState<Record<string, string>>(
@@ -88,7 +104,9 @@ export default function KonuOynatici(props: Props) {
   });
 
   const { states, player, dispatch, frame, onKeyDown } = useStepPlayer(uretim.timeline);
-  const adim = uretim.timeline.steps[player.step];
+  const adimlar = uretim.timeline.steps;
+  const son = adimlar.length - 1;
+  const adim = adimlar[player.step];
   const anahtar = adimAnahtari(adim?.id ?? '');
   // Sayılar adımın vardığı durumdan okunur; geçiş sırasında ara değerler gösterilmez.
   // deger kod panelinde görünen değişkenlerdir, hesap yalnızca metinlere ve hesap kutusuna girer.
@@ -98,17 +116,32 @@ export default function KonuOynatici(props: Props) {
   const yazi = metin.adimlar[anahtar];
   const baslik = yazi ? doldur(yazi.baslik, doldurulan, dil) : '';
   const aciklama = yazi ? doldur(yazi.metin, doldurulan, dil) : '';
-  const basliklar = uretim.timeline.steps.map((s, i) => {
+  const basliklar = adimlar.map((s, i) => {
     const y = metin.adimlar[adimAnahtari(s.id)];
     return y ? doldur(y.baslik, yerler(i), dil) : s.id;
   });
+  const kisalar = adimlar.map((s, i) => {
+    const y = metin.adimlar[adimAnahtari(s.id)];
+    return y ? doldur(y.kisa, yerler(i), dil) : String(i + 1);
+  });
+  const secilebilir = secilebilirMi(sahne);
+  const secimBilgi = secimBilgisi(sahne, frame, secim, ui, dil);
 
-  // Ok tuşları ve boşluk adım değiştirir; ama paneldeki kutular, sekmeler ve düğmeler kendi işini yapar.
+  // Ok tuşları ve boşluk adım değiştirir; sekme kartındaki kutular, sekmeler ve düğmeler kendi işini yapar.
   function tusaBas(e: KeyboardEvent<HTMLElement>) {
     const hedef = e.target as HTMLElement;
-    if (hedef !== e.currentTarget && hedef.closest('.masa-panel, input, textarea, select')) return;
+    if (hedef !== e.currentTarget && hedef.closest('.sekme-karti, input, textarea, select, a')) return;
     onKeyDown(e);
   }
+
+  function paneliKapat() {
+    setPanelAcik(false);
+    document.getElementById(`${kimlik}-sekme-${sekme}`)?.focus();
+  }
+
+  useEffect(() => {
+    if (panelAcik) panel.current?.focus({ preventScroll: true });
+  }, [panelAcik]);
 
   async function yenidenUret(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -126,6 +159,7 @@ export default function KonuOynatici(props: Props) {
     const konu = (await yukle()).default;
     setHata(null);
     setGirdi(yeni);
+    setSecim(null);
     setUretim(konu.uret(yeni));
   }
 
@@ -145,158 +179,253 @@ export default function KonuOynatici(props: Props) {
     e.preventDefault();
     const yeni = SEKMELER[(i + yon + SEKMELER.length) % SEKMELER.length] ?? 'kod';
     setSekme(yeni);
+    setPanelAcik(true);
     document.getElementById(`${kimlik}-sekme-${yeni}`)?.focus();
   }
 
+  const sonrakiKonu = props.sonraki;
   return (
     <section className="masa" tabIndex={0} onKeyDown={tusaBas} aria-label={sahneBasligi} aria-keyshortcuts="ArrowLeft ArrowRight Space">
-      <div className="masa-sahne" ref={sahneKutusu}>
-        <div className="levha">
-          <div className="ic">
-            <Sahne sahne={sahne} frame={frame} baslik={baslik} etiketler={metin.etiketler} degerler={doldurulan} dil={dil} dar={dar} />
+      <div className="orta">
+        <header className="konu-ust">
+          <p className="konu-sirasi">{ust.sira}</p>
+          <h1>
+            {ust.baslik}
+            {ust.terim && (
+              <span className="terim" lang="en">
+                {ust.terim}
+              </span>
+            )}
+          </h1>
+          <p className="tanim">{ust.tanim}</p>
+          <ul className="kunye">
+            {ust.kunye.map((k) => (
+              <li key={k}>{k}</li>
+            ))}
+          </ul>
+        </header>
+
+        <div className="masa-sahne" ref={sahneKutusu}>
+          <div className="levha">
+            <div className="ic">
+              <Sahne
+                sahne={sahne}
+                frame={frame}
+                baslik={baslik}
+                etiketler={metin.etiketler}
+                degerler={doldurulan}
+                dil={dil}
+                dar={dar}
+                secim={secim}
+                onSec={secilebilir ? setSecim : undefined}
+              />
+            </div>
+            <button type="button" className="oynat" onClick={() => dispatch({ type: 'toggle' })} aria-pressed={player.playing}>
+              {player.playing ? ui.durdur : ui.oynat}
+            </button>
           </div>
         </div>
-      </div>
 
-      <div className="masa-metin">
-        <h2 className="adim-basligi">{baslik}</h2>
-        <p className="aciklama" aria-live="polite">
-          {aciklama}
-        </p>
-        {uretim.uyari && metin.uyarilar[uretim.uyari] && (
-          <p className="uyari" role="status">
-            {metin.uyarilar[uretim.uyari]}
-          </p>
-        )}
-      </div>
-
-      <div className="masa-kontrol">
-        <Kontroller player={player} dispatch={dispatch} basliklar={basliklar} ui={ui} />
+        <AdimCizgisi player={player} dispatch={dispatch} basliklar={basliklar} kisalar={kisalar} ui={ui} />
         <span className="gizli">{ui.klavye}</span>
       </div>
 
-      <div className="masa-panel">
-        <div role="tablist" aria-label={ui.panel} className="panel-sekmeleri">
-          {SEKMELER.map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              id={`${kimlik}-sekme-${s}`}
-              aria-selected={sekme === s}
-              aria-controls={`${kimlik}-panel`}
-              tabIndex={sekme === s ? 0 : -1}
-              onClick={() => setSekme(s)}
-              onKeyDown={(e) => sekmeTusu(e, s)}
-              aria-label={sekmeAdi[s]}
-              title={sekmeAdi[s]}
-            >
-              {ui.sekmeKisa[s]}
-            </button>
-          ))}
-        </div>
-        <div className="panel-govde" role="tabpanel" id={`${kimlik}-panel`} aria-labelledby={`${kimlik}-sekme-${sekme}`} tabIndex={0}>
-          {sekme === 'kod' && <KodPaneli kod={kod} girdi={girdi} anahtar={anahtar} degerler={degerler} colab={colab} ui={ui} dil={dil} />}
-          {sekme === 'hesap' &&
-            metin.hesap.map((satir, i) => (
-              <p key={i} className="hesap-satiri">
-                {doldur(satir, doldurulan, dil)}
-              </p>
-            ))}
-          {sekme === 'dene' && (
-            <form className="kendin-dene" onSubmit={yenidenUret} noValidate>
-              {girdiler.map((g) => {
-                const m = metin.girdiler[g.id];
-                const deger = taslak[g.id] ?? '';
-                const sayi = Number(deger.replace(',', '.'));
-                return (
-                  <div key={g.id} className="girdi">
-                    <label htmlFor={`${kimlik}-${g.id}`}>{m?.etiket ?? g.id}</label>
-                    <div className="girdi-satiri">
-                      <input
-                        type="range"
-                        min={g.min}
-                        max={g.max}
-                        step={g.adim}
-                        value={Number.isFinite(sayi) ? Math.min(g.max, Math.max(g.min, sayi)) : g.varsayilan}
-                        aria-hidden="true"
-                        tabIndex={-1}
-                        onChange={(e) => {
-                          setTaslak({ ...taslak, [g.id]: e.target.value });
-                          setHata(null);
-                        }}
-                      />
-                      <input
-                        id={`${kimlik}-${g.id}`}
-                        type="text"
-                        inputMode="decimal"
-                        value={deger}
-                        aria-describedby={`${kimlik}-${g.id}-ipucu`}
-                        aria-invalid={hata !== null}
-                        onChange={(e) => {
-                          setTaslak({ ...taslak, [g.id]: e.target.value });
-                          setHata(null);
-                        }}
-                      />
-                    </div>
-                    <p id={`${kimlik}-${g.id}-ipucu`} className="ipucu">
-                      {m?.ipucu}
-                    </p>
+      <div className="sag">
+        <section className="adim-karti" aria-labelledby={`${kimlik}-adim`}>
+          <p className="adim-sayaci">{doldur(ui.adimSayaci, { n: player.step + 1, toplam: adimlar.length })}</p>
+          <h2 id={`${kimlik}-adim`}>{baslik}</h2>
+          <p className="aciklama" aria-live="polite">
+            {aciklama}
+          </p>
+          {uretim.uyari && metin.uyarilar[uretim.uyari] && (
+            <p className="uyari" role="status">
+              {metin.uyarilar[uretim.uyari]}
+            </p>
+          )}
+          {secilebilir && (
+            <div className="secim-kutusu" aria-live="polite">
+              {secimBilgi ? (
+                <>
+                  <div className="secim-ust">
+                    <span className="secim-etiketi">{ui.secim}</span>
+                    <button type="button" className="secim-kapat" onClick={() => setSecim(null)} aria-label={ui.kapat}>
+                      ×
+                    </button>
                   </div>
-                );
-              })}
-              {hata && (
-                <p className="hata" role="alert">
-                  {hata}
-                </p>
-              )}
-              <button type="submit">{ui.yeniden}</button>
-            </form>
-          )}
-          {sekme === 'cozum' && (
-            <CozumluSoru soru={props.cozumluSoru.soru} adimlar={props.cozumluSoru.adimlar} cevap={props.cozumluSoru.cevap} dil={dil} />
-          )}
-          {sekme === 'sina' && <KendiniSina sorular={props.sorular} dil={dil} />}
-          {sekme === 'kaynak' && (
-            <div className="kaynak-paneli">
-              {props.onKosul.length > 0 && (
-                <>
-                  <h3>{ui.oncekiBil}</h3>
-                  <ul className="ilgili-liste">
-                    {props.onKosul.map((b) => (
-                      <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+                  <p className="secim-basligi">{secimBilgi.baslik}</p>
+                  <ul>
+                    {secimBilgi.satirlar.map((s) => (
+                      <li key={s}>{s}</li>
                     ))}
                   </ul>
                 </>
-              )}
-              <h3>{ui.kitaptaNerede}</h3>
-              <ul className="kaynaklar">
-                {props.kaynaklar.map((k, i) => (
-                  <li key={i}>
-                    {k.eser}
-                    {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
-                  </li>
-                ))}
-              </ul>
-              {(props.onceki || props.sonraki) && (
-                <p className="kaynak-gezinme">
-                  {props.onceki && (props.onceki.var ? <a href={props.onceki.adres}>← {props.onceki.ad}</a> : <span>← {props.onceki.ad}</span>)}
-                  {props.sonraki && (props.sonraki.var ? <a href={props.sonraki.adres}>{props.sonraki.ad} →</a> : <span>{props.sonraki.ad} →</span>)}
-                </p>
-              )}
-              {props.ilgili.length > 0 && (
-                <>
-                  <h3>{ui.ilgili}</h3>
-                  <ul className="ilgili-liste">
-                    {props.ilgili.map((b) => (
-                      <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
-                    ))}
-                  </ul>
-                </>
+              ) : (
+                <p className="secim-ipucu">{ui.secimIpucu}</p>
               )}
             </div>
           )}
-        </div>
+          <div className="adim-dugmeleri">
+            <button type="button" onClick={() => dispatch({ type: 'prev' })} disabled={player.step === 0}>
+              ← {ui.geri}
+            </button>
+            {player.step < son ? (
+              <button
+                type="button"
+                className="ileri"
+                onClick={() => dispatch({ type: 'next' })}
+                aria-label={`${ui.siradaki}: ${basliklar[player.step + 1] ?? ''}`}
+              >
+                {ui.siradaki}: {kisalar[player.step + 1]} →
+              </button>
+            ) : sonrakiKonu?.var ? (
+              <a className="ileri dugme" href={sonrakiKonu.adres}>
+                {ui.siradakiKonu}: {sonrakiKonu.ad} →
+              </a>
+            ) : (
+              <button type="button" className="ileri" disabled>
+                {sonrakiKonu ? `${ui.siradakiKonu}: ${sonrakiKonu.ad}, ${ui.yakinda}` : ui.sonAdim}
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section
+          className={panelAcik ? 'sekme-karti acik' : 'sekme-karti'}
+          aria-label={ui.panel}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && panelAcik) paneliKapat();
+          }}
+        >
+          <div className="sekme-ust">
+            <div role="tablist" aria-label={ui.panel} className="sekme-satiri">
+              {SEKMELER.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="tab"
+                  id={`${kimlik}-sekme-${s}`}
+                  aria-selected={sekme === s}
+                  aria-controls={`${kimlik}-panel`}
+                  tabIndex={sekme === s ? 0 : -1}
+                  onClick={() => {
+                    setSekme(s);
+                    setPanelAcik(true);
+                  }}
+                  onKeyDown={(e) => sekmeTusu(e, s)}
+                  title={sekmeAdi[s]}
+                >
+                  {ui.sekmeKisa[s]}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="sekme-kapat" onClick={paneliKapat} aria-label={ui.kapat}>
+              ×
+            </button>
+          </div>
+          <div className="panel-govde" role="tabpanel" id={`${kimlik}-panel`} aria-labelledby={`${kimlik}-sekme-${sekme}`} tabIndex={-1} ref={panel}>
+            {sekme === 'kod' && <KodPaneli kod={kod} girdi={girdi} anahtar={anahtar} degerler={degerler} colab={colab} ui={ui} dil={dil} />}
+            {sekme === 'hesap' &&
+              metin.hesap.map((satir, i) => (
+                <p key={i} className="hesap-satiri">
+                  {doldur(satir, doldurulan, dil)}
+                </p>
+              ))}
+            {sekme === 'dene' && (
+              <form className="kendin-dene" onSubmit={yenidenUret} noValidate>
+                {girdiler.map((g) => {
+                  const m = metin.girdiler[g.id];
+                  const deger = taslak[g.id] ?? '';
+                  const sayi = Number(deger.replace(',', '.'));
+                  return (
+                    <div key={g.id} className="girdi">
+                      <label htmlFor={`${kimlik}-${g.id}`}>{m?.etiket ?? g.id}</label>
+                      <div className="girdi-satiri">
+                        <input
+                          type="range"
+                          min={g.min}
+                          max={g.max}
+                          step={g.adim}
+                          value={Number.isFinite(sayi) ? Math.min(g.max, Math.max(g.min, sayi)) : g.varsayilan}
+                          aria-hidden="true"
+                          tabIndex={-1}
+                          onChange={(e) => {
+                            setTaslak({ ...taslak, [g.id]: e.target.value });
+                            setHata(null);
+                          }}
+                        />
+                        <input
+                          id={`${kimlik}-${g.id}`}
+                          type="text"
+                          inputMode="decimal"
+                          value={deger}
+                          aria-describedby={`${kimlik}-${g.id}-ipucu`}
+                          aria-invalid={hata !== null}
+                          onChange={(e) => {
+                            setTaslak({ ...taslak, [g.id]: e.target.value });
+                            setHata(null);
+                          }}
+                        />
+                      </div>
+                      <p id={`${kimlik}-${g.id}-ipucu`} className="ipucu">
+                        {m?.ipucu}
+                      </p>
+                    </div>
+                  );
+                })}
+                {hata && (
+                  <p className="hata" role="alert">
+                    {hata}
+                  </p>
+                )}
+                <button type="submit">{ui.yeniden}</button>
+              </form>
+            )}
+            {sekme === 'cozum' && (
+              <CozumluSoru soru={props.cozumluSoru.soru} adimlar={props.cozumluSoru.adimlar} cevap={props.cozumluSoru.cevap} dil={dil} />
+            )}
+            {sekme === 'sina' && <KendiniSina sorular={props.sorular} dil={dil} />}
+            {sekme === 'kaynak' && (
+              <div className="kaynak-paneli">
+                {props.onKosul.length > 0 && (
+                  <>
+                    <h3>{ui.oncekiBil}</h3>
+                    <ul className="ilgili-liste">
+                      {props.onKosul.map((b) => (
+                        <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <h3>{ui.kitaptaNerede}</h3>
+                <ul className="kaynaklar">
+                  {props.kaynaklar.map((k, i) => (
+                    <li key={i}>
+                      {k.eser}
+                      {k.bolum && <>, {doldur(ui.bolum, { bolum: k.bolum })}</>}: <span lang="en">{k.baslik}</span>
+                    </li>
+                  ))}
+                </ul>
+                {(props.onceki || props.sonraki) && (
+                  <p className="kaynak-gezinme">
+                    {props.onceki && (props.onceki.var ? <a href={props.onceki.adres}>← {props.onceki.ad}</a> : <span>← {props.onceki.ad}</span>)}
+                    {props.sonraki && (props.sonraki.var ? <a href={props.sonraki.adres}>{props.sonraki.ad} →</a> : <span>{props.sonraki.ad} →</span>)}
+                  </p>
+                )}
+                {props.ilgili.length > 0 && (
+                  <>
+                    <h3>{ui.ilgili}</h3>
+                    <ul className="ilgili-liste">
+                      {props.ilgili.map((b) => (
+                        <li key={b.adres}>{b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+        {panelAcik && <div className="sekme-perdesi" onClick={paneliKapat} aria-hidden="true" />}
       </div>
     </section>
   );

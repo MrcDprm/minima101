@@ -1,6 +1,7 @@
 ---
 import { resolveStates } from '@root101/cekirdek';
 import { getEntry } from 'astro:content';
+import KonuAgaci from '@/components/KonuAgaci.astro';
 import KonuOynatici from '@/components/oynatici/KonuOynatici.tsx';
 import Sahne from '@/components/sahneler/Sahne.tsx';
 import Temel from '@/layouts/Temel.astro';
@@ -42,7 +43,15 @@ const ilgili = konu.ilgili.map(baglanti).filter((b) => b !== null);
 const sira = YOL.indexOf(y.yol);
 const onceki = sira > 0 ? baglanti(YOL[sira - 1] ?? '') : null;
 const sonraki = sira < YOL.length - 1 ? baglanti(YOL[sira + 1] ?? '') : null;
-const uniteAdi = dil === 'tr' ? yer.unite.ad : yer.unite.adEn;
+
+// Orta sütunun künyesi: ünite ve konu sırası, başlık, Türkçe sayfada İngilizce terim, tanım ve kısa bilgiler.
+const ust = {
+  sira: doldur(ui.konuSirasi, { u: yer.unite.no, k: yer.sira, toplam: yer.unite.konular.length }),
+  baslik: m.karsilik,
+  terim: dil === 'tr' ? m.terim : undefined,
+  tanim: m.tanim,
+  kunye: [ui.zorluk[m.zorluk], doldur(ui.dakika, { n: m.sure }), doldur(ui.adimSayisi, { n: uretim.timeline.steps.length })],
+};
 
 // JavaScript kapalıyken her adım metin ve çizim olarak okunur.
 const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
@@ -60,45 +69,11 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
   masa
 >
   <main class="konu-sayfasi">
-    <header class="konu-ust">
-      <div class="konu-kimlik">
-        <p class="levha-no">
-          {doldur(ui.levha, { n: yer.levha })}, {doldur(ui.unite, { n: yer.unite.no })}: {uniteAdi}
-        </p>
-        <h1>
-          {m.karsilik}
-          {dil === 'tr' && <span class="terim" lang="en">{m.terim}</span>}
-        </h1>
-        <p class="tanim">{m.tanim}</p>
-      </div>
-      <div class="konu-kunye">
-        <ul class="kunye">
-          <li>{ui.zorluk[m.zorluk]}</li>
-          <li>{doldur(ui.dakika, { n: m.sure })}</li>
-          <li>{doldur(ui.adimSayisi, { n: uretim.timeline.steps.length })}</li>
-        </ul>
-        {
-          onKosul.length > 0 && (
-            <p class="on-kosul">
-              <span>{ui.oncekiBil}: </span>
-              {onKosul.map((b, i) => (
-                <>
-                  {i > 0 && ', '}
-                  {b.var ? <a href={b.adres}>{b.ad}</a> : <span>{b.ad}</span>}
-                </>
-              ))}
-            </p>
-          )
-        }
-        <nav class="konu-gezinme" aria-label={ui.ilgili}>
-          {onceki && (onceki.var ? <a href={onceki.adres}>← {onceki.ad}</a> : <span>← {onceki.ad}</span>)}
-          {sonraki && (sonraki.var ? <a href={sonraki.adres}>{sonraki.ad} →</a> : <span>{sonraki.ad} →</span>)}
-        </nav>
-      </div>
-    </header>
+    <KonuAgaci dil={dil} yol={y.yol} />
 
     <KonuOynatici
       client:load
+      ust={ust}
       konuKlasoru={y.klasor}
       dil={dil}
       sahneBasligi={m.karsilik}
