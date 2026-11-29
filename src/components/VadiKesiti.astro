@@ -1,6 +1,10 @@
 ---
 // Kapaktaki levha: kayıp eğrisinin jeoloji kesiti, inilen rota ve dipteki bayrak.
 // Düz SVG, satır içi stil yok; renkler levhanın sabit renkleri.
+interface Props {
+  aciklama: string;
+}
+const { aciklama } = Astro.props;
 const W = 880;
 const H = 300;
 const kayip = (w: number) => (w - 3) ** 2 + 0.5;
@@ -73,6 +77,6 @@ const bayrak = { x: X(3), y: Y(kayip(3)) };
     </svg>
   </div>
   <figcaption class="levha-alti">
-    <span id="kapak-levha">Kayıp vadisinin kesiti: top her adımda eğimin tersine iner, dipteki bayrak en düşük kayıp.</span>
+    <span id="kapak-levha">{aciklama}</span>
   </figcaption>
 </figure>
