@@ -1,6 +1,11 @@
 import type { SceneState, Value } from '@root101/cekirdek';
+import type { MouseEvent } from 'react';
 import { RENK } from '@minima101/cizim';
 import { HARITALAR } from '@/lib/arama.ts';
+import { doldur } from '@/lib/bicim.ts';
+import type { LabirentSayisi } from '@/lib/konu.ts';
+import type { SecimBilgisi } from '@/lib/secim.ts';
+import type { UiMetni } from '@/i18n/ui.ts';
 
 // Labirent: duvarlar mürekkep blokları, çamur toprak tonu. Açılan hücreler toprakla dolar, sınırdaki hücrelerde
 // göl mavisi bir halka durur, bulunan yol kırmızı bir rota çizgisidir. Arkada çizgi ya da kare deseni yoktur.
@@ -15,9 +20,32 @@ interface Props {
   readonly frame: SceneState;
   readonly baslik: string;
   readonly dar?: boolean;
+  // Seçili hücre "satır,sütun" biçiminde. Hücreye tıklanınca bilgisi sağdaki kartta açılır, sahnenin üstünü örtmez.
+  readonly secim?: string | null;
+  readonly onSec?: ((id: string | null) => void) | undefined;
 }
 
-export default function LabirentSahnesi({ frame, baslik, dar = false }: Props) {
+// Seçili hücrenin kartta görünen bilgisi: türü, aramadaki durumu ve konunun sayısı.
+export function labirentSecimi(frame: SceneState, secim: string, sayi: LabirentSayisi, ui: UiMetni, dil: 'tr' | 'en'): SecimBilgisi | null {
+  const [r, c] = secim.split(',').map(Number);
+  if (r === undefined || c === undefined || !Number.isInteger(r) || !Number.isInteger(c)) return null;
+  const no = Math.round(sayiOf(frame['harita']?.['no'], 1));
+  const harita = HARITALAR[no - 1] ?? HARITALAR[0] ?? [];
+  const ch = harita[r]?.[c];
+  if (ch === undefined) return null;
+  const m = ui.labirent;
+  const baslik = doldur(m.hucre, { r: r + 1, c: c + 1 }, dil);
+  if (ch === '#') return { baslik, satirlar: [m.duvar] };
+  const satirlar: string[] = [ch === 'S' ? m.baslangic : ch === 'G' ? m.hedef : ch === '~' ? m.camur : m.duz];
+  const e = frame[`c-${r}-${c}`];
+  const d = yaziOf(e?.['d']);
+  if (d === 'acik' || d === 'sinir' || d === 'ziyaret' || d === 'yol') satirlar.push(m[d]);
+  const n = Math.round(sayiOf(e?.['n'], -1));
+  if (sayi && n >= 0) satirlar.push(doldur(m[sayi], { n }, dil));
+  return { baslik, satirlar };
+}
+
+export default function LabirentSahnesi({ frame, baslik, dar = false, secim = null, onSec }: Props) {
   const no = Math.round(sayiOf(frame['harita']?.['no'], 1));
   const harita = HARITALAR[no - 1] ?? HARITALAR[0] ?? [];
   const x = (c: number) => KOK.x + c * HUCRE;
@@ -28,9 +56,30 @@ export default function LabirentSahnesi({ frame, baslik, dar = false }: Props) {
     .filter(Boolean)
     .map((p) => p.split(',').map(Number) as [number, number]);
   const simdi = frame['simdi'];
+  const [secR, secC] = secim ? secim.split(',').map(Number) : [];
+
+  // Tıklanan noktanın SVG koordinatından hücreyi bulur; aynı hücreye ikinci tıklama seçimi kaldırır.
+  function tikla(e: MouseEvent<SVGSVGElement>) {
+    if (!onSec) return;
+    const svg = e.currentTarget;
+    const m = svg.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const c = Math.floor((p.x - KOK.x) / HUCRE);
+    const r = Math.floor((p.y - KOK.y) / HUCRE);
+    const icinde = r >= 0 && r < harita.length && c >= 0 && c < (harita[0]?.length ?? 0);
+    const id = icinde ? `${r},${c}` : null;
+    onSec(id === secim ? null : id);
+  }
 
   return (
-    <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="labirent-sahnesi">
+    <svg
+      viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`}
+      role="img"
+      aria-label={baslik}
+      className={onSec ? 'labirent-sahnesi secilebilir' : 'labirent-sahnesi'}
+      onClick={tikla}
+    >
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
       <rect
         x={KOK.x - 3}
@@ -97,6 +146,20 @@ export default function LabirentSahnesi({ frame, baslik, dar = false }: Props) {
           fill="none"
           stroke={RENK.rota}
           strokeWidth={3}
+        />
+      )}
+      {secR !== undefined && secC !== undefined && Number.isInteger(secR) && Number.isInteger(secC) && (
+        <rect
+          x={x(secC) - 1}
+          y={y(secR) - 1}
+          width={HUCRE + 2}
+          height={HUCRE + 2}
+          rx={6}
+          fill="none"
+          stroke={RENK.gol}
+          strokeWidth={3}
+          strokeDasharray="6 4"
+          className="labirent-secim"
         />
       )}
       {harita.map((satir, r) =>

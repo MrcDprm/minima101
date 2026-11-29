@@ -37,13 +37,16 @@ export interface DuzlemTanimi {
   readonly eksenler?: boolean;
 }
 
+// Labirent hücrelerinde yazan sayı: BFS'te başlangıçtan adım, uniform cost'ta g, sezgiselde h, A*'da f; DFS'te sayı yok.
+export type LabirentSayisi = 'adim' | 'g' | 'h' | 'f' | null;
+
 export type SahneTanimi =
   | { readonly tur: 'arazi'; readonly arazi: AraziTanimi }
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
-  | { readonly tur: 'labirent' };
+  | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.
