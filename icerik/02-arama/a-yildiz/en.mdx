@@ -1,0 +1,62 @@
+---
+baslik: "What the A* algorithm is and how it finds the shortest path fast"
+terim: "A* search"
+karsilik: "A*"
+tanim: "A search that scores every cell with f = g + h, the cost to get there plus the estimate left to the goal; with an optimistic estimate it finds the cheapest path while opening few cells."
+zorluk: orta
+sure: 8
+adimlar:
+  baslangic:
+    baslik: "The maze"
+    metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. A* will look both back and ahead."
+  genislet:
+    baslik: "f = g + h: {acilan} cells opened"
+    metin: "The numbers are f: the cost to get here g plus the estimate left to the goal h. A* always opens the cell with the smallest f; cheap paths that lead away from the goal fall behind. {sinir} cells are on the frontier."
+  yol:
+    baslik: "The cheapest path with less work"
+    metin: "The path costs {maliyet}, the same as uniform cost. But A* opened only {acilan} cells. The estimate gave the search a direction."
+  ozet:
+    baslik: "Why it matters"
+    metin: "Characters finding their way in games, route planning in map apps and robots moving around use A* or its variants."
+hesap:
+  - "f = g + h"
+  - "cells opened = {acilan}"
+  - "path cost = {maliyet}, {yolUzunlugu} steps"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "One cell has g = 7 and h = 5, another has g = 9 and h = 2. Which does A* open first?"
+  adimlar:
+    - "For the first f = 7 + 5 = 12."
+    - "For the second f = 9 + 2 = 11."
+    - "A* opens the one with the smaller f."
+  cevap: "The second cell, f = 11."
+sorular:
+  - soru: "Which value does A* choose by?"
+    secenekler:
+      - "g"
+      - "h"
+      - "g + h"
+    dogru: 2
+    aciklama: "It weighs the cost of getting here together with the estimate left to the goal."
+  - soru: "If h is 0 everywhere, what does A* become?"
+    secenekler:
+      - "Uniform cost search"
+      - "DFS"
+      - "Greedy search"
+    dogru: 0
+    aciklama: "f = g; A* behaves like uniform cost."
+  - soru: "When does A* guarantee the cheapest path?"
+    secenekler:
+      - "When the heuristic never exceeds the real cost"
+      - "Always"
+      - "Never"
+    dogru: 0
+    aciklama: "An optimistic estimate makes sure the cheapest path is never left behind for no reason."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.5.2"
+    baslik: "A* search"
+---

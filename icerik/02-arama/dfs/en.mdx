@@ -1,0 +1,61 @@
+---
+baslik: "How depth-first search works"
+terim: "Depth-first search"
+karsilik: "DFS"
+tanim: "A search that follows one corridor to its end, backs up at a dead end and turns into another branch; it uses little memory but does not guarantee the shortest path."
+zorluk: kolay
+sure: 6
+adimlar:
+  baslangic:
+    baslik: "The maze"
+    metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. DFS ignores the mud too."
+  genislet:
+    baslik: "Going deep: {acilan} cells opened"
+    metin: "DFS opens the cell on top of the stack, the one added last. That is why it keeps going in one direction and backs up at a dead end. {sinir} cells wait on the stack."
+  yol:
+    baslik: "A path is found"
+    metin: "The goal is reached in {yolUzunlugu} steps with cost {maliyet}. This may not be the shortest path: DFS stops at the first path it finds. {acilan} cells were opened."
+  ozet:
+    baslik: "Why it matters"
+    metin: "DFS can explore deep trees with little memory. Puzzle solvers, constraint satisfaction and game trees use its idea of backtracking."
+hesap:
+  - "cells opened = {acilan}"
+  - "waiting on the stack = {sinir}"
+  - "path = {yolUzunlugu} steps, cost {maliyet}"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "A, B and C were pushed onto the stack in that order. Which does DFS open first?"
+  adimlar:
+    - "A stack is last in, first out, LIFO."
+    - "C was pushed last."
+    - "So C is opened first."
+  cevap: "C."
+sorular:
+  - soru: "Which structure does DFS keep the waiting cells in?"
+    secenekler:
+      - "A queue"
+      - "A stack"
+      - "A sorted list"
+    dogru: 1
+    aciklama: "Last in, first out; the search goes to the bottom of one branch."
+  - soru: "Does DFS guarantee the shortest path?"
+    secenekler:
+      - "Yes"
+      - "No"
+    dogru: 1
+    aciklama: "It stops at the first path it finds. On an open map it can find a winding path."
+  - soru: "What is the advantage of DFS over BFS?"
+    secenekler:
+      - "It is always faster"
+      - "It usually uses far less memory"
+      - "It always finds the shortest path"
+    dogru: 1
+    aciklama: "It only keeps the current branch and its siblings; BFS keeps a whole layer."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.4.3"
+    baslik: "Depth-first search and the problem of memory"
+---

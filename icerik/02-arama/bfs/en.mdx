@@ -1,0 +1,61 @@
+---
+baslik: "How breadth-first search works"
+terim: "Breadth-first search"
+karsilik: "BFS"
+tanim: "A search that starts from the cells closest to the start and spreads out layer by layer like a wave; it finds the path with the fewest steps."
+zorluk: kolay
+sure: 6
+adimlar:
+  baslangic:
+    baslik: "The maze"
+    metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1. BFS ignores the mud and only counts steps."
+  genislet:
+    baslik: "The wave spreads: {acilan} cells opened"
+    metin: "BFS takes the oldest cell from the queue and adds its neighbours to the back of the queue. The blue rings are the {sinir} cells waiting in the queue. The numbers show how many steps each cell is from the start."
+  yol:
+    baslik: "A path is found"
+    metin: "The goal is reached in {yolUzunlugu} steps, the fewest possible. The cost of the path is {maliyet}. In total {acilan} cells were opened."
+  ozet:
+    baslik: "Why it matters"
+    metin: "BFS guarantees the shortest path when every step counts the same: the fewest links between two people in a social network, the solution of a puzzle with the fewest moves."
+hesap:
+  - "cells opened = {acilan}"
+  - "waiting in the queue = {sinir}"
+  - "path = {yolUzunlugu} steps, cost {maliyet}"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "A, B and C wait in the queue in that order. Which does BFS open first?"
+  adimlar:
+    - "A queue is first in, first out, FIFO."
+    - "A entered the queue first."
+    - "So A is opened first; A's neighbours are added behind C."
+  cevap: "A."
+sorular:
+  - soru: "Which structure does BFS keep the waiting cells in?"
+    secenekler:
+      - "A stack"
+      - "A queue"
+      - "A priority queue"
+    dogru: 1
+    aciklama: "First in, first out; that is why the search spreads layer by layer."
+  - soru: "Does BFS always find the cheapest path?"
+    secenekler:
+      - "Yes, always"
+      - "No, only when every step costs the same"
+    dogru: 1
+    aciklama: "BFS counts steps. If there are expensive cells like mud, the path with the fewest steps may not be the cheapest."
+  - soru: "What is the problem with BFS when the goal is far away?"
+    secenekler:
+      - "It keeps a lot of cells in memory"
+      - "It finds a wrong path"
+      - "It never stops"
+    dogru: 0
+    aciklama: "Every cell of a layer waits in the queue; on large maps memory grows quickly."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.4.1"
+    baslik: "Breadth-first search"
+---
