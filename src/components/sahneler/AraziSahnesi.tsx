@@ -1,0 +1,197 @@
+import type { SceneState } from '@root101/cekirdek';
+import { egimOku, gorunur, KATMAN_KAYMASI, kesitYolu, RENK, topMerkezi, xOf, yOf, type Olcek } from '@minima101/cizim';
+import { useMemo } from 'react';
+
+// Konudan gelen, sayfaya gönderilebilen arazi tanımı: fonksiyonun kendisi değil, eşit aralıklı örnekleri.
+export interface AraziVerisi {
+  readonly wMin: number;
+  readonly wMax: number;
+  readonly yMax: number;
+  readonly ornekler: readonly number[];
+}
+
+export const SAHNE = { genislik: 880, yukseklik: 320 } as const;
+// Sahnenin bölgeleri. Etiketler yalnızca kendi bölgelerine yazılır; çakışma testi bunları kullanır.
+export const BOLGE = {
+  baslik: { x: 20, y: 14, genislik: 520, yukseklik: 30 },
+  grafik: { x: 640, y: 14, genislik: 180, yukseklik: 84 },
+  arazi: { x: 60, y: 116, genislik: 760, yukseklik: 176 },
+} as const;
+export const TOP_YARICAP = 13;
+
+export function olcekOf(a: AraziVerisi): Olcek {
+  return { wMin: a.wMin, wMax: a.wMax, yMax: a.yMax, alan: BOLGE.arazi };
+}
+
+// Örneklerin arasını doğrusal doldurarak fonksiyonu geri kurar.
+export function fonksiyonOf(a: AraziVerisi): (w: number) => number {
+  const n = a.ornekler.length - 1;
+  return (w: number) => {
+    const t = ((w - a.wMin) / (a.wMax - a.wMin)) * n;
+    if (!Number.isFinite(t)) return Number.NaN;
+    if (t <= 0) return a.ornekler[0] ?? 0;
+    if (t >= n) return a.ornekler[n] ?? 0;
+    const i = Math.floor(t);
+    const y0 = a.ornekler[i] ?? 0;
+    const y1 = a.ornekler[i + 1] ?? y0;
+    return y0 + (y1 - y0) * (t - i);
+  };
+}
+
+const sayiOf = (v: unknown, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
+
+// Eğim oku yüzeyden bu kadar uzakta durur: top yarıçapı artı boşluk.
+export const OK_KAYMASI = 34;
+// Bayrak etiketi direğin tepesinin üstünde, ortalanmış durur; yamaçtan geçen top ona değmez.
+export const ETIKET_YUKSEKLIGI = 60;
+export const OK_YARIM = 45;
+
+const turev = (f: (w: number) => number, w: number) => (f(w + 1e-3) - f(w - 1e-3)) / 2e-3;
+
+export const bayrakYeri = (o: Olcek, f: (w: number) => number, dip: number) => ({ fx: xOf(o, dip), fy: yOf(o, f(dip)) });
+
+// Bir karedeki hareketli parçaların yeri. Sahne de çakışma testi de bunu kullanır.
+export function araziYerlesimi(o: Olcek, f: (w: number) => number, frame: SceneState) {
+  const w = sayiOf(frame['top']?.['w'], Number.NaN);
+  const merkez = gorunur(o, f, w) ? topMerkezi(o, f, w, TOP_YARICAP, turev(f, w)) : null;
+
+  const egim = frame['egim'];
+  const ew = sayiOf(egim?.['w'], Number.NaN);
+  const teget = egim && gorunur(o, f, ew) ? egimOku(o, f, ew, sayiOf(egim['g']), OK_KAYMASI, OK_YARIM) : null;
+  // Ok, eğimin tersine, yani inilecek yöne bakar.
+  const okUcu = teget ? okBasi(teget, sayiOf(egim?.['g']) < 0) : null;
+
+  const izler = Object.entries(frame)
+    .filter(([id]) => id.startsWith('iz-'))
+    .map(([id, e]) => ({ id, w: sayiOf(e['w'], Number.NaN), opak: sayiOf(e['opacity'], 1) }))
+    .filter((iz) => gorunur(o, f, iz.w))
+    .map((iz) => ({ ...iz, x: xOf(o, iz.w), y: yOf(o, f(iz.w)) - 4 }));
+
+  return { merkez, teget, okUcu, izler };
+}
+
+// Doğru parçasının bir ucuna üçgen ok başı.
+function okBasi(t: { x1: number; y1: number; x2: number; y2: number }, sonUc: boolean): string {
+  const [ux, uy, vx, vy] = sonUc ? [t.x2, t.y2, t.x1, t.y1] : [t.x1, t.y1, t.x2, t.y2];
+  const uzunluk = Math.hypot(ux - vx, uy - vy) || 1;
+  const dx = (ux - vx) / uzunluk;
+  const dy = (uy - vy) / uzunluk;
+  const boy = 12;
+  const en = 6;
+  const bx = ux + dx * 4;
+  const by = uy + dy * 4;
+  return `M${bx} ${by} L${bx - dx * boy - dy * en} ${by - dy * boy + dx * en} L${bx - dx * boy + dy * en} ${by - dy * boy - dx * en}Z`;
+}
+
+interface Props {
+  readonly arazi: AraziVerisi;
+  readonly frame: SceneState;
+  readonly baslik: string;
+  readonly etiketler: Readonly<Record<string, string>>;
+}
+
+// Kayıp vadisinin kesiti: katmanlı toprak, dipte bayrak, top, teğet, geçilen adımların izi ve köşede kayıp grafiği.
+export default function AraziSahnesi({ arazi, frame, baslik, etiketler }: Props) {
+  const o = useMemo(() => olcekOf(arazi), [arazi]);
+  const f = useMemo(() => fonksiyonOf(arazi), [arazi]);
+  const katmanlar = useMemo(() => KATMAN_KAYMASI.map((dy) => kesitYolu(o, f, SAHNE, dy)), [o, f]);
+  const dip = useMemo(() => {
+    let enIyi = 0;
+    arazi.ornekler.forEach((y, i) => {
+      if (y < (arazi.ornekler[enIyi] ?? Infinity)) enIyi = i;
+    });
+    return arazi.wMin + ((arazi.wMax - arazi.wMin) * enIyi) / (arazi.ornekler.length - 1);
+  }, [arazi]);
+
+  const { merkez, teget, okUcu, izler } = araziYerlesimi(o, f, frame);
+  const egim = frame['egim'];
+
+  const grafik = frame['grafik'];
+  const toplamAdim = Math.max(1, sayiOf(grafik?.['n'], 1));
+  const ust = Math.max(1e-9, sayiOf(grafik?.['ust'], 1));
+  const noktalar = Object.entries(frame)
+    .filter(([id]) => id.startsWith('nokta-'))
+    .map(([, e]) => ({ i: sayiOf(e['i']), k: sayiOf(e['kayip']) }))
+    .sort((a, b) => a.i - b.i);
+  const g = BOLGE.grafik;
+  const gx = (i: number) => g.x + 12 + (i / toplamAdim) * (g.genislik - 24);
+  const gy = (k: number) => g.y + g.yukseklik - 10 - (Math.min(Math.max(k, 0), ust) / ust) * (g.yukseklik - 32);
+
+  const { fx, fy } = bayrakYeri(o, f, dip);
+
+  return (
+    <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="arazi-sahnesi">
+      <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
+      <path
+        d="M0 170 C120 124 220 146 300 156 C400 168 470 116 590 124 C700 132 790 158 880 144 L880 320 L0 320Z"
+        fill={RENK.uzakTepe}
+        stroke={RENK.murekkep}
+        strokeWidth={1.2}
+      />
+      {katmanlar.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          fill={RENK.toprak[i + 1]}
+          stroke={RENK.murekkep}
+          strokeWidth={i ? 0.8 : 2}
+          strokeOpacity={i ? 0.45 : 1}
+        />
+      ))}
+
+      <line x1={fx} y1={fy} x2={fx} y2={fy - 52} stroke={RENK.murekkep} strokeWidth={2} />
+      <path
+        d={`M${fx} ${fy - 52} L${fx + 28} ${fy - 44} L${fx} ${fy - 36}Z`}
+        fill={RENK.rota}
+        stroke={RENK.murekkep}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+      {etiketler['dip'] && (
+        <text x={fx} y={fy - ETIKET_YUKSEKLIGI} textAnchor="middle" className="sahne-etiketi">
+          {etiketler['dip']}
+        </text>
+      )}
+
+      {izler.map((iz) => (
+        <circle key={iz.id} cx={iz.x} cy={iz.y} r={3.4} fill={RENK.rota} opacity={iz.opak} />
+      ))}
+
+      {teget && (
+        <g opacity={sayiOf(egim?.['opacity'], 1)}>
+          <line x1={teget.x1} y1={teget.y1} x2={teget.x2} y2={teget.y2} stroke={RENK.rota} strokeWidth={3} strokeLinecap="round" />
+          {okUcu && <path d={okUcu} fill={RENK.rota} />}
+        </g>
+      )}
+
+      {merkez && (
+        <g>
+          <circle cx={merkez.x} cy={merkez.y} r={TOP_YARICAP} fill={RENK.pirinc} stroke={RENK.murekkep} strokeWidth={2} />
+          <circle cx={merkez.x - 4} cy={merkez.y - 4} r={3.5} fill="#ffffff" fillOpacity={0.8} />
+        </g>
+      )}
+
+      <text x={BOLGE.baslik.x} y={BOLGE.baslik.y + 22} className="sahne-basligi">
+        {baslik}
+      </text>
+
+      <g>
+        <rect x={g.x} y={g.y} width={g.genislik} height={g.yukseklik} rx={6} fill={RENK.levha} stroke={RENK.murekkep} strokeWidth={1.3} />
+        <text x={g.x + 10} y={g.y + 17} className="sahne-etiketi">
+          {etiketler['grafik'] ?? ''}
+        </text>
+        {noktalar.length > 1 && (
+          <polyline
+            points={noktalar.map((p) => `${gx(p.i).toFixed(1)},${gy(p.k).toFixed(1)}`).join(' ')}
+            fill="none"
+            stroke={RENK.rota}
+            strokeWidth={2}
+          />
+        )}
+        {noktalar.map((p) => (
+          <circle key={p.i} cx={gx(p.i)} cy={gy(p.k)} r={2.6} fill={RENK.rota} />
+        ))}
+      </g>
+    </svg>
+  );
+}
