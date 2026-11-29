@@ -11,12 +11,12 @@ export interface AraziVerisi {
   readonly bayrak?: boolean;
 }
 
-export const SAHNE = { genislik: 880, yukseklik: 320 } as const;
+// Sahne masadaki sahne alanının oranındadır.
+export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
 // Sahnenin bölgeleri. Etiketler yalnızca kendi bölgelerine yazılır; çakışma testi bunları kullanır.
 export const BOLGE = {
-  baslik: { x: 20, y: 14, genislik: 520, yukseklik: 30 },
-  grafik: { x: 640, y: 14, genislik: 180, yukseklik: 84 },
-  arazi: { x: 60, y: 116, genislik: 760, yukseklik: 176 },
+  grafik: { x: 376, y: 12, genislik: 168, yukseklik: 80 },
+  arazi: { x: 34, y: 118, genislik: 492, yukseklik: 196 },
 } as const;
 export const TOP_YARICAP = 13;
 
@@ -45,7 +45,7 @@ const sayiOf = (v: unknown, varsayilan = 0): number => (typeof v === 'number' ? 
 export const OK_KAYMASI = 34;
 // Bayrak etiketi direğin tepesinin üstünde, ortalanmış durur; yamaçtan geçen top ona değmez.
 export const ETIKET_YUKSEKLIGI = 60;
-export const OK_YARIM = 45;
+export const OK_YARIM = 32;
 
 const turev = (f: (w: number) => number, w: number) => (f(w + 1e-3) - f(w - 1e-3)) / 2e-3;
 
@@ -138,7 +138,7 @@ interface Props {
 }
 
 // Telefonda görünen pencere: arazinin bir bölümü. Yazılar bu pencerede okunur boyda kalır.
-export const DAR_PENCERE = { genislik: 400, y: 92, yukseklik: 228 } as const;
+export const DAR_PENCERE = { genislik: 400, y: 96, yukseklik: 240 } as const;
 
 // Kamera topu takip eder; top bayrağa yakınsa ikisini birlikte gösterir. Geçiş sürekli olsun diye
 // uzaklık arttıkça orta nokta yavaşça topa kayar.
@@ -190,7 +190,7 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
     <svg viewBox={gorunum} role="img" aria-label={baslik} className="arazi-sahnesi">
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
       <path
-        d="M0 170 C120 124 220 146 300 156 C400 168 470 116 590 124 C700 132 790 158 880 144 L880 320 L0 320Z"
+        d="M0 176 C76 130 140 152 191 162 C254 174 299 122 375 130 C445 138 503 164 560 150 L560 336 L0 336Z"
         fill={RENK.uzakTepe}
         stroke={RENK.murekkep}
         strokeWidth={1.2}

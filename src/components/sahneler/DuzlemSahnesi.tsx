@@ -3,14 +3,16 @@ import { etiketYeri, icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxO
 import { doldur } from '@/lib/bicim.ts';
 import type { DuzlemTanimi } from '@/lib/konu.ts';
 
-export const SAHNE = { genislik: 880, yukseklik: 320 } as const;
+// Sahne masadaki sahne alanının oranındadır; düzlem sahnenin neredeyse tamamını kaplar.
+export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
 export const BOLGE = {
-  baslik: { x: 20, y: 14, genislik: 520, yukseklik: 30 },
-  duzlem: { x: 220, y: 52, genislik: 440, yukseklik: 256 },
+  duzlem: { x: 40, y: 20, genislik: 480, yukseklik: 296 },
 } as const;
-// Telefonda görünen pencere: düzlemin kendisi ve etiketleri için biraz pay.
-export const DAR_PENCERE = { x: 196, y: 40, genislik: 488, yukseklik: 280 } as const;
+// Etiketler bu pencerenin içinde kalır.
+export const PENCERE = { x: 0, y: 0, genislik: SAHNE.genislik, yukseklik: SAHNE.yukseklik } as const;
+// Telefonda sahne küçüldüğü için etiketler büyük yazılır ki okunur boyda kalsın.
 export const ETIKET_BOYU = 15;
+export const ETIKET_BOYU_DAR = 21;
 
 const RENKLER: Readonly<Record<string, string>> = {
   murekkep: RENK.murekkep,
@@ -31,24 +33,29 @@ export interface Etiket {
   readonly x: number;
   readonly y: number;
   readonly hiza: 'start' | 'middle' | 'end';
+  readonly boy: number;
 }
 
 // Etiket genişliğinin tahmini: italik etiket için karakter başına 0,62 em, bilerek geniş.
-export const etiketGenisligi = (metin: string): number => metin.length * ETIKET_BOYU * 0.62;
+export const etiketGenisligi = (metin: string, boy = ETIKET_BOYU): number => metin.length * boy * 0.62;
 
 // Etiket telefon penceresinden taşacaksa öteki tarafa döner ve okun ucunun biraz altına iner.
 function sigdir(e: Etiket): Etiket {
-  const g = etiketGenisligi(e.metin);
+  const g = etiketGenisligi(e.metin, e.boy);
   const sol = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - g : e.x - g / 2;
   const sag = sol + g;
-  const pencereSag = DAR_PENCERE.x + DAR_PENCERE.genislik - 4;
-  const pencereSol = DAR_PENCERE.x + 4;
+  const pencereSag = PENCERE.x + PENCERE.genislik - 4;
+  const pencereSol = PENCERE.x + 4;
   let sonuc = e;
-  if (sag > pencereSag) sonuc = { ...e, hiza: 'end', x: Math.min(e.x, pencereSag), y: e.y + 20 };
+  if (e.hiza === 'middle') {
+    // Ortalanmış yazı yalnızca yana kayar, böylece altındaki ya da üstündeki şeyin hizasında kalır.
+    if (sag > pencereSag) sonuc = { ...e, x: e.x - (sag - pencereSag) };
+    else if (sol < pencereSol) sonuc = { ...e, x: e.x + (pencereSol - sol) };
+  } else if (sag > pencereSag) sonuc = { ...e, hiza: 'end', x: Math.min(e.x, pencereSag), y: e.y + 20 };
   else if (sol < pencereSol) sonuc = { ...e, hiza: 'start', x: Math.max(e.x, pencereSol), y: e.y + 20 };
   // Dikeyde de pencerenin içinde kalsın: alt kenarı geçen yukarı, üst kenarı geçen aşağı çekilir.
-  const alt = DAR_PENCERE.y + DAR_PENCERE.yukseklik - 3 - ETIKET_BOYU * 0.3;
-  const ust = DAR_PENCERE.y + 3 + ETIKET_BOYU;
+  const alt = PENCERE.y + PENCERE.yukseklik - 3 - e.boy * 0.3;
+  const ust = PENCERE.y + 3 + e.boy;
   if (sonuc.y > alt) sonuc = { ...sonuc, y: alt };
   if (sonuc.y < ust) sonuc = { ...sonuc, y: ust };
   return sonuc;
@@ -61,8 +68,12 @@ export function duzlemYerlesimi(
   etiketler: Readonly<Record<string, string>>,
   degerler: Readonly<Record<string, Value | undefined>>,
   dil: 'tr' | 'en',
+  dar = false,
 ) {
   const o = olcekOf(d);
+  const boy = dar ? ETIKET_BOYU_DAR : ETIKET_BOYU;
+  // Etiket ile ucu arasındaki boşluk da yazı boyuyla büyür.
+  const aralik = boy + 1;
   const varliklar = Object.entries(frame);
   const tur = (on: string) => varliklar.filter(([id]) => id.startsWith(on));
   const etiketMetni = (anahtar: string) => (anahtar && etiketler[anahtar] ? doldur(etiketler[anahtar] ?? '', degerler, dil) : '');
@@ -71,7 +82,7 @@ export function duzlemYerlesimi(
   const oklar = tur('ok-').map(([id, e]) => {
     const [x0, y0, x1, y1] = [px(o, sayi(e['x0'])), py(o, sayi(e['y0'])), px(o, sayi(e['x'])), py(o, sayi(e['y']))];
     const metin = etiketMetni(yazi(e['etiket']));
-    if (metin) etiketlerOut.push({ id, metin, ...etiketYeri(x0, y0, x1, y1) });
+    if (metin) etiketlerOut.push({ id, metin, boy, ...etiketYeri(x0, y0, x1, y1, aralik) });
     return { id, x0, y0, x1, y1, renk: RENKLER[yazi(e['renk'])] ?? RENK.murekkep, opak: sayi(e['opacity'], 1) };
   });
   const kesikler = tur('kesik-').map(([id, e]) => ({
@@ -89,7 +100,7 @@ export function duzlemYerlesimi(
     const metin = etiketMetni(yazi(e['etiket']));
     // Etiket noktanın sağ üstünde; yer: 'alt' ise sağ altında.
     const alt = yazi(e['yer']) === 'alt';
-    if (metin) etiketlerOut.push({ id, metin, x: x + 10, y: alt ? y + 28 : y - 10, hiza: 'start' });
+    if (metin) etiketlerOut.push({ id, metin, boy, x: x + 10, y: alt ? y + boy * 1.9 : y - 10, hiza: 'start' });
     return { id, x, y, renk: RENKLER[yazi(e['renk'])] ?? RENK.rota, opak: sayi(e['opacity'], 1) };
   });
   const cokgenler = tur('cokgen-').map(([id, e]) => {
@@ -107,12 +118,28 @@ export function duzlemYerlesimi(
     // ters: 1 ise etiket yayın karşı tarafına, başlangıç noktasının öbür yanına yazılır.
     const orta = (a0 + a1) / 2 + (sayi(e['ters']) === 1 ? Math.PI : 0);
     if (metin) {
-      etiketlerOut.push({ id, metin, x: cx + (r + 14) * Math.cos(orta), y: cy - (r + 14) * Math.sin(orta) + 5, hiza: Math.cos(orta) >= 0 ? 'start' : 'end' });
+      etiketlerOut.push({ id, metin, boy, x: cx + (r + 14) * Math.cos(orta), y: cy - (r + 14) * Math.sin(orta) + 5, hiza: Math.cos(orta) >= 0 ? 'start' : 'end' });
     }
     return { id, yol: yayYolu(cx, cy, r, a0, a1), opak: sayi(e['opacity'], 1) };
   });
 
-  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, etiketler: etiketlerOut.map(sigdir) };
+  // Eş yükselti elipsleri: kayıp yüzeyinin haritası. Dıştan içe doğru toprak tonu koyulaşır, dip en koyudur.
+  const elipsler = tur('elips-').map(([id, e]) => ({
+    id,
+    cx: px(o, sayi(e['x'])),
+    cy: py(o, sayi(e['y'])),
+    rx: sayi(e['rx']) * (o.alan.genislik / (o.xMax - o.xMin)),
+    ry: sayi(e['ry']) * (o.alan.genislik / (o.xMax - o.xMin)),
+    ton: sayi(e['ton']),
+    opak: sayi(e['opacity'], 1),
+  }));
+  // Serbest yazılar: bir alanın ya da bölgenin adı, verilen noktaya ortalanır.
+  for (const [id, e] of tur('yazi-')) {
+    const metin = etiketMetni(yazi(e['etiket']));
+    if (metin) etiketlerOut.push({ id, metin, boy, x: px(o, sayi(e['x'])), y: py(o, sayi(e['y'])) + boy * 0.35, hiza: 'middle' });
+  }
+
+  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, etiketler: etiketlerOut.map(sigdir) };
 }
 
 interface Props {
@@ -128,7 +155,7 @@ interface Props {
 // Vektör düzlemi: eksenler, oklar, kesik yardımcı çizgiler, çokgenler, açı yayları ve etiketler.
 // Arkada ızgara yoktur; yalnızca eksenler ve birim çentikleri çizilir.
 export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerler, dil, dar = false }: Props) {
-  const y = duzlemYerlesimi(duzlem, frame, etiketler, degerler, dil);
+  const y = duzlemYerlesimi(duzlem, frame, etiketler, degerler, dil, dar);
   const { o } = y;
   const yUst = yMaxOf(o);
   const x0 = px(o, 0);
@@ -137,13 +164,27 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
   for (let k = Math.ceil(o.xMin); k <= Math.floor(o.xMax); k++) if (k !== 0) centikler.push(k);
   const dikCentikler: number[] = [];
   for (let k = Math.ceil(o.yMin); k <= Math.floor(yUst); k++) if (k !== 0) dikCentikler.push(k);
-  const gorunum = dar
-    ? `${DAR_PENCERE.x} ${DAR_PENCERE.y} ${DAR_PENCERE.genislik} ${DAR_PENCERE.yukseklik}`
-    : `0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`;
+  const gorunum = `0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`;
 
   return (
     <svg viewBox={gorunum} role="img" aria-label={baslik} className="duzlem-sahnesi">
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
+      {y.elipsler.map((e) => (
+        <ellipse
+          key={e.id}
+          cx={e.cx}
+          cy={e.cy}
+          rx={e.rx}
+          ry={e.ry}
+          fill={RENK.toprak[Math.min(RENK.toprak.length - 1, Math.max(0, Math.round(e.ton)))]}
+          stroke={RENK.murekkep}
+          strokeWidth={1}
+          strokeOpacity={0.6}
+          opacity={e.opak}
+        />
+      ))}
+      {duzlem.eksenler !== false && (
+        <g>
       {icinde(o, 0, o.yMin) && (
         <line x1={x0} y1={o.alan.y} x2={x0} y2={o.alan.y + o.alan.yukseklik} stroke={RENK.murekkep} strokeWidth={1.4} />
       )}
@@ -166,7 +207,8 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
           {etiketler['y']}
         </text>
       )}
-
+        </g>
+      )}
       {y.cokgenler.map((c) => (
         <polygon key={c.id} points={c.noktalar} fill={c.renk} fillOpacity={0.55} stroke={RENK.murekkep} strokeWidth={1.6} opacity={c.opak} />
       ))}
@@ -189,7 +231,7 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
         <circle key={n.id} cx={n.x} cy={n.y} r={5.5} fill={n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
       ))}
       {y.etiketler.map((e) => (
-        <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className="duzlem-etiketi">
+        <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className={dar ? 'duzlem-etiketi buyuk' : 'duzlem-etiketi'}>
           {e.metin}
         </text>
       ))}
