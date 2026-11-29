@@ -1,0 +1,81 @@
+---
+baslik: Zincir kuralı nedir, dişli çarklarla sezgisel anlatım
+terim: Chain rule
+karsilik: Zincir kuralı
+tanim: İç içe iki fonksiyonun türevi, iki türevin çarpımıdır; dy/dx = dy/du · du/dx.
+zorluk: orta
+sure: 6
+adimlar:
+  carklar:
+    baslik: Birbirine geçen üç çark
+    metin: "x çarkı u'yu, u çarkı y'yi döndürüyor. u, x'in bir fonksiyonu; y de u'nun bir fonksiyonu."
+  xu:
+    baslik: x bir tur dönünce
+    metin: "x bir tur döndüğünde u {a} tur dönüyor. Bu, u'nun x'e göre değişim hızı: du/dx = {a}."
+  uy:
+    baslik: u bir tur dönünce
+    metin: "u bir tur döndüğünde y {b} tur dönüyor: dy/du = {b}."
+  xy:
+    baslik: x'ten y'ye
+    metin: "x bir tur dönünce y {ab} tur dönüyor. Bu, iki oranın çarpımı: {a} · {b} = {ab}."
+  formul:
+    baslik: Zincir kuralı
+    metin: "dy/dx = dy/du · du/dx. Arada kaç çark olursa olsun, oranlar zincir boyunca çarpılır."
+  ag:
+    baslik: Neden önemli
+    metin: "Bir sinir ağı katman katman iç içe fonksiyonlardır. Geri yayılım, kaybın her ağırlığa göre türevini bu çarpımlarla, sondan başa doğru hesaplar."
+hesap:
+  - "du/dx = {a}"
+  - "dy/du = {b}"
+  - "dy/dx = dy/du · du/dx = {b} · {a} = {ab}"
+girdiler:
+  a:
+    etiket: du/dx, x çarkının u'ya oranı
+    ipucu: 0,5 ile 2,5 arasında.
+  b:
+    etiket: dy/du, u çarkının y'ye oranı
+    ipucu: 0,5 ile 2 arasında.
+etiketler:
+  x: x
+  u: u
+  y: y
+  tur1: 1 tur
+  turA: "{a} tur"
+  turB: "{b} tur"
+  turAB: "{ab} tur"
+cozumluSoru:
+  soru: y = (3x + 1)² için dy/dx, x = 1 noktasında kaçtır?
+  adimlar:
+    - u = 3x + 1 diyelim, y = u². du/dx = 3, dy/du = 2u.
+    - x = 1 için u = 4, dy/du = 8.
+    - dy/dx = dy/du · du/dx = 8 · 3 = 24.
+  cevap: dy/dx = 24.
+sorular:
+  - soru: du/dx = 2 ve dy/du = 5 ise dy/dx kaçtır?
+    secenekler:
+      - "7"
+      - "10"
+      - "2,5"
+    dogru: 1
+    aciklama: Zincir kuralında oranlar toplanmaz, çarpılır, 5 · 2 = 10.
+  - soru: Geri yayılım zincir kuralını nasıl kullanır?
+    secenekler:
+      - Kaybın türevini katmanlar boyunca sondan başa çarparak taşır
+      - Her ağırlığı rastgele değiştirir
+      - Yalnızca son katmanı günceller
+    dogru: 0
+    aciklama: Her katmanın yerel türevi bir sonrakiyle çarpılır; böylece kaybın ilk katmandaki ağırlıklara göre türevi de bulunur.
+  - soru: Ortadaki çarkın oranı 0 olursa ne olur?
+    secenekler:
+      - y yine döner
+      - y hiç dönmez, dy/dx = 0
+    dogru: 1
+    aciklama: Çarpımdaki herhangi bir oran sıfırsa sonuç da sıfırdır. Sinir ağlarında kaybolan gradyan sorunu buna benzer.
+kaynaklar:
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "5.2.2"
+    baslik: Chain Rule
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "6.5.2"
+    baslik: Chain Rule of Calculus
+---
