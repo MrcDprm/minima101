@@ -1,0 +1,78 @@
+---
+// Kapaktaki levha: kayıp eğrisinin jeoloji kesiti, inilen rota ve dipteki bayrak.
+// Düz SVG, satır içi stil yok; renkler levhanın sabit renkleri.
+const W = 880;
+const H = 300;
+const kayip = (w: number) => (w - 3) ** 2 + 0.5;
+const X = (w: number) => 60 + (w + 2) * 76;
+const Y = (L: number) => Math.max(H - 34 - L * 7.4, 74);
+
+function kesit(dy: number): string {
+  let d = `M0 ${H} L0 ${Y(kayip(-2)) + dy}`;
+  for (let w = -2; w <= 8.0001; w += 0.05) d += ` L${X(w).toFixed(1)} ${(Y(kayip(w)) + dy).toFixed(1)}`;
+  return `${d} L${W} ${Y(kayip(8)) + dy} L${W} ${H}Z`;
+}
+
+const katmanlar: [string, number][] = [
+  ['#d8c9a1', 0],
+  ['#c5ae80', 18],
+  ['#ae9268', 38],
+  ['#957a5b', 62],
+  ['#7e6550', 90],
+];
+
+// lr = 0.12 ile gradyan inişinin adımları
+const adimlar: number[] = [-1];
+for (let i = 0; i < 9; i++) {
+  const w = adimlar[i] ?? 0;
+  adimlar.push(w - 0.12 * 2 * (w - 3));
+}
+const rota = adimlar.map((w, i) => `${i ? 'L' : 'M'}${X(w).toFixed(1)} ${(Y(kayip(w)) - 4).toFixed(1)}`).join(' ');
+const son = adimlar[adimlar.length - 1] ?? 3;
+const top = { x: X(son), y: Y(kayip(son)) - 15 };
+const bayrak = { x: X(3), y: Y(kayip(3)) };
+---
+
+<figure class="levha" aria-labelledby="kapak-levha">
+  <div class="ic">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="kapak-levha">
+      <rect width={W} height={H} fill="#f4f6f1"></rect>
+      <path
+        d="M0 150 C120 104 220 128 300 138 C400 150 470 96 590 104 C700 112 790 140 880 124 L880 300 L0 300Z"
+        fill="#dce2d6"
+        stroke="#22302b"
+        stroke-width="1.2"></path>
+      {
+        katmanlar.map(([renk, dy], i) => (
+          <path
+            d={kesit(dy)}
+            fill={renk}
+            stroke="#22302b"
+            stroke-width={i ? 0.8 : 2}
+            stroke-opacity={i ? 0.45 : 1}
+          />
+        ))
+      }
+      <path d={rota} fill="none" stroke="#b5452f" stroke-width="2.4" stroke-dasharray="7 6"></path>
+      {
+        adimlar.slice(0, -1).map((w) => (
+          <circle cx={X(w)} cy={Y(kayip(w)) - 4} r="3.2" fill="#b5452f" />
+        ))
+      }
+      <line x1={bayrak.x} y1={bayrak.y} x2={bayrak.x} y2={bayrak.y - 54} stroke="#22302b" stroke-width="2"></line>
+      <path
+        d={`M${bayrak.x} ${bayrak.y - 54} L${bayrak.x + 30} ${bayrak.y - 46} L${bayrak.x} ${bayrak.y - 37}Z`}
+        fill="#b5452f"
+        stroke="#22302b"
+        stroke-width="1.5"
+        stroke-linejoin="round"></path>
+      <circle cx={top.x} cy={top.y} r="13" fill="#d3a62a" stroke="#22302b" stroke-width="2"></circle>
+      <circle cx={top.x - 4} cy={top.y - 4} r="3.5" fill="#ffffff" fill-opacity="0.8"></circle>
+      <text x="14" y="66" font-size="13" font-style="italic" fill="#4e5d55">A</text>
+      <text x={W - 26} y="66" font-size="13" font-style="italic" fill="#4e5d55">A′</text>
+    </svg>
+  </div>
+  <figcaption class="levha-alti">
+    <span id="kapak-levha">Kayıp vadisinin kesiti: top her adımda eğimin tersine iner, dipteki bayrak en düşük kayıp.</span>
+  </figcaption>
+</figure>

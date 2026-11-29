@@ -1,0 +1,210 @@
+/* Atlas kesiti: sayfa adaçayı kağıt, sahneler levha kağıdı, çizgiler mürekkep.
+   Levha her iki temada da açık kalır; koyu temada yalnızca çevresindeki sayfa koyulaşır. */
+:root {
+  --font-ui: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
+
+  --kagit: #eaeee6;
+  --metin: #22302b;
+  --soluk: #4e5d55;
+  --cizgi: #c3cbbf;
+  --rota: #b5452f;
+  --gol: #4f7fa0;
+  --odak: #2f5f80;
+
+  /* Levhanın içi temadan bağımsızdır */
+  --levha: #f4f6f1;
+  --murekkep: #22302b;
+  --levha-soluk: #4e5d55;
+  --toprak-0: #ede6cf;
+  --toprak-1: #d8c9a1;
+  --toprak-2: #c5ae80;
+  --toprak-3: #ae9268;
+  --toprak-4: #957a5b;
+  --toprak-5: #7e6550;
+  --pirinc: #d3a62a;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kagit: #1e2622;
+    --metin: #e4e9e2;
+    --soluk: #a9b5ad;
+    --cizgi: #3a4740;
+    --rota: #d9775f;
+    --gol: #7fa9c6;
+    --odak: #9cc3dd;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  background: var(--kagit);
+  color: var(--metin);
+}
+
+::selection {
+  background: var(--toprak-1);
+  color: var(--murekkep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--odak);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rota);
+  text-underline-offset: 3px;
+}
+
+.ust {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 20px 0;
+}
+
+.ust a {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.sayfa {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.kapak h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.kapak .giris {
+  margin: 0 0 24px;
+  max-width: 60ch;
+  font-size: 1.15rem;
+}
+
+/* Levha: sahnelerin çizildiği açık yüzey, çift çerçeveli atlas sayfası */
+.levha {
+  margin: 0;
+  background: var(--levha);
+  color: var(--murekkep);
+  border: 1.6px solid var(--murekkep);
+  border-radius: 6px;
+  padding: 5px;
+}
+
+.levha > .ic {
+  border: 0.6px solid var(--murekkep);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.levha svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.levha-alti {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--soluk);
+}
+
+/* Levhanın içindeki yazılar temaya göre değişmez, levha hep açıktır */
+.levha .levha-alti {
+  color: var(--levha-soluk);
+  margin: 6px 4px 2px;
+}
+
+/* İçindekiler: ünite listesi */
+.icindekiler {
+  margin: 40px 0 0;
+}
+
+.icindekiler h2 {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.icindekiler ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1.5px solid var(--metin);
+}
+
+.icindekiler li {
+  display: grid;
+  grid-template-columns: 3ch 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.icindekiler .no {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--soluk);
+  text-align: right;
+}
+
+.icindekiler .en {
+  display: block;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--soluk);
+}
+
+.icindekiler .sayi {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--soluk);
+  white-space: nowrap;
+}
+
+.alt-bilgi {
+  text-align: center;
+  color: var(--soluk);
+  font-size: 0.9rem;
+  padding: 24px 16px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
