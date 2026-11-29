@@ -1,0 +1,89 @@
+---
+baslik: "What a constraint satisfaction problem is: map colouring and backtracking"
+terim: "Constraint satisfaction problem"
+karsilik: "Constraint satisfaction"
+tanim: "The problem of finding values for variables that satisfy every constraint. In map colouring the variables are regions, the values are colours and the constraint is that neighbouring regions have different colours."
+zorluk: orta
+sure: 8
+adimlar:
+  harita:
+    baslik: "Seven regions"
+    kisa: "Map"
+    metin: "The seven regions of Australia are drawn as circles and neighbours are joined by lines. T is an island and has no neighbours. We have {renk} colours."
+  kisit:
+    baslik: "Constraints"
+    kisa: "Constraints"
+    metin: "Every line is a constraint: its two ends cannot have the same colour. The regions are coloured in the order on the right, starting with {ilk}."
+  ata:
+    baslik: "Colouring goes on"
+    kisa: "{atama} assigned"
+    metin: "The next region gets the first colour that does not clash with its neighbours. So far {atama} assignments were made and the search went back {geri} times."
+  geri:
+    baslik: "No colour left, go back"
+    kisa: "Go back"
+    metin: "In these steps no colour fitted a region: every colour was already used by a neighbour. The algorithm went back to the previous region and tried its next colour. {atama} assignments, {geri} steps back."
+  cozum:
+    baslik: "A solution was found"
+    kisa: "Solution"
+    metin: "Every region is coloured and no line has the same colour at both ends. In total {atama} assignments and {geri} steps back."
+  yok:
+    baslik: "No solution"
+    kisa: "No solution"
+    metin: "Every option was tried with this number of colours and no solution came out. WA, NT and SA form a triangle of neighbours; two colours are not enough for three regions. {atama} assignments, {geri} steps back."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Timetables, exam calendars, shift rosters and sudoku are problems of the same shape. The order of the variables changes the amount of work a lot: starting with the most constrained region reduces the steps back. In the try it yourself tab you can set the order to 2 and compare."
+hesap:
+  - "number of colours = {renk}"
+  - "assignments = {atama}, steps back = {geri}"
+girdiler:
+  renk:
+    etiket: "Number of colours"
+    ipucu: "2, 3 or 4."
+  sira:
+    etiket: "Order"
+    ipucu: "1 is a poor order: WA, NSW, NT, Q, SA, V, T. 2 starts with SA, the region with the most neighbours."
+etiketler:
+  sira: "Order"
+  r0: "red"
+  r1: "blue"
+  r2: "yellow"
+  r3: "green"
+cozumluSoru:
+  soru: "SA has five neighbours: WA, NT, Q, NSW and V. They are coloured red, blue, red, blue and red in that order. Which of three colours can SA get?"
+  adimlar:
+    - "Red is used by WA, Q and V."
+    - "Blue is used by NT and NSW."
+    - "Only yellow is left."
+  cevap: "Yellow."
+sorular:
+  - soru: "What is the constraint in map colouring?"
+    secenekler:
+      - "Two neighbouring regions have different colours"
+      - "Every colour is used once"
+      - "Regions are coloured in alphabetical order"
+    dogru: 0
+    aciklama: "Every neighbourship is a constraint; every edge of the graph is one."
+  - soru: "What does backtracking do when no value fits a variable?"
+    secenekler:
+      - "It stops the program"
+      - "It goes back to the previous variable and tries its next value"
+      - "It ignores the constraint"
+    dogru: 1
+    aciklama: "That is where the name comes from: when a wrong choice is noticed, the search goes back."
+  - soru: "Starting from which region needs fewer steps back?"
+    secenekler:
+      - "The region with the most neighbours"
+      - "The island"
+      - "A random region"
+    dogru: 0
+    aciklama: "If the most constrained variable is chosen first, dead ends are noticed early."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "6.1.1"
+    baslik: "Example problem: Map coloring"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "6.3"
+    baslik: "Backtracking search for CSPs"
+---

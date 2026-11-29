@@ -1,0 +1,71 @@
+---
+baslik: "Minimax algoritması nedir, oyunda en iyi hamle nasıl seçilir"
+terim: "Minimax"
+karsilik: "Minimax"
+tanim: "İki oyunculu oyunlarda bir hamleyi, rakip de en iyi oynarsa varılacak sonuca göre değerlendiren yöntem. MAX puanı büyütmeye, MIN küçültmeye çalışır."
+zorluk: orta
+sure: 7
+adimlar:
+  agac:
+    baslik: "Oyun ağacı"
+    kisa: "Ağaç"
+    metin: "Kökte sıra bizde, MAX oynuyor: üç hamlemiz var. Her hamleden sonra rakip MIN üç cevaptan birini seçer. En alttaki kareler oyunun bittiği yerdeki puanlar; büyük puan bizim için iyi."
+  min:
+    baslik: "Rakip {dal}. dalda {deger} seçer"
+    kisa: "MIN {dal}"
+    metin: "Rakip bizim aleyhimize oynar ve bu daldaki puanların en küçüğünü seçer: {deger}. Bu dala girersek rakip ne yaparsa yapsın en az {deger} alırız."
+  max:
+    baslik: "Biz en büyüğü seçeriz"
+    kisa: "MAX"
+    metin: "Kök üç dalın değerine bakar: {m1}, {m2} ve {m3}. MAX en büyüğünü seçer: {kok}. Kırmızı kenar {dal}. hamle."
+  hamle:
+    baslik: "Oyunun beklenen sonu"
+    kisa: "Sonuç"
+    metin: "İki taraf da en iyi oynarsa oyun kırmızı yaprakta biter ve puan {kok} olur. Minimax değeri budur: rakibe rağmen garanti edebileceğimiz en iyi puan."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Satranç, dama ve XOX programları minimax ile hamle seçer. Gerçek oyunlarda ağaç çok büyük olduğu için belli bir derinlikte durulur ve oradaki pozisyon bir değerlendirme fonksiyonuyla puanlanır. Alfa-beta budama aynı sonucu daha az yaprağa bakarak bulur."
+hesap:
+  - "MIN düğümleri: {m1}, {m2}, {m3}"
+  - "kök = en büyüğü = {kok}"
+girdiler:
+  tohum:
+    etiket: "Tohum"
+    ipucu: "0 kitaptaki örnek ağaç. 1 ile 20 arası her tohum yapraklara 1 ile 20 arası başka puanlar verir."
+etiketler:
+  max: "MAX"
+  min: "MIN"
+cozumluSoru:
+  soru: "Bir MIN düğümünün yaprakları 7, 3 ve 9. Kökteki MAX’ın iki dalı var ve diğer dalın değeri 5. Kökün değeri kaçtır?"
+  adimlar:
+    - "MIN en küçüğü seçer: 3."
+    - "Kök iki dalın değerine bakar: 3 ve 5."
+    - "MAX en büyüğünü seçer: 5."
+  cevap: "5."
+sorular:
+  - soru: "MIN düğümü yaprakları arasından hangisini seçer?"
+    secenekler:
+      - "En büyüğü"
+      - "En küçüğü"
+      - "Ortalamayı"
+    dogru: 1
+    aciklama: "MIN rakiptir; bizim puanımızı en küçük yapmaya çalışır."
+  - soru: "Minimax rakibin nasıl oynadığını varsayar?"
+    secenekler:
+      - "Rastgele oynadığını"
+      - "Her zaman en iyi hamleyi yaptığını"
+    dogru: 1
+    aciklama: "Rakip hata yaparsa sonuç ancak daha iyi olur; minimax değeri bu yüzden bir garantidir."
+  - soru: "Ağaç çok büyükse ne yapılır?"
+    secenekler:
+      - "Belli bir derinlikte durulur, pozisyon bir fonksiyonla puanlanır"
+      - "Oyun oynanamaz"
+      - "Yalnızca ilk yaprağa bakılır"
+    dogru: 0
+    aciklama: "Satranç programları da böyle çalışır: birkaç hamle ileriye bakar, oradaki pozisyonu puanlar."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "5.2.1"
+    baslik: "The minimax search algorithm"
+---

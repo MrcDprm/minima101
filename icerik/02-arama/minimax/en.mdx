@@ -1,0 +1,71 @@
+---
+baslik: "What the minimax algorithm is and how the best move is chosen in a game"
+terim: "Minimax"
+karsilik: "Minimax"
+tanim: "A method for two player games that scores a move by the result reached if the opponent also plays its best. MAX tries to raise the score, MIN tries to lower it."
+zorluk: orta
+sure: 7
+adimlar:
+  agac:
+    baslik: "The game tree"
+    kisa: "Tree"
+    metin: "At the root it is our turn, MAX plays: we have three moves. After each move the opponent MIN picks one of three replies. The squares at the bottom are the scores where the game ends; a high score is good for us."
+  min:
+    baslik: "In branch {dal} the opponent picks {deger}"
+    kisa: "MIN {dal}"
+    metin: "The opponent plays against us and picks the smallest score in this branch: {deger}. If we enter this branch we get at least {deger}, whatever the opponent does."
+  max:
+    baslik: "We pick the largest"
+    kisa: "MAX"
+    metin: "The root looks at the values of the three branches: {m1}, {m2} and {m3}. MAX picks the largest: {kok}. The red edge is move {dal}."
+  hamle:
+    baslik: "The expected end of the game"
+    kisa: "Result"
+    metin: "If both sides play their best, the game ends at the red leaf with a score of {kok}. That is the minimax value: the best score we can guarantee against the opponent."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Chess, checkers and tic-tac-toe programs choose moves with minimax. In real games the tree is huge, so the search stops at a certain depth and scores the position there with an evaluation function. Alpha-beta pruning finds the same result while looking at fewer leaves."
+hesap:
+  - "MIN nodes: {m1}, {m2}, {m3}"
+  - "root = largest = {kok}"
+girdiler:
+  tohum:
+    etiket: "Seed"
+    ipucu: "0 is the example tree from the book. Every seed from 1 to 20 gives the leaves other scores between 1 and 20."
+etiketler:
+  max: "MAX"
+  min: "MIN"
+cozumluSoru:
+  soru: "The leaves of a MIN node are 7, 3 and 9. The MAX root has two branches and the other branch is worth 5. What is the value of the root?"
+  adimlar:
+    - "MIN picks the smallest: 3."
+    - "The root looks at the values of the two branches: 3 and 5."
+    - "MAX picks the largest: 5."
+  cevap: "5."
+sorular:
+  - soru: "Which leaf does a MIN node pick?"
+    secenekler:
+      - "The largest"
+      - "The smallest"
+      - "The average"
+    dogru: 1
+    aciklama: "MIN is the opponent; it tries to make our score as small as possible."
+  - soru: "How does minimax assume the opponent plays?"
+    secenekler:
+      - "At random"
+      - "Always making its best move"
+    dogru: 1
+    aciklama: "If the opponent makes a mistake the result can only get better; that is why the minimax value is a guarantee."
+  - soru: "What is done when the tree is too large?"
+    secenekler:
+      - "The search stops at a certain depth and scores the position with a function"
+      - "The game cannot be played"
+      - "Only the first leaf is looked at"
+    dogru: 0
+    aciklama: "Chess programs work this way too: they look a few moves ahead and score the position there."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "5.2.1"
+    baslik: "The minimax search algorithm"
+---
