@@ -46,7 +46,9 @@ export type SahneTanimi =
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
-  | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi };
+  | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi }
+  | { readonly tur: 'agac' }
+  | { readonly tur: 'harita' };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.
