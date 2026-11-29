@@ -1,0 +1,8 @@
+{
+  "name": "minima101",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@root101/cekirdek": "file:vendor/root101-cekirdek-0.1.0.tgz"
+  }
+}

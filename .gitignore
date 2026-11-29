@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+.env
+.env*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+# Python defterlerinin çalışma çıktıları
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+# Playwright testlerinin kaydettiği ekran görüntüleri
+ekran/
