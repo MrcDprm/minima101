@@ -1,0 +1,83 @@
+---
+baslik: What probability distributions and entropy are, with dice and coins
+terim: Distributions and entropy
+karsilik: Distributions and entropy
+tanim: A distribution shows which value an outcome takes with which probability; entropy measures how uncertain that outcome is, in bits.
+zorluk: orta
+sure: 8
+adimlar:
+  tek:
+    baslik: One die
+    metin: "On a single die each of the six faces comes up with probability 1/6. The bars are equal: a uniform distribution. The mean is {ortalama}."
+  iki:
+    baslik: The sum of two dice
+    metin: "For the sum of two dice, 7 is the most frequent value and 2 and 12 the rarest. There are many ways to reach the middle and only one way to reach each end."
+  cok:
+    baslik: "The sum of {k} dice"
+    metin: "With {k} dice the distribution gathers in the middle and thins out to both sides. The mean is {ortalama}, the variance {varyans}."
+  egri:
+    baslik: The bell curve
+    metin: "A normal distribution with the same mean and variance sits on top of the bars. The sum of many small effects almost always takes this shape."
+  para:
+    baslik: A coin
+    metin: "Now a single coin: heads comes up with probability {p}, tails with the rest."
+  entropi:
+    baslik: Entropy
+    metin: "The uncertainty of the outcome is H = {entropi} bits. A perfectly balanced coin has the highest uncertainty, 1 bit; as the outcome becomes certain it drops to 0."
+  ozet:
+    baslik: Why it matters
+    metin: "Classification models give their predictions as probability distributions. The cross-entropy loss used in training comes from this measure of uncertainty."
+hesap:
+  - "mean = 3.5 · k = {ortalama}"
+  - "variance = 35 / 12 · k = {varyans}"
+  - "H = −p · log₂ p − (1 − p) · log₂ (1 − p) = {entropi}"
+girdiler:
+  k:
+    etiket: Number of dice, k
+    ipucu: A whole number between 3 and 8.
+  p:
+    etiket: Probability of heads, p
+    ipucu: Between 0.05 and 0.95.
+etiketler:
+  xZar: sum of the dice
+  xPara: face of the coin
+  yazi: heads
+  tura: tails
+  entropi: "H = {entropi} bits"
+cozumluSoru:
+  soru: How many bits of entropy does a coin with probability 0.25 of heads have?
+  adimlar:
+    - H = −p · log₂ p − (1 − p) · log₂ (1 − p), with p = 0.25.
+    - log₂ 0.25 = −2 and log₂ 0.75 ≈ −0.415.
+    - H ≈ 0.25 · 2 + 0.75 · 0.415 = 0.5 + 0.311 = 0.811.
+  cevap: About 0.81 bits. Less uncertain than a balanced coin.
+sorular:
+  - soru: Which value is the most likely sum of two dice?
+    secenekler:
+      - "2"
+      - "7"
+      - "12"
+    dogru: 1
+    aciklama: There are six different ways to reach 7, but only one way each to reach 2 and 12.
+  - soru: When is entropy zero?
+    secenekler:
+      - When the outcome is completely certain
+      - When the coin is balanced
+      - Never
+    dogru: 0
+    aciklama: If the outcome is known there is no uncertainty at all; entropy is 0.
+  - soru: As the number of dice grows, what does the distribution of the sum look like?
+    secenekler:
+      - A flat line
+      - A bell curve
+      - A single bar
+    dogru: 1
+    aciklama: The sum of many independent outcomes approaches the normal distribution, the bell curve.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "6.5"
+    baslik: Gaussian Distribution
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "3.13"
+    baslik: Information Theory
+---
