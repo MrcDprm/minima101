@@ -48,6 +48,8 @@ export interface Konu {
   readonly girdiler: readonly Girdi[];
   readonly uret: (girdi: Readonly<Record<string, number>>) => Uretim;
   readonly kod: { readonly sifirdan: KodSekmesi; readonly kutuphane: KodSekmesi };
+  // Defterin beklenen hücresi her örnek girdi için bir sonuç yazdırır; test aynı girdiyle bunu çağırıp karşılaştırır.
+  readonly defter: { readonly hesapla: (girdi: Readonly<Record<string, number>>) => unknown };
 }
 
 export const konuTanimla = <T extends Konu>(konu: T): T => konu;
