@@ -1,0 +1,87 @@
+---
+baslik: Conditional probability and Bayes' theorem, with a test example
+terim: Probability and Bayes' theorem
+karsilik: Probability and Bayes
+tanim: Bayes' theorem says how to update a probability after seeing evidence; P(A | B) = P(B | A) · P(A) / P(B).
+zorluk: orta
+sure: 8
+adimlar:
+  kare:
+    baslik: The whole population is a square
+    metin: "The area of the square is 1, that is everyone. The area of each region will be the probability that a randomly chosen person falls into it."
+  hasta:
+    baslik: The sick and the healthy
+    metin: "A share of {p} of people are sick. The square splits at this ratio: the sick on the left, the healthy on the right."
+  dp:
+    baslik: The test on the sick
+    metin: "The test catches {duy} of the sick. The red area is the true positives: p · sensitivity = {dogru}."
+  yp:
+    baslik: The test on the healthy
+    metin: "The test also wrongly says positive to {yp} of the healthy. The blue area is the false positives: {yanlis}."
+  pozitif:
+    baslik: Those who test positive
+    metin: "Someone who tests positive is in either the red or the blue area. From now on we only look at these two areas."
+  bayes:
+    baslik: Is someone who tests positive really sick
+    metin: "The probability is the red area over the sum of both areas: {dogru} / ({dogru} + {yanlis}) = {sonsal}."
+  ozet:
+    baslik: Why it matters
+    metin: "When evidence arrives, belief is updated. The Naive Bayes classifier updates the probability that an email is spam with exactly this rule as it sees each word."
+hesap:
+  - "true positive = p · sensitivity = {p} · {duy} = {dogru}"
+  - "false positive = (1 − p) · fp = {yanlis}"
+  - "P(sick | positive) = {dogru} / ({dogru} + {yanlis}) = {sonsal}"
+girdiler:
+  p:
+    etiket: How common the disease is, p
+    ipucu: Between 0.05 and 0.5.
+  duy:
+    etiket: Sensitivity of the test
+    ipucu: Between 0.5 and 0.95. How many of the sick it catches.
+  yp:
+    etiket: False positive rate
+    ipucu: Between 0.05 and 0.3. How often it says positive to the healthy.
+uyarilar:
+  dusuk: Even with a positive test, the chance of being sick is below one half. When a disease is rare, false positives outnumber true positives.
+etiketler:
+  tum: everyone
+  hasta: sick
+  saglikli: healthy
+  dp: true positive
+  yp: false positive
+cozumluSoru:
+  soru: A disease affects 1% of the population. The test catches 90% of the sick and wrongly says positive to 5% of the healthy. What is the chance that someone who tests positive is sick?
+  adimlar:
+    - True positives are 0.01 · 0.9 = 0.009.
+    - False positives are 0.99 · 0.05 = 0.0495.
+    - P(sick | positive) = 0.009 / (0.009 + 0.0495) ≈ 0.154.
+  cevap: About 15%. The test looks good, but since the disease is rare most positives are false.
+sorular:
+  - soru: What does P(A) mean in Bayes' theorem?
+    secenekler:
+      - The belief before the evidence
+      - The belief after the evidence
+      - The evidence itself
+    dogru: 0
+    aciklama: P(A) is the prior. When evidence B arrives it is updated to P(A | B).
+  - soru: If the disease becomes rarer, what does a positive test mean?
+    secenekler:
+      - The chance of being sick rises
+      - The chance of being sick falls
+      - Nothing changes
+    dogru: 1
+    aciklama: The red area shrinks while the blue area stays almost the same; the ratio gets smaller.
+  - soru: Are P(positive | sick) and P(sick | positive) the same?
+    secenekler:
+      - "Yes"
+      - No, reversing the condition changes the result
+    dogru: 1
+    aciklama: The first is the sensitivity of the test, the second is the chance that someone who tests positive is sick. Bayes' theorem turns one into the other.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "6.3"
+    baslik: Sum Rule, Product Rule, and Bayes' Theorem
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "3.11"
+    baslik: Bayes' Rule
+---

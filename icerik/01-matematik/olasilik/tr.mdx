@@ -1,0 +1,87 @@
+---
+baslik: Koşullu olasılık ve Bayes teoremi, bir test örneğiyle
+terim: Probability and Bayes' theorem
+karsilik: Olasılık ve Bayes
+tanim: Bayes teoremi, bir kanıt gördükten sonra bir olasılığın nasıl güncelleneceğini söyler; P(A | B) = P(B | A) · P(A) / P(B).
+zorluk: orta
+sure: 8
+adimlar:
+  kare:
+    baslik: Bütün nüfus bir kare
+    metin: "Karenin alanı 1, yani herkes. Her bölgenin alanı, rastgele seçilen birinin o bölgeye düşme olasılığı olacak."
+  hasta:
+    baslik: Hastalar ve sağlıklılar
+    metin: "İnsanların {p} kadarı hasta. Kare bu oranda ikiye bölünüyor: solda hastalar, sağda sağlıklılar."
+  dp:
+    baslik: Hastalarda test
+    metin: "Test hastaların {duy} kadarını yakalıyor. Kırmızı alan doğru pozitifler: p · duyarlılık = {dogru}."
+  yp:
+    baslik: Sağlıklılarda test
+    metin: "Test sağlıklıların da {yp} kadarına yanlışlıkla pozitif diyor. Mavi alan yanlış pozitifler: {yanlis}."
+  pozitif:
+    baslik: Testi pozitif çıkanlar
+    metin: "Testi pozitif çıkan biri ya kırmızı ya da mavi alandadır. Artık yalnızca bu iki alana bakıyoruz."
+  bayes:
+    baslik: Pozitif çıkan biri gerçekten hasta mı
+    metin: "Olasılık kırmızı alanın iki alanın toplamına oranı: {dogru} / ({dogru} + {yanlis}) = {sonsal}."
+  ozet:
+    baslik: Neden önemli
+    metin: "Kanıt gelince inanç güncellenir. Naive Bayes sınıflandırıcısı, bir e-postanın spam olma olasılığını kelimeleri gördükçe tam bu kuralla günceller."
+hesap:
+  - "doğru pozitif = p · duyarlılık = {p} · {duy} = {dogru}"
+  - "yanlış pozitif = (1 − p) · yp = {yanlis}"
+  - "P(hasta | pozitif) = {dogru} / ({dogru} + {yanlis}) = {sonsal}"
+girdiler:
+  p:
+    etiket: Hastalığın yaygınlığı, p
+    ipucu: 0,05 ile 0,5 arasında.
+  duy:
+    etiket: Testin duyarlılığı
+    ipucu: 0,5 ile 0,95 arasında. Hastaların ne kadarını yakaladığı.
+  yp:
+    etiket: Yanlış pozitif oranı
+    ipucu: 0,05 ile 0,3 arasında. Sağlıklılara ne sıklıkla pozitif dediği.
+uyarilar:
+  dusuk: Test pozitif çıksa bile kişinin hasta olma olasılığı yarının altında. Hastalık nadir olunca yanlış pozitifler doğru pozitifleri geçer.
+etiketler:
+  tum: herkes
+  hasta: hasta
+  saglikli: sağlıklı
+  dp: doğru pozitif
+  yp: yanlış pozitif
+cozumluSoru:
+  soru: Bir hastalık nüfusun %1'inde var. Test hastaların %90'ını yakalıyor, sağlıklıların %5'ine yanlışlıkla pozitif diyor. Testi pozitif çıkan birinin hasta olma olasılığı nedir?
+  adimlar:
+    - Doğru pozitif 0,01 · 0,9 = 0,009.
+    - Yanlış pozitif 0,99 · 0,05 = 0,0495.
+    - P(hasta | pozitif) = 0,009 / (0,009 + 0,0495) ≈ 0,154.
+  cevap: Yaklaşık %15. Test iyi görünse de hastalık nadir olduğu için çoğu pozitif yanlıştır.
+sorular:
+  - soru: Bayes teoreminde P(A) neyi gösterir?
+    secenekler:
+      - Kanıttan önceki inancı
+      - Kanıttan sonraki inancı
+      - Kanıtın kendisini
+    dogru: 0
+    aciklama: P(A) önceki olasılıktır. Kanıt B gelince P(A | B) olarak güncellenir.
+  - soru: Hastalık nadirleşirse pozitif bir testin anlamı ne olur?
+    secenekler:
+      - Hasta olma olasılığı artar
+      - Hasta olma olasılığı azalır
+      - Değişmez
+    dogru: 1
+    aciklama: Kırmızı alan küçülür, mavi alan neredeyse aynı kalır; oran küçülür.
+  - soru: P(pozitif | hasta) ile P(hasta | pozitif) aynı mıdır?
+    secenekler:
+      - Evet
+      - Hayır, koşulun yönü değişince sonuç değişir
+    dogru: 1
+    aciklama: Birincisi testin duyarlılığı, ikincisi pozitif çıkan birinin hasta olma olasılığı. Bayes teoremi birinden ötekine geçirir.
+kaynaklar:
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "6.3"
+    baslik: Sum Rule, Product Rule, and Bayes' Theorem
+  - eser: Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016
+    bolum: "3.11"
+    baslik: Bayes' Rule
+---
