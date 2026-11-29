@@ -42,7 +42,8 @@ export type SahneTanimi =
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
-  | { readonly tur: 'carklar' };
+  | { readonly tur: 'carklar' }
+  | { readonly tur: 'labirent' };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.

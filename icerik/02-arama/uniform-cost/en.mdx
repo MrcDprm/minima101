@@ -1,0 +1,62 @@
+---
+baslik: "What uniform cost search is and how it finds the cheapest path"
+terim: "Uniform cost search"
+karsilik: "Uniform cost search"
+tanim: "A search that always opens the cell with the lowest total cost so far; when steps have different costs it finds the cheapest path."
+zorluk: orta
+sure: 7
+adimlar:
+  baslangic:
+    baslik: "The maze"
+    metin: "S is the start and the flag is the goal. Black blocks are walls, brown cells are mud: entering mud costs 3, entering a plain cell costs 1."
+  genislet:
+    baslik: "Growing from the cheapest: {acilan} cells opened"
+    metin: "The priority queue puts the cell with the lowest cost from the start first. The numbers are the cost of the cheapest path found so far to each cell, g. Paths through mud are expensive, so they fall behind. {sinir} cells are on the frontier."
+  yol:
+    baslik: "The cheapest path"
+    metin: "The path costs {maliyet} and is {yolUzunlugu} steps long. Taking a few extra steps to avoid the mud is cheaper. {acilan} cells were opened."
+  ozet:
+    baslik: "Why it matters"
+    metin: "In map apps roads differ in length and traffic; this idea finds the cheapest route. Dijkstra’s algorithm does the same job."
+hesap:
+  - "cells opened = {acilan}"
+  - "waiting on the frontier = {sinir}"
+  - "path cost = {maliyet}, {yolUzunlugu} steps"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "Three cells with g = 4, g = 6 and g = 5 are on the frontier. Which does uniform cost open?"
+  adimlar:
+    - "The priority queue puts the smallest g first."
+    - "The smallest value is 4."
+    - "So the cell with g = 4 is opened."
+  cevap: "The cell with g = 4."
+sorular:
+  - soru: "Which value does uniform cost search choose by?"
+    secenekler:
+      - "The cost so far from the start, g"
+      - "The estimated distance left to the goal, h"
+      - "At random"
+    dogru: 0
+    aciklama: "It only looks back: how much it cost to get here."
+  - soru: "If every step costs 1, what does uniform cost become?"
+    secenekler:
+      - "DFS"
+      - "BFS"
+      - "Greedy search"
+    dogru: 1
+    aciklama: "g equals the number of steps; the cells with the fewest steps are opened first."
+  - soru: "What is the weak side of uniform cost search?"
+    secenekler:
+      - "It does not know where the goal is and spreads evenly in every direction"
+      - "It finds a wrong path"
+      - "It does not see the mud"
+    dogru: 0
+    aciklama: "It also opens cheap paths that lead away from the goal. A* adds a sense of direction."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.4.2"
+    baslik: "Dijkstra’s algorithm or uniform-cost search"
+---

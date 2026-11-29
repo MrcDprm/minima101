@@ -1,0 +1,61 @@
+---
+baslik: "DFS, derinlik öncelikli arama nasıl çalışır"
+terim: "Depth-first search"
+karsilik: "DFS"
+tanim: "Bir koridoru sonuna kadar izleyen, çıkmazda geri dönüp başka bir dala sapan arama; az bellek kullanır ama en kısa yolu garanti etmez."
+zorluk: kolay
+sure: 6
+adimlar:
+  baslangic:
+    baslik: "Labirent"
+    metin: "S başlangıç, bayrak hedef. Siyah bloklar duvar, kahverengi hücreler çamur: çamura girmek 3 birim, düz yola girmek 1 birim. DFS de çamuru umursamaz."
+  genislet:
+    baslik: "Derine iniyor: {acilan} hücre açıldı"
+    metin: "DFS yığının en üstündeki, yani en son eklenen hücreyi açar. Bu yüzden tek bir yönde ilerler ve çıkmaza girince geri döner. Yığında {sinir} hücre bekliyor."
+  yol:
+    baslik: "Bir yol bulundu"
+    metin: "Hedefe {yolUzunlugu} adımda ulaşıldı, maliyet {maliyet}. Bu yol en kısa olmayabilir: DFS bulduğu ilk yolda durur. {acilan} hücre açıldı."
+  ozet:
+    baslik: "Neden önemli"
+    metin: "DFS az bellekle derin ağaçları gezebilir. Bulmaca çözücüler, kısıt sağlama ve oyun ağaçları onun geri izleme fikrini kullanır."
+hesap:
+  - "açılan hücre = {acilan}"
+  - "yığında bekleyen = {sinir}"
+  - "yol = {yolUzunlugu} adım, maliyet {maliyet}"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Yığına sırasıyla A, B, C eklendi. DFS önce hangisini açar?"
+  adimlar:
+    - "Yığın son giren ilk çıkar, yani LIFO."
+    - "C yığına en son girmiştir."
+    - "Bu yüzden önce C açılır."
+  cevap: "C."
+sorular:
+  - soru: "DFS bekleyen hücreleri hangi yapıda tutar?"
+    secenekler:
+      - "Kuyruk"
+      - "Yığın"
+      - "Sıralı liste"
+    dogru: 1
+    aciklama: "Son eklenen ilk çıkar; arama bir dalda en derine iner."
+  - soru: "DFS en kısa yolu garanti eder mi?"
+    secenekler:
+      - "Evet"
+      - "Hayır"
+    dogru: 1
+    aciklama: "Bulduğu ilk yolda durur. Açık haritada dolambaçlı bir yol bulabilir."
+  - soru: "DFS'nin BFS'ye göre üstünlüğü nedir?"
+    secenekler:
+      - "Her zaman daha hızlıdır"
+      - "Genellikle çok daha az bellek kullanır"
+      - "Her zaman en kısa yolu bulur"
+    dogru: 1
+    aciklama: "Yalnızca o anki dalı ve kardeşlerini tutar; BFS ise bütün bir katmanı tutar."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "3.4.3"
+    baslik: "Depth-first search and the problem of memory"
+---

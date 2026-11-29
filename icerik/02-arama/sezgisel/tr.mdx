@@ -1,0 +1,62 @@
+---
+baslik: "Sezgisel fonksiyon nedir, açgözlü arama nasıl çalışır"
+terim: "Heuristic function"
+karsilik: "Sezgisel fonksiyon"
+tanim: "Bir hücreden hedefe kalan maliyetin kaba ama hızlı bir tahmini; açgözlü arama her adımda bu tahmini en küçük hücreyi açar."
+zorluk: orta
+sure: 7
+adimlar:
+  baslangic:
+    baslik: "Her hücrede bir tahmin"
+    metin: "Sayılar h: hücreden hedefe duvarları ve çamuru yok sayan Manhattan uzaklığı, yatay ve dikey adımların toplamı. Gerçek maliyet bundan küçük olamaz."
+  genislet:
+    baslik: "Hedefe doğru koşuyor: {acilan} hücre açıldı"
+    metin: "Açgözlü arama yalnızca h'ye bakar ve hedefe en yakın görünen hücreyi açar. Az hücre açarak hızla ilerler. Sınırda {sinir} hücre var."
+  yol:
+    baslik: "Hızlı ama pahalı olabilir"
+    metin: "Yol {yolUzunlugu} adım, maliyeti {maliyet}. Açgözlü arama çamura girmekten çekinmedi, çünkü buraya gelme maliyetini hiç hesaba katmıyor. Yalnızca {acilan} hücre açtı."
+  ozet:
+    baslik: "Neden önemli"
+    metin: "İyi bir sezgisel, aramanın her yöne dağılmasını önler. A* bu tahmini uniform cost'un g değeriyle birleştirerek hem hızlı hem en ucuz olur."
+hesap:
+  - "h = |satır − hedef satırı| + |sütun − hedef sütunu|"
+  - "açılan hücre = {acilan}"
+  - "yol maliyeti = {maliyet}"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Hedef (6, 11) ise (2, 5) hücresinin Manhattan uzaklığı kaçtır?"
+  adimlar:
+    - "Satır farkı |2 − 6| = 4."
+    - "Sütun farkı |5 − 11| = 6."
+    - "Toplam 4 + 6 = 10."
+  cevap: "h = 10."
+sorular:
+  - soru: "Açgözlü arama neye bakarak seçim yapar?"
+    secenekler:
+      - "Yalnızca hedefe kalan tahmine, h"
+      - "Yalnızca geçmiş maliyete, g"
+      - "İkisinin toplamına"
+    dogru: 0
+    aciklama: "Geçmişi unutur; bu yüzden hızlıdır ama pahalı yollar seçebilir."
+  - soru: "İyi bir sezgisel hangi özelliği taşımalıdır?"
+    secenekler:
+      - "Gerçek maliyeti hiç aşmamalı"
+      - "Her zaman sıfır olmalı"
+      - "Rastgele olmalı"
+    dogru: 0
+    aciklama: "Gerçek maliyeti aşmayan, yani iyimser bir tahmin, A*'ın en ucuz yolu bulmasını garanti eder."
+  - soru: "Sezgisel her yerde 0 olursa açgözlü arama neye benzer?"
+    secenekler:
+      - "Bütün seçimleri eşit olur, eklenme sırasına göre ilerler"
+      - "A*'a dönüşür"
+      - "Hiç ilerlemez"
+    dogru: 0
+    aciklama: "Tahmin hiçbir şey söylemezse seçim yalnızca sıraya kalır."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "3.5.1"
+    baslik: "Greedy best-first search"
+---

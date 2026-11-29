@@ -1,0 +1,61 @@
+---
+baslik: "BFS, genişlik öncelikli arama nasıl çalışır"
+terim: "Breadth-first search"
+karsilik: "BFS"
+tanim: "Başlangıca en yakın hücrelerden başlayıp dalga gibi katman katman yayılan arama; adım sayısı en az olan yolu bulur."
+zorluk: kolay
+sure: 6
+adimlar:
+  baslangic:
+    baslik: "Labirent"
+    metin: "S başlangıç, bayrak hedef. Siyah bloklar duvar, kahverengi hücreler çamur: çamura girmek 3 birim, düz yola girmek 1 birim. BFS çamuru umursamaz, yalnızca adım sayar."
+  genislet:
+    baslik: "Dalga yayılıyor: {acilan} hücre açıldı"
+    metin: "BFS kuyruktan en eski hücreyi alır ve komşularını kuyruğun sonuna ekler. Mavi halkalar kuyrukta bekleyen {sinir} hücre. Sayılar başlangıçtan kaç adım uzakta olduklarını gösteriyor."
+  yol:
+    baslik: "Yol bulundu"
+    metin: "Hedefe {yolUzunlugu} adımda ulaşıldı, bu en kısa adım sayısı. Yolun maliyeti {maliyet}. Toplam {acilan} hücre açıldı."
+  ozet:
+    baslik: "Neden önemli"
+    metin: "BFS adımları eşit sayan problemlerde en kısa yolu garanti eder: bir sosyal ağda iki kişi arasındaki en az bağlantı, bir bulmacanın en az hamleli çözümü."
+hesap:
+  - "açılan hücre = {acilan}"
+  - "kuyrukta bekleyen = {sinir}"
+  - "yol = {yolUzunlugu} adım, maliyet {maliyet}"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Kuyrukta sırasıyla A, B, C bekliyor. BFS önce hangisini açar?"
+  adimlar:
+    - "Kuyruk ilk giren ilk çıkar, yani FIFO."
+    - "A kuyruğa en önce girmiştir."
+    - "Bu yüzden önce A açılır; A'nın komşuları C'nin arkasına eklenir."
+  cevap: "A."
+sorular:
+  - soru: "BFS bekleyen hücreleri hangi yapıda tutar?"
+    secenekler:
+      - "Yığın"
+      - "Kuyruk"
+      - "Öncelikli kuyruk"
+    dogru: 1
+    aciklama: "İlk eklenen ilk çıkar; bu yüzden arama katman katman yayılır."
+  - soru: "BFS her zaman en düşük maliyetli yolu bulur mu?"
+    secenekler:
+      - "Evet, her durumda"
+      - "Hayır, yalnızca bütün adımların maliyeti eşitse"
+    dogru: 1
+    aciklama: "BFS adım sayar. Çamur gibi pahalı hücreler varsa en az adımlı yol en ucuz yol olmayabilir."
+  - soru: "Hedef çok uzaktaysa BFS'nin sorunu nedir?"
+    secenekler:
+      - "Çok fazla hücreyi bellekte tutar"
+      - "Yanlış yol bulur"
+      - "Hiç durmaz"
+    dogru: 0
+    aciklama: "Her katmandaki bütün hücreler kuyrukta bekler; geniş haritalarda bellek hızla büyür."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "3.4.1"
+    baslik: "Breadth-first search"
+---

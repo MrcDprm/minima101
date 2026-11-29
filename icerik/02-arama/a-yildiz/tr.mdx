@@ -1,0 +1,62 @@
+---
+baslik: "A* algoritması nedir, en kısa yol nasıl hızlı bulunur"
+terim: "A* search"
+karsilik: "A*"
+tanim: "Her hücreyi f = g + h ile, yani gelme maliyeti artı hedefe kalan tahminle değerlendiren arama; iyimser bir tahminle en ucuz yolu az hücre açarak bulur."
+zorluk: orta
+sure: 8
+adimlar:
+  baslangic:
+    baslik: "Labirent"
+    metin: "S başlangıç, bayrak hedef. Siyah bloklar duvar, kahverengi hücreler çamur: çamura girmek 3 birim, düz yola girmek 1 birim. A* hem geçmişe hem geleceğe bakacak."
+  genislet:
+    baslik: "f = g + h: {acilan} hücre açıldı"
+    metin: "Sayılar f: buraya gelme maliyeti g ile hedefe kalan tahmin h'nin toplamı. A* her adımda f'si en küçük hücreyi açar; hedeften uzaklaşan ucuz yollar geride kalır. Sınırda {sinir} hücre var."
+  yol:
+    baslik: "En ucuz yol, daha az emekle"
+    metin: "Yolun maliyeti {maliyet}, uniform cost ile aynı. Ama A* yalnızca {acilan} hücre açtı. Tahmin aramaya yön verdi."
+  ozet:
+    baslik: "Neden önemli"
+    metin: "Oyunlardaki karakterlerin yol bulması, harita uygulamalarının rota hesabı ve robotların gezinmesi A* ya da onun türevlerini kullanır."
+hesap:
+  - "f = g + h"
+  - "açılan hücre = {acilan}"
+  - "yol maliyeti = {maliyet}, {yolUzunlugu} adım"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Bir hücrede g = 7 ve h = 5, ötekinde g = 9 ve h = 2. A* hangisini önce açar?"
+  adimlar:
+    - "Birincisinde f = 7 + 5 = 12."
+    - "İkincisinde f = 9 + 2 = 11."
+    - "A* f'si küçük olanı açar."
+  cevap: "İkinci hücre, f = 11."
+sorular:
+  - soru: "A* hangi değere göre seçim yapar?"
+    secenekler:
+      - "g"
+      - "h"
+      - "g + h"
+    dogru: 2
+    aciklama: "Hem buraya gelmenin maliyetini hem de hedefe kalan tahmini birlikte tartar."
+  - soru: "h her yerde 0 olursa A* neye dönüşür?"
+    secenekler:
+      - "Uniform cost search"
+      - "DFS"
+      - "Açgözlü arama"
+    dogru: 0
+    aciklama: "f = g olur; A* uniform cost gibi davranır."
+  - soru: "A* en ucuz yolu ne zaman garanti eder?"
+    secenekler:
+      - "Sezgisel gerçek maliyeti hiç aşmadığında"
+      - "Her zaman"
+      - "Hiçbir zaman"
+    dogru: 0
+    aciklama: "İyimser bir tahmin, en ucuz yolun hiçbir zaman gereksiz yere geride bırakılmamasını sağlar."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "3.5.2"
+    baslik: "A* search"
+---

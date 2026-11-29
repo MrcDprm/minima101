@@ -1,0 +1,62 @@
+---
+baslik: "What a heuristic function is and how greedy search works"
+terim: "Heuristic function"
+karsilik: "Heuristic function"
+tanim: "A rough but fast estimate of the cost left from a cell to the goal; greedy search always opens the cell with the smallest estimate."
+zorluk: orta
+sure: 7
+adimlar:
+  baslangic:
+    baslik: "An estimate in every cell"
+    metin: "The numbers are h: the Manhattan distance from the cell to the goal, ignoring walls and mud, the sum of horizontal and vertical steps. The real cost cannot be smaller."
+  genislet:
+    baslik: "Running towards the goal: {acilan} cells opened"
+    metin: "Greedy search only looks at h and opens the cell that looks closest to the goal. It moves fast and opens few cells. {sinir} cells are on the frontier."
+  yol:
+    baslik: "Fast but possibly expensive"
+    metin: "The path is {yolUzunlugu} steps and costs {maliyet}. Greedy search did not hesitate to walk through mud, because it never counts the cost of getting here. It opened only {acilan} cells."
+  ozet:
+    baslik: "Why it matters"
+    metin: "A good heuristic keeps the search from spreading in every direction. A* combines this estimate with the g of uniform cost and becomes both fast and cheapest."
+hesap:
+  - "h = |row − goal row| + |column − goal column|"
+  - "cells opened = {acilan}"
+  - "path cost = {maliyet}"
+girdiler:
+  harita:
+    etiket: "Map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+cozumluSoru:
+  soru: "If the goal is (6, 11), what is the Manhattan distance of cell (2, 5)?"
+  adimlar:
+    - "The row difference is |2 − 6| = 4."
+    - "The column difference is |5 − 11| = 6."
+    - "The total is 4 + 6 = 10."
+  cevap: "h = 10."
+sorular:
+  - soru: "What does greedy search choose by?"
+    secenekler:
+      - "Only the estimate left to the goal, h"
+      - "Only the cost so far, g"
+      - "The sum of both"
+    dogru: 0
+    aciklama: "It forgets the past; that is why it is fast but can pick expensive paths."
+  - soru: "Which property should a good heuristic have?"
+    secenekler:
+      - "It should never exceed the real cost"
+      - "It should always be zero"
+      - "It should be random"
+    dogru: 0
+    aciklama: "An estimate that never exceeds the real cost, an optimistic one, guarantees that A* finds the cheapest path."
+  - soru: "If the heuristic is 0 everywhere, what does greedy search look like?"
+    secenekler:
+      - "Every choice is equal and it follows the order of insertion"
+      - "It turns into A*"
+      - "It never moves"
+    dogru: 0
+    aciklama: "If the estimate says nothing, the choice is left to the order alone."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "3.5.1"
+    baslik: "Greedy best-first search"
+---
