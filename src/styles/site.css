@@ -328,6 +328,10 @@ input[type='range'] {
   fill: #22302b;
 }
 
+.duzlem-etiketi.buyuk {
+  font-size: 21px;
+}
+
 /* Harita etiketleri gibi: yazının çevresinde levha renginde bir hare, altındaki çizgiler yazıyı bozmasın */
 .duzlem-etiketi,
 .sahne-etiketi {
@@ -927,12 +931,14 @@ body.masa-sayfasi .alt-bilgi {
   margin: -10px -12px;
   border: 0;
   border-radius: 0;
+  /* overflow: hidden yapışkan başlığı bozar; masada kesmeye gerek yok */
+  overflow: visible;
 }
 
 /* Panel yanan satıra kayınca Sıfırdan ve Kütüphaneyle seçicisi üstte kalır */
 .masa .kod-ust {
   position: sticky;
-  top: -10px;
+  top: 0;
   z-index: 1;
   background: var(--kagit);
 }
@@ -1171,4 +1177,12 @@ body.masa-sayfasi .alt-bilgi {
   font-family: var(--font-mono);
   font-size: 11px;
   fill: #4e5d55;
+}
+
+.cark-ad {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 16px;
+  fill: #22302b;
 }

@@ -6,7 +6,7 @@ export const kayip = (w: number): number => (w - 3) ** 2 + 0.5;
 export const egim = (w: number): number => 2 * (w - 3);
 export const ADIM_SAYISI = 8;
 // Eğim bundan küçükken top bayrağa yakındır; ok bayrakla çakışmasın diye gösterilmez.
-export const OK_ESIGI = 2.4;
+export const OK_ESIGI = 3;
 const ok = (w: number) => (Math.abs(egim(w)) >= OK_ESIGI ? { w, g: egim(w) } : null);
 
 // Gradyan inişinin bütün ağırlık değerleri: ilk eleman başlangıç, sonrakiler her adımın sonucu.

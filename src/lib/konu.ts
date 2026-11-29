@@ -33,13 +33,16 @@ export interface DuzlemTanimi {
   readonly xMin: number;
   readonly xMax: number;
   readonly yMin: number;
+  // Alan diyagramı gibi eksenlerin anlam taşımadığı sahnelerde eksenler çizilmez.
+  readonly eksenler?: boolean;
 }
 
 export type SahneTanimi =
   | { readonly tur: 'arazi'; readonly arazi: AraziTanimi }
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
   | { readonly tur: 'tezgah' }
-  | { readonly tur: 'grafik' };
+  | { readonly tur: 'grafik' }
+  | { readonly tur: 'carklar' };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.

@@ -1,0 +1,81 @@
+---
+baslik: What the chain rule is, explained with gears
+terim: Chain rule
+karsilik: Chain rule
+tanim: The derivative of two nested functions is the product of the two derivatives; dy/dx = dy/du · du/dx.
+zorluk: orta
+sure: 6
+adimlar:
+  carklar:
+    baslik: Three meshing gears
+    metin: "Gear x turns u, and gear u turns y. u is a function of x, and y is a function of u."
+  xu:
+    baslik: When x turns once
+    metin: "When x turns once, u turns {a} times. That is the rate of change of u with respect to x: du/dx = {a}."
+  uy:
+    baslik: When u turns once
+    metin: "When u turns once, y turns {b} times: dy/du = {b}."
+  xy:
+    baslik: From x to y
+    metin: "When x turns once, y turns {ab} times. That is the product of the two rates: {a} · {b} = {ab}."
+  formul:
+    baslik: The chain rule
+    metin: "dy/dx = dy/du · du/dx. However many gears there are in between, the rates multiply along the chain."
+  ag:
+    baslik: Why it matters
+    metin: "A neural network is functions nested layer by layer. Backpropagation computes the derivative of the loss with respect to every weight with these products, from the end back to the start."
+hesap:
+  - "du/dx = {a}"
+  - "dy/du = {b}"
+  - "dy/dx = dy/du · du/dx = {b} · {a} = {ab}"
+girdiler:
+  a:
+    etiket: du/dx, ratio of gear x to u
+    ipucu: Between 0.5 and 2.5.
+  b:
+    etiket: dy/du, ratio of gear u to y
+    ipucu: Between 0.5 and 2.
+etiketler:
+  x: x
+  u: u
+  y: y
+  tur1: 1 turn
+  turA: "{a} turns"
+  turB: "{b} turns"
+  turAB: "{ab} turns"
+cozumluSoru:
+  soru: For y = (3x + 1)², what is dy/dx at x = 1?
+  adimlar:
+    - Let u = 3x + 1, so y = u². du/dx = 3 and dy/du = 2u.
+    - At x = 1, u = 4 and dy/du = 8.
+    - dy/dx = dy/du · du/dx = 8 · 3 = 24.
+  cevap: dy/dx = 24.
+sorular:
+  - soru: If du/dx = 2 and dy/du = 5, what is dy/dx?
+    secenekler:
+      - "7"
+      - "10"
+      - "2.5"
+    dogru: 1
+    aciklama: In the chain rule the rates multiply, they do not add, 5 · 2 = 10.
+  - soru: How does backpropagation use the chain rule?
+    secenekler:
+      - It carries the derivative of the loss through the layers from the end back, multiplying as it goes
+      - It changes every weight at random
+      - It only updates the last layer
+    dogru: 0
+    aciklama: The local derivative of each layer is multiplied by the next one; that way the derivative of the loss with respect to the first layer's weights is found too.
+  - soru: What happens if the ratio of the middle gear is 0?
+    secenekler:
+      - y still turns
+      - y does not turn at all, dy/dx = 0
+    dogru: 1
+    aciklama: If any rate in the product is zero the result is zero. The vanishing gradient problem in neural networks is similar.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "5.2.2"
+    baslik: Chain Rule
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "6.5.2"
+    baslik: Chain Rule of Calculus
+---
