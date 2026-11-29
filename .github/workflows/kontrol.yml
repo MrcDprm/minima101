@@ -1,6 +1,7 @@
 name: Kontrol
 
-# Her pull request ve main'e her birleştirme: tip kontrolü, testler (defterler Python ile çalıştırılır) ve derleme.
+# Her pull request ve main'e her birleştirme: tip kontrolü, testler (defterler Python ile çalıştırılır), derleme
+# ve derlenmiş sitede masaüstü ile telefon boyutunda uçtan uca düzen testleri.
 on:
   pull_request:
   push:
@@ -25,3 +26,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
