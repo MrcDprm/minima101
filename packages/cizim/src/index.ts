@@ -14,3 +14,15 @@ export {
   type Kutu,
   type Olcek,
 } from './arazi.ts';
+export {
+  birim,
+  etiketYeri,
+  icinde,
+  okBasiYolu,
+  okCizgisi,
+  px,
+  py,
+  yayYolu,
+  yMaxOf,
+  type DuzlemOlcek,
+} from './duzlem.ts';

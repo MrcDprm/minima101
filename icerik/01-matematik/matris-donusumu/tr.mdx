@@ -1,0 +1,86 @@
+---
+baslik: Matris dönüşümü nedir, bir matris düzlemi nasıl büker
+terim: Matrix transformation
+karsilik: Matris dönüşümü
+tanim: Bir matris her vektörü başka bir vektöre götürür; düzlemi döndürür, gerer, büker ya da yansıtır.
+zorluk: orta
+sure: 7
+adimlar:
+  sekil:
+    baslik: Bir şekil ve iki birim ok
+    metin: "Düzlemde küçük bir ev ve iki birim ok var: i = (1, 0) ve j = (0, 1). Matrisin ne yaptığını bu ikisinin nereye gittiği belirler."
+  i:
+    baslik: i nereye gidiyor
+    metin: "Matrisin birinci sütunu i'nin yeni yeridir: ({a}, {c})."
+  j:
+    baslik: j nereye gidiyor
+    metin: "İkinci sütun j'nin yeni yeridir: ({b}, {d})."
+  donusum:
+    baslik: Bütün düzlem onlarla birlikte gidiyor
+    metin: "Her nokta, i ve j'nin aynı karışımıyla taşınır. Ev bu yüzden bükülüyor ama düz çizgiler düz kalıyor."
+  kare:
+    baslik: Alan ne kadar değişti
+    metin: "Birim karenin yeni hali bir paralelkenar. Alanı determinant kadar: a · d − b · c = {det}."
+  ozet:
+    baslik: Neden önemli
+    metin: "Bir sinir ağının her katmanı girdisini bir matrisle dönüştürür. Ağ, öğrenirken bu matrislerin sayılarını ayarlar."
+hesap:
+  - "i → ({a}, {c})"
+  - "j → ({b}, {d})"
+  - "det = a · d − b · c = {a} · {d} − {b} · {c} = {det}"
+girdiler:
+  a:
+    etiket: a, birinci satır birinci sütun
+    ipucu: −1 ile 1,1 arasında.
+  b:
+    etiket: b, birinci satır ikinci sütun
+    ipucu: −1 ile 1,1 arasında.
+  c:
+    etiket: c, ikinci satır birinci sütun
+    ipucu: −1 ile 1,1 arasında.
+  d:
+    etiket: d, ikinci satır ikinci sütun
+    ipucu: −1 ile 1,1 arasında.
+uyarilar:
+  sifir: Determinant sıfıra çok yakın. Düzlem bir doğruya eziliyor ve bu dönüşüm geri alınamıyor.
+  ters: Determinant negatif. Şekil aynadaki görüntüsüne dönüyor, sağı ile solu yer değiştiriyor.
+etiketler:
+  i: i
+  j: j
+cozumluSoru:
+  soru: M = [[2, 0], [0, 3]] matrisi (1, 1) noktasını nereye götürür ve alanı kaç katına çıkarır?
+  adimlar:
+    - Yeni nokta, satırların noktayla nokta çarpımıdır, (2 · 1 + 0 · 1, 0 · 1 + 3 · 1).
+    - Bu (2, 3) eder.
+    - Determinant 2 · 3 − 0 · 0 = 6.
+  cevap: (1, 1) noktası (2, 3) noktasına gider, alanlar 6 katına çıkar.
+sorular:
+  - soru: Bir matrisin birinci sütunu neyi gösterir?
+    secenekler:
+      - i birim okunun gittiği yeri
+      - Matrisin determinantını
+      - Düzlemin döndüğü açıyı
+    dogru: 0
+    aciklama: Matris i = (1, 0) ile çarpılınca birinci sütun çıkar. Bu yüzden birinci sütun i'nin yeni yeridir.
+  - soru: Determinantı sıfır olan bir matris ne yapar?
+    secenekler:
+      - Düzlemi bir doğruya ya da noktaya ezer
+      - Hiçbir şeyi değiştirmez
+      - Düzlemi iki katına çıkarır
+    dogru: 0
+    aciklama: Alan sıfıra iner; düzlem bir doğruya ezilir. Ezilen bilgi geri getirilemez.
+  - soru: "[[1, 0], [0, 1]] matrisi ne yapar?"
+    secenekler:
+      - Her şeyi yerinde bırakır
+      - Her şeyi 90 derece döndürür
+      - Her şeyi sıfıra götürür
+    dogru: 0
+    aciklama: Bu birim matristir. i ve j yerinde kalır, bu yüzden düzlemdeki her nokta da yerinde kalır.
+kaynaklar:
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "2.7"
+    baslik: Linear Mappings
+  - eser: Deisenroth, Faisal ve Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "4.1"
+    baslik: Determinant and Trace
+---

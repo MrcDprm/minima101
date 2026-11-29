@@ -1,0 +1,81 @@
+---
+baslik: What the dot product is and how it measures similarity
+terim: Dot product
+karsilik: Dot product
+tanim: The components of two vectors are multiplied pairwise and added up; the result is the shadow of one vector on the other times the length of the other.
+zorluk: orta
+sure: 7
+adimlar:
+  a:
+    baslik: The first vector a
+    metin: "a = ({ax}, {ay}), with length {aBoy}."
+  b:
+    baslik: The second vector b
+    metin: "b has length {boy} and components ({bx}, {by})."
+  aci:
+    baslik: The angle between them
+    metin: "There is an angle of {aci} degrees between the two arrows. The dot product tells us how much the two vectors point the same way."
+  golge:
+    baslik: The shadow of b on a
+    metin: "Dropping a perpendicular from the tip of b to the line of a leaves a shadow. Its length is {golge}: the part of b that goes in the direction of a."
+  carpim:
+    baslik: Shadow times the length of a
+    metin: "a · b = |a| · shadow = {aBoy} · {golge} = {ab}. The components give the same result: {ax} · {bx} + {ay} · {by}."
+  isaret:
+    baslik: What the sign tells
+    metin: "Below 90 degrees the product is positive, above it negative, and at exactly 90 degrees zero. In AI the similarity of two vectors, for example how close two words are in meaning, is measured this way."
+hesap:
+  - "a · b = ax · bx + ay · by = {ax} · {bx} + {ay} · {by} = {ab}"
+  - "a · b = |a| · |b| · cos θ = {aBoy} · {boy} · cos {aci}° = {ab}"
+girdiler:
+  aci:
+    etiket: Angle, degrees
+    ipucu: Between 0 and 180.
+  boy:
+    etiket: Length of b
+    ipucu: Between 1 and 3.5.
+uyarilar:
+  dik: The angle is exactly 90 degrees. The shadow shrinks to zero and the dot product is 0; the two vectors are perpendicular.
+  negatif: The angle is above 90 degrees. The shadow falls on the opposite side of a and the dot product is negative.
+etiketler:
+  a: a
+  b: b
+  aci: "θ = {aci}°"
+  golge: "shadow = {golge}"
+cozumluSoru:
+  soru: For a = (2, 1) and b = (1, 3), what is a · b? Is the angle between them below 90 degrees?
+  adimlar:
+    - Multiply the components pairwise, 2 · 1 = 2 and 1 · 3 = 3.
+    - Add the products, 2 + 3 = 5.
+    - The result is positive, so cos θ is positive and the angle is below 90 degrees.
+  cevap: a · b = 5, and the angle is below 90 degrees.
+sorular:
+  - soru: What can be said if the dot product of two vectors is 0?
+    secenekler:
+      - They point the same way
+      - They are perpendicular
+      - Both have length zero
+    dogru: 1
+    aciklama: Since cos 90° = 0, two perpendicular vectors have a dot product of zero. A zero-length vector also gives 0, but that is not the only explanation.
+  - soru: What is a · b when the angle is 0 degrees?
+    secenekler:
+      - "|a| · |b|"
+      - "0"
+      - −|a| · |b|
+    dogru: 0
+    aciklama: cos 0° = 1. When the two vectors point the same way, the shadow is all of b and the product is the product of their lengths.
+  - soru: How does a neuron combine its inputs with its weights?
+    secenekler:
+      - It takes the dot product of the input vector and the weight vector
+      - It sorts the inputs
+      - It picks the largest input
+    dogru: 0
+    aciklama: The sum inside a neuron is the dot product of the input vector and the weight vector. The weights decide how much each input counts.
+kaynaklar:
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "2.2"
+    baslik: Multiplying Matrices and Vectors
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "3.2"
+    baslik: Inner Products
+---
