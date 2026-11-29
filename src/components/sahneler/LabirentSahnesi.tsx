@@ -186,6 +186,17 @@ export default function LabirentSahnesi({ frame, baslik, dar = false, secim = nu
           return null;
         }),
       )}
+      {/* Ajan konusunda o anki hücrede, S ve bayrağın da üstünde, ajanın baktığı yönü gösteren üçgen */}
+      {simdi && typeof simdi['yon'] === 'number' && (
+        <path
+          d="M0 -11 L9 7 L-9 7Z"
+          transform={`translate(${merkez(sayiOf(simdi['r']), sayiOf(simdi['c'])).join(' ')}) rotate(${sayiOf(simdi['yon']) * 90})`}
+          fill={RENK.rota}
+          stroke={RENK.murekkep}
+          strokeWidth={1.5}
+          className="labirent-ajan"
+        />
+      )}
     </svg>
   );
 }

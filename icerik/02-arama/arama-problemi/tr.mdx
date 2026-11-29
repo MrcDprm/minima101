@@ -1,0 +1,78 @@
+---
+baslik: "Bir problem arama problemi olarak nasıl kurulur"
+terim: "Search problem"
+karsilik: "Arama problemi"
+tanim: "Bir problemi başlangıç durumu, eylemler, geçiş modeli, hedef testi ve yol maliyeti olarak yazmak. Bu beş parça yazılınca BFS ya da A* gibi bir arama algoritması onu çözebilir."
+zorluk: kolay
+sure: 6
+adimlar:
+  durum:
+    baslik: "Durum"
+    kisa: "Durum"
+    metin: "Labirentte bir durum ajanın bulunduğu hücredir: satır ve sütun. Başlangıç durumu S. Haritada {durumSayisi} açık hücre var, yani {durumSayisi} durum."
+  eylem:
+    baslik: "Eylemler"
+    kisa: "Eylemler"
+    metin: "Bir durumda yapılabilecekler: yukarı, sağa, aşağı ya da sola git. Duvara gidilemez. S hücresinden {eylemSayisi} eylem mümkün; mavi halkalar bu eylemlerin götürdüğü hücreler."
+  gecis:
+    baslik: "Geçiş modeli"
+    kisa: "Geçiş"
+    metin: "Geçiş modeli bir durum ve bir eylem alır, yeni durumu verir: S hücresindeyken bir eylem uygulanınca ajan komşu hücreye geçer. Arama algoritmaları haritayı bu fonksiyonla keşfeder."
+  hedef:
+    baslik: "Hedef testi"
+    kisa: "Hedef"
+    metin: "Hedef testi bir durumun hedef olup olmadığını söyler. Burada test basit: hücre bayrağın hücresi mi."
+  maliyet:
+    baslik: "Yol maliyeti"
+    kisa: "Maliyet"
+    metin: "Her adımın bir bedeli var: düz yol 1, çamur 3. Bir yolun maliyeti adımlarının toplamıdır. En ucuz yol {yolUzunlugu} adım ve {maliyet} birim."
+  uzay:
+    baslik: "Durum uzayı"
+    kisa: "Uzay"
+    metin: "Bütün durumlar ve aralarındaki eylemler birlikte durum uzayını oluşturur: {durumSayisi} düğümlü bir graf. Arama, bu grafta başlangıçtan hedefe bir yol bulmaktır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Rota bulma, bulmaca çözme ve robot kolunu hareket ettirme bu beş parçayla yazılabilir. Problem böyle yazılınca aynı arama algoritmaları hepsinde çalışır."
+hesap:
+  - "durum sayısı = {durumSayisi}"
+  - "S hücresindeki eylem sayısı = {eylemSayisi}"
+  - "en ucuz yol = {yolUzunlugu} adım, {maliyet} birim"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Duvarı olmayan 3 × 3 bir ızgarada ortadaki hücreden kaç eylem yapılabilir, köşedeki hücreden kaç?"
+  adimlar:
+    - "Ortadaki hücrenin dört yanı da ızgaranın içinde."
+    - "Köşedeki hücrenin iki yanı ızgaranın dışında kalır."
+    - "Izgaranın dışına gidilemez."
+  cevap: "Ortadan 4, köşeden 2 eylem."
+sorular:
+  - soru: "Labirentte bir durum neyi tutar?"
+    secenekler:
+      - "Ajanın bulunduğu hücreyi"
+      - "Bütün yolu"
+      - "Duvarların sayısını"
+    dogru: 0
+    aciklama: "Durum, problemin o anki halini anlatmaya yetecek bilgidir; burada satır ve sütun."
+  - soru: "Geçiş modeli ne yapar?"
+    secenekler:
+      - "Bir durum ve bir eylemden yeni durumu verir"
+      - "Hedefin nerede olduğunu söyler"
+      - "Yolun maliyetini toplar"
+    dogru: 0
+    aciklama: "Arama algoritması komşuları geçiş modeliyle üretir."
+  - soru: "Durum uzayı neye benzer?"
+    secenekler:
+      - "Düğümleri durumlar, kenarları eylemler olan bir grafa"
+      - "Tek bir sayıya"
+      - "Sıralı bir listeye"
+    dogru: 0
+    aciklama: "Arama, bu grafta başlangıçtan hedefe bir yol aramaktır."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "3.1.1"
+    baslik: "Search problems and solutions"
+---

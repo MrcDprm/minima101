@@ -1,0 +1,77 @@
+---
+baslik: "Ajan nedir, algı ve eylem döngüsü nasıl çalışır"
+terim: "Intelligent agent"
+karsilik: "Ajan"
+tanim: "Ortamını algılayıp her an bir eylem seçen her şey: bir robot, bir oyun karakteri ya da bir program. Ajanın ne kadar iyi olduğu, seçtiği eylemlerin onu hedefe ne kadar iyi götürdüğüyle ölçülür."
+zorluk: kolay
+sure: 6
+adimlar:
+  ortam:
+    baslik: "Ortam ve ajan"
+    kisa: "Ortam"
+    metin: "Ortam labirent, ajan kırmızı üçgen. Ajan haritayı bilmez, bayrağın nerede olduğunu da bilmez. Üçgenin ucu baktığı yönü gösterir."
+  algi:
+    baslik: "Algı"
+    kisa: "Algı"
+    metin: "Ajan her an yalnızca iki şeyi algılar: sağı açık mı, önü açık mı. Mavi halkalar şu an açık gördüğü hücreler. Bütün bildiği bu kadar."
+  kural:
+    baslik: "Kural"
+    kisa: "Kural"
+    metin: "Ajan bir kural tablosuyla eylem seçer: sağ açıksa sağa dön ve ilerle, değilse ön açıksa ilerle, ikisi de kapalıysa sola dön. Buna sağ el kuralı denir; sağ eli duvardan hiç ayırmadan yürümek gibidir. İlk turda sağı açık olduğu için sağa döndü ve bir adım attı."
+  dongu:
+    baslik: "Algıla, seç, uygula: {tik}. tur"
+    kisa: "{tik}. tur"
+    metin: "Döngü her turda aynı: algıla, kurala bak, eylemi uygula, ortam değişsin. Şimdiye kadar {hamle} kez ilerledi, {donus} kez yerinde döndü. Kırmızı çizgi yürüdüğü yol."
+  hedef:
+    baslik: "Bayrağa ulaştı"
+    kisa: "Hedef"
+    metin: "Ajan {tik} turda bayrağa ulaştı: {hamle} ileri hamle ve {donus} dönüş. Haritayı hiç bilmeden, yalnızca kuralla. Ama yol en kısa değil; duvarı izlerken çıkmazlara da girdi."
+  takildi:
+    baslik: "Tur sınırı doldu"
+    kisa: "Sınır"
+    metin: "Ajan {tik} turda bayrağa ulaşamadı. Sağ el kuralı, dış duvara bağlı olmayan bir duvar adasının çevresinde dönüp durabilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Yapay zekadaki her sistem bir ajan olarak düşünülebilir: algılar, karar verir, eyler. Bu ajan yalnızca o anki algıya bakan basit bir refleks ajanı. Sonraki konularda ajan önce düşünür: haritayı bir arama problemi olarak kurar ve yolu adım atmadan önce bulur."
+hesap:
+  - "algı ve eylem turu = {tik}"
+  - "ileri hamle = {hamle}"
+  - "yerinde dönüş = {donus}"
+girdiler:
+  harita:
+    etiket: "Harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+cozumluSoru:
+  soru: "Ajan sağa bakıyor. Sağı duvar, önü açık. Sağ el kuralına göre ne yapar?"
+  adimlar:
+    - "Önce sağa bakılır: sağ duvar, ilk kural uygulanmaz."
+    - "Sonra öne bakılır: ön açık."
+    - "Ön açıksa kural ilerle der."
+  cevap: "Bir adım ilerler, yönü değişmez."
+sorular:
+  - soru: "Bu konudaki ajan haritayı biliyor mu?"
+    secenekler:
+      - "Evet, bütün haritayı görür"
+      - "Hayır, yalnızca sağını ve önünü algılar"
+    dogru: 1
+    aciklama: "Ajan yalnızca o anki algısına göre karar verir; bu yüzden ona refleks ajanı denir."
+  - soru: "Refleks ajanı eylemini neye göre seçer?"
+    secenekler:
+      - "O anki algıya ve bir kural tablosuna göre"
+      - "Gelecekte olacakları hesaplayarak"
+      - "Rastgele"
+    dogru: 0
+    aciklama: "Kural tablosu her algı için bir eylem söyler; geleceği hesaplamaz."
+  - soru: "Sağ el kuralıyla yürüyen ajan neden en kısa yolu bulamayabilir?"
+    secenekler:
+      - "Duvarı izlediği için çıkmazlara da girer"
+      - "Duvarların içinden geçer"
+      - "Hep sola döner"
+    dogru: 0
+    aciklama: "Ajan duvarı izler; duvarın girdiği her çıkmaza o da girer."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "2.4.2"
+    baslik: "Simple reflex agents"
+---

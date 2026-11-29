@@ -1,0 +1,75 @@
+---
+baslik: "What alpha-beta pruning is and how it speeds up minimax"
+terim: "Alpha-beta pruning"
+karsilik: "Alpha-beta pruning"
+tanim: "A search that picks the same move as minimax but never looks at branches that cannot change the result. Alpha is the best guarantee MAX holds, beta is the best guarantee MIN holds."
+zorluk: orta
+sure: 8
+adimlar:
+  agac:
+    baslik: "The same tree, hidden leaves"
+    kisa: "Tree"
+    metin: "The tree from the minimax topic. This time the scores of the leaves are hidden: looking at a leaf means playing that game to the end, and it is expensive. The goal is to open as few leaves as possible."
+  pencere:
+    baslik: "Alpha and beta"
+    kisa: "α and β"
+    metin: "Alpha is the score MAX has guaranteed so far, beta is the score MIN has guaranteed. At the start nothing is known: alpha {alfa}, beta {beta}. The search goes from left to right."
+  dal:
+    baslik: "Branch {dal} was read completely"
+    kisa: "Branch {dal}"
+    metin: "All leaves of this branch were read and beta became {beta}. No leaf was left to prune. The branch is worth {deger}; the root now guarantees at least {kokAlfa}, so alpha is {kokAlfa}."
+  buda:
+    baslik: "Branch {dal} was pruned"
+    kisa: "Prune {dal}"
+    metin: "In this branch beta became {beta}, while alpha is {alfa}. Since beta is not above alpha, the opponent leaves us at most {beta} here, while we already have {alfa}. There is no need to look at the remaining {budanan} leaves."
+  kok:
+    baslik: "The same result with less work"
+    kisa: "Result"
+    metin: "The root is worth {kok}, the same as minimax. But only {okunan} of the nine leaves were opened. The red edge is the chosen move."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "With well ordered moves alpha-beta can look about twice as deep in the same time. This pruning is at the heart of strong chess programs."
+hesap:
+  - "alpha = {kokAlfa}"
+  - "leaves read = {okunan} / 9"
+girdiler:
+  tohum:
+    etiket: "Seed"
+    ipucu: "0 is the example tree from the book. Every seed from 1 to 20 gives the leaves other scores between 1 and 20."
+etiketler:
+  max: "MAX"
+  min: "MIN"
+cozumluSoru:
+  soru: "At the root alpha is 6. The first leaf of the second MIN node is 4. Do the remaining leaves of this branch need to be looked at?"
+  adimlar:
+    - "With the first leaf MIN sets beta to 4."
+    - "Beta is 4, which is smaller than alpha, 6."
+    - "MIN leaves us at most 4 in this branch; MAX already guarantees 6 and will not choose this branch."
+  cevap: "No, the remaining leaves are pruned."
+sorular:
+  - soru: "Can alpha-beta pruning choose a different move from minimax?"
+    secenekler:
+      - "Yes"
+      - "No, it always chooses the same move"
+    dogru: 1
+    aciklama: "Only branches that cannot change the result are pruned; the value of the root stays the same."
+  - soru: "When is a MIN node pruned?"
+    secenekler:
+      - "When beta becomes equal to or smaller than alpha"
+      - "When alpha is infinite"
+      - "Always after the first leaf"
+    dogru: 0
+    aciklama: "From that point the branch cannot be better for MAX than the option it already has."
+  - soru: "What does the amount of pruning depend on?"
+    secenekler:
+      - "The order in which moves are tried"
+      - "The colours of the leaves"
+      - "The speed of the computer"
+    dogru: 0
+    aciklama: "If good moves are tried first, alpha rises early and more branches are pruned."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "5.2.3"
+    baslik: "Alpha–beta pruning"
+---

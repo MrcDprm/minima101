@@ -9,7 +9,9 @@ export type SahneVerisi =
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
-  | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi };
+  | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi }
+  | { readonly tur: 'agac' }
+  | { readonly tur: 'harita' };
 
 export function sahneVerisi(t: SahneTanimi): SahneVerisi {
   if (t.tur === 'arazi') return { tur: 'arazi', arazi: araziOrnekle(t.arazi) };

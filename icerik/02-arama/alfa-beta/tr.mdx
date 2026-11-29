@@ -1,0 +1,75 @@
+---
+baslik: "Alfa-beta budama nedir, minimax nasıl hızlanır"
+terim: "Alpha-beta pruning"
+karsilik: "Alfa-beta budama"
+tanim: "Minimax ile aynı hamleyi seçen ama sonucu değiştiremeyecek dallara hiç bakmayan arama. Alfa MAX’ın elindeki en iyi garanti, beta MIN’in elindeki en iyi garanti."
+zorluk: orta
+sure: 8
+adimlar:
+  agac:
+    baslik: "Aynı ağaç, kapalı yapraklar"
+    kisa: "Ağaç"
+    metin: "Minimax konusundaki ağaç. Bu sefer yaprakların puanları kapalı: bir yaprağa bakmak, o oyunu sonuna kadar oynamak demek ve pahalı. Amaç olabildiğince az yaprak açmak."
+  pencere:
+    baslik: "Alfa ve beta"
+    kisa: "α ve β"
+    metin: "Alfa MAX’ın şimdiye kadar garantilediği puan, beta MIN’in garantilediği puan. Başta hiçbir şey bilinmiyor: alfa {alfa}, beta {beta}. Arama soldan sağa ilerler."
+  dal:
+    baslik: "{dal}. dal tamamen okundu"
+    kisa: "Dal {dal}"
+    metin: "Bu daldaki yaprakların hepsi okundu ve beta {beta} oldu. Budanacak yaprak kalmadı. Dalın değeri {deger}; kök artık en az {kokAlfa} garanti ediyor, yani alfa {kokAlfa}."
+  buda:
+    baslik: "{dal}. dal budandı"
+    kisa: "Buda {dal}"
+    metin: "Bu dalda beta {beta} oldu, alfa ise {alfa}. Beta alfadan büyük olmadığı için rakip bu dalda bize en fazla {beta} bırakır, oysa elimizde zaten {alfa} var. Kalan {budanan} yaprağa bakmaya gerek yok."
+  kok:
+    baslik: "Aynı sonuç, daha az iş"
+    kisa: "Sonuç"
+    metin: "Kökün değeri {kok}, minimax ile aynı. Ama dokuz yaprağın yalnızca {okunan} tanesi açıldı. Kırmızı kenar seçilen hamle."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Hamleler iyi sıralanırsa alfa-beta aynı sürede yaklaşık iki kat derine bakabilir. Satranç programlarının güçlü oynamasının temelinde bu budama var."
+hesap:
+  - "alfa = {kokAlfa}"
+  - "okunan yaprak = {okunan} / 9"
+girdiler:
+  tohum:
+    etiket: "Tohum"
+    ipucu: "0 kitaptaki örnek ağaç. 1 ile 20 arası her tohum yapraklara 1 ile 20 arası başka puanlar verir."
+etiketler:
+  max: "MAX"
+  min: "MIN"
+cozumluSoru:
+  soru: "Kökte alfa 6. İkinci MIN düğümünün ilk yaprağı 4. Bu dalın kalan yapraklarına bakmak gerekir mi?"
+  adimlar:
+    - "MIN ilk yaprakla betayı 4 yapar."
+    - "Beta 4, alfa 6 sayısından küçük."
+    - "MIN bu dalda bize en fazla 4 bırakır; MAX zaten 6 garanti ediyor ve bu dalı seçmez."
+  cevap: "Hayır, kalan yapraklar budanır."
+sorular:
+  - soru: "Alfa-beta budama minimax’tan farklı bir hamle seçebilir mi?"
+    secenekler:
+      - "Evet"
+      - "Hayır, her zaman aynı hamleyi seçer"
+    dogru: 1
+    aciklama: "Yalnızca sonucu değiştiremeyecek dallar budanır; kökün değeri aynı kalır."
+  - soru: "Bir MIN düğümünde ne zaman budama yapılır?"
+    secenekler:
+      - "Beta alfaya eşit ya da ondan küçük olunca"
+      - "Alfa sonsuz olunca"
+      - "Her zaman ilk yapraktan sonra"
+    dogru: 0
+    aciklama: "O noktadan sonra bu dal MAX için elindeki seçenekten iyi olamaz."
+  - soru: "Budamanın ne kadar işe yaradığı neye bağlıdır?"
+    secenekler:
+      - "Hamlelerin hangi sırayla denendiğine"
+      - "Yaprakların renklerine"
+      - "Bilgisayarın hızına"
+    dogru: 0
+    aciklama: "İyi hamleler önce denenirse alfa erkenden yükselir ve daha çok dal budanır."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "5.2.3"
+    baslik: "Alpha–beta pruning"
+---

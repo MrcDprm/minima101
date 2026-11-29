@@ -2,10 +2,12 @@ import type { SceneState, Value } from '@root101/cekirdek';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import type { SecimBilgisi } from '@/lib/secim.ts';
 import type { UiMetni } from '@/i18n/ui.ts';
+import AgacSahnesi from './AgacSahnesi.tsx';
 import AraziSahnesi from './AraziSahnesi.tsx';
 import DuzlemSahnesi from './DuzlemSahnesi.tsx';
 import CarkSahnesi from './CarkSahnesi.tsx';
 import GrafikSahnesi from './GrafikSahnesi.tsx';
+import HaritaSahnesi from './HaritaSahnesi.tsx';
 import LabirentSahnesi, { labirentSecimi } from './LabirentSahnesi.tsx';
 import TezgahSahnesi from './TezgahSahnesi.tsx';
 
@@ -35,6 +37,8 @@ export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, 
   if (sahne.tur === 'arazi') return <AraziSahnesi arazi={sahne.arazi} frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
   if (sahne.tur === 'tezgah') return <TezgahSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dil={dil} />;
   if (sahne.tur === 'labirent') return <LabirentSahnesi frame={frame} baslik={baslik} dar={dar} secim={secim} onSec={onSec} />;
+  if (sahne.tur === 'agac') return <AgacSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
+  if (sahne.tur === 'harita') return <HaritaSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
   if (sahne.tur === 'carklar') return <CarkSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'grafik') return <GrafikSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   return <DuzlemSahnesi duzlem={sahne.duzlem} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;

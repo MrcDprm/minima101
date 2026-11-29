@@ -14,8 +14,8 @@ describe('labirent sahnesi', () => {
     }
   });
 
-  it('beş arama konusu labirent sahnesini kullanır', () => {
-    expect(labirentKonulari.map((y) => y.konu.slug).sort()).toEqual(['a-yildiz', 'bfs', 'dfs', 'sezgisel', 'uniform-cost']);
+  it('ajan, arama problemi ve beş arama konusu labirent sahnesini kullanır', () => {
+    expect(labirentKonulari.map((y) => y.konu.slug).sort()).toEqual(['a-yildiz', 'ajan', 'arama-problemi', 'bfs', 'dfs', 'sezgisel', 'uniform-cost']);
   });
 });
 

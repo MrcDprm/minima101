@@ -1,0 +1,89 @@
+---
+baslik: "Kısıt sağlama problemi nedir, harita boyama ve geri izleme"
+terim: "Constraint satisfaction problem"
+karsilik: "Kısıt sağlama"
+tanim: "Değişkenlere, kısıtların hepsini sağlayan değerler bulma problemi. Harita boyamada değişkenler bölgeler, değerler renkler, kısıt ise komşu bölgelerin farklı renkte olması."
+zorluk: orta
+sure: 8
+adimlar:
+  harita:
+    baslik: "Yedi bölge"
+    kisa: "Harita"
+    metin: "Avustralya’nın yedi bölgesi daireyle çizildi, komşu olanlar çizgiyle bağlı. T bir ada ve kimseye komşu değil. Elimizde {renk} renk var."
+  kisit:
+    baslik: "Kısıtlar"
+    kisa: "Kısıtlar"
+    metin: "Her çizgi bir kısıt: iki ucu aynı renk olamaz. Bölgeler sağdaki sırayla boyanacak, ilk bölge {ilk}."
+  ata:
+    baslik: "Boyamaya devam"
+    kisa: "{atama} atama"
+    metin: "Sıradaki bölgeye komşularıyla çakışmayan ilk renk verilir. Şimdiye kadar {atama} atama yapıldı, {geri} kez geri dönüldü."
+  geri:
+    baslik: "Renk kalmadı, geri dön"
+    kisa: "Geri dön"
+    metin: "Bu adımlarda bir bölgeye hiçbir renk uymadı: her renk bir komşusunda kullanılmıştı. Algoritma bir önceki bölgeye döndü ve onun bir sonraki rengini denedi. {atama} atama, {geri} geri dönüş."
+  cozum:
+    baslik: "Çözüm bulundu"
+    kisa: "Çözüm"
+    metin: "Bütün bölgeler boyandı ve hiçbir çizginin iki ucu aynı renk değil. Toplam {atama} atama ve {geri} geri dönüş."
+  yok:
+    baslik: "Çözüm yok"
+    kisa: "Çözüm yok"
+    metin: "Bu renk sayısıyla bütün seçenekler denendi, çözüm çıkmadı. WA, NT ve SA birbirine komşu bir üçgen; üç bölgeye iki renk yetmez. {atama} atama, {geri} geri dönüş."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Ders programı, sınav takvimi, vardiya listesi ve sudoku aynı yapıda problemlerdir. Değişkenlerin sırası iş miktarını çok değiştirir: en çok kısıtı olan bölgeden başlamak geri dönüşleri azaltır. Kendin dene sekmesinde sırayı 2 yapıp karşılaştırabilirsin."
+hesap:
+  - "renk sayısı = {renk}"
+  - "atama = {atama}, geri dönüş = {geri}"
+girdiler:
+  renk:
+    etiket: "Renk sayısı"
+    ipucu: "2, 3 ya da 4."
+  sira:
+    etiket: "Sıra"
+    ipucu: "1 kötü bir sıra: WA, NSW, NT, Q, SA, V, T. 2 en çok komşusu olan SA ile başlar."
+etiketler:
+  sira: "Sıra"
+  r0: "kırmızı"
+  r1: "mavi"
+  r2: "sarı"
+  r3: "yeşil"
+cozumluSoru:
+  soru: "SA bölgesinin beş komşusu var: WA, NT, Q, NSW ve V. Bunlar sırasıyla kırmızı, mavi, kırmızı, mavi ve kırmızı boyanmış. SA bölgesine üç renkten hangisi verilebilir?"
+  adimlar:
+    - "Kırmızı WA, Q ve V bölgelerinde kullanılmış."
+    - "Mavi NT ve NSW bölgelerinde kullanılmış."
+    - "Geriye yalnızca sarı kalıyor."
+  cevap: "Sarı."
+sorular:
+  - soru: "Harita boyamada kısıt nedir?"
+    secenekler:
+      - "Komşu iki bölgenin farklı renkte olması"
+      - "Her rengin bir kez kullanılması"
+      - "Bölgelerin alfabetik sırayla boyanması"
+    dogru: 0
+    aciklama: "Her komşuluk bir kısıttır; grafın her kenarı bir kısıt."
+  - soru: "Geri izleme bir değişkene hiçbir değer uymazsa ne yapar?"
+    secenekler:
+      - "Programı durdurur"
+      - "Bir önceki değişkene dönüp onun bir sonraki değerini dener"
+      - "Kısıtı yok sayar"
+    dogru: 1
+    aciklama: "Adı da buradan gelir: yanlış bir seçim fark edilince geri dönülür."
+  - soru: "Hangi bölgeden başlamak daha az geri dönüş gerektirir?"
+    secenekler:
+      - "En çok komşusu olan bölgeden"
+      - "Ada olan bölgeden"
+      - "Rastgele bir bölgeden"
+    dogru: 0
+    aciklama: "En çok kısıtlanan değişken önce seçilirse çıkmazlar erken fark edilir."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "6.1.1"
+    baslik: "Example problem: Map coloring"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "6.3"
+    baslik: "Backtracking search for CSPs"
+---

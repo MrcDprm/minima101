@@ -1700,3 +1700,73 @@ a.dugme {
   font-size: 14px;
   fill: #22302b;
 }
+
+/* Oyun ağacı */
+.agac-katman {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: #4e5d55;
+}
+
+.agac-deger {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  fill: #22302b;
+}
+
+.agac-ab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: #2f5f80;
+}
+
+/* Telefonda sahne yarıya yakın küçülür; ağaç yazıları okunur boyda kalsın diye büyür */
+.agac-katman.dar {
+  font-size: 17px;
+}
+
+.agac-deger.dar {
+  font-size: 21px;
+}
+
+.agac-ab.dar {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Harita boyama: bölge adları renkli dairenin üstünde levha renginde bir hareyle okunur */
+.harita-ad {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #22302b;
+  paint-order: stroke;
+  stroke: #f4f6f1;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.harita-baslik {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #22302b;
+}
+
+.harita-sira {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: #22302b;
+}
+
+.harita-ad.dar {
+  font-size: 17px;
+}
+
+.harita-baslik.dar,
+.harita-sira.dar {
+  font-size: 18px;
+  font-weight: 600;
+}
