@@ -1,0 +1,87 @@
+---
+baslik: What partial derivatives and the gradient are, with a contour map
+terim: Partial derivatives and the gradient
+karsilik: Partial derivatives and the gradient
+tanim: A partial derivative is the slope of a function along a single variable; the gradient is the vector of all partial derivatives and points in the steepest uphill direction.
+zorluk: orta
+sure: 8
+adimlar:
+  harita:
+    baslik: A map of the loss surface
+    metin: "A loss that depends on two weights: f(w₁, w₂) = w₁² / 4 + w₂². Seen from above, the contour lines are nested ellipses and the darkest region is the bottom."
+  nokta:
+    baslik: A point on the map
+    metin: "P = ({w1}, {w2}). The loss at this point is {f}."
+  w1:
+    baslik: The slope along w₁
+    metin: "If w₂ is held still and only w₁ changes, the slope is ∂f/∂w₁ = w₁ / 2 = {g1}. That is a partial derivative."
+  w2:
+    baslik: The slope along w₂
+    metin: "Now w₁ is held still: ∂f/∂w₂ = 2 · w₂ = {g2}. The ellipses are closer together in this direction, so the slope is steeper."
+  gradyan:
+    baslik: The gradient
+    metin: "Writing the two partial derivatives side by side gives the gradient: ∇f = ({g1}, {g2}). The red arrow points where the loss rises fastest. The arrows are drawn at a quarter of the gradient's length."
+  dik:
+    baslik: The gradient is perpendicular to the line
+    metin: "At every point the gradient is perpendicular to the contour line through it. Walking along the line does not change the loss; walking along the gradient raises it fastest."
+  inis:
+    baslik: A step the other way
+    metin: "Gradient descent steps against the gradient: P′ = ({yw1}, {yw2}), and the loss drops from {f} to {yf}."
+hesap:
+  - "∂f/∂w₁ = w₁ / 2 = {g1}"
+  - "∂f/∂w₂ = 2 · w₂ = {g2}"
+  - "P′ = P − {lr} · ∇f = ({yw1}, {yw2}), f = {yf}"
+girdiler:
+  w1:
+    etiket: w₁
+    ipucu: Between −4 and 4.
+  w2:
+    etiket: w₂
+    ipucu: Between −2 and 2.
+uyarilar:
+  dip: The point is exactly at the bottom. The gradient is the zero vector, no direction goes uphill.
+etiketler:
+  x: w₁
+  y: w₂
+  p: P
+  d1: ∂f/∂w₁
+  d2: ∂f/∂w₂
+  g: ∇f
+  yeni: P′
+cozumluSoru:
+  soru: For f(x, y) = x² + 3y, what is the gradient at the point (2, 1)?
+  adimlar:
+    - For ∂f/∂x, y is held constant, giving 2x. At x = 2 that is 4.
+    - For ∂f/∂y, x is held constant, giving 3.
+    - The gradient is the vector of the two partial derivatives.
+  cevap: ∇f = (4, 3).
+sorular:
+  - soru: What happens to the other variables when taking a partial derivative?
+    secenekler:
+      - They are held constant
+      - They are set to zero
+      - Their derivatives are taken too
+    dogru: 0
+    aciklama: When finding ∂f/∂w₁, w₂ behaves like a constant; only w₁ changes.
+  - soru: Which direction does the gradient point?
+    secenekler:
+      - Where the function rises fastest
+      - Where the function falls fastest
+      - Along the contour line
+    dogru: 0
+    aciklama: The gradient is the steepest uphill direction. That is why gradient descent walks the other way.
+  - soru: How many components does the gradient of a neural network have?
+    secenekler:
+      - Always two
+      - As many as there are weights in the network
+      - As many as there are layers
+    dogru: 1
+    aciklama: The loss has a partial derivative with respect to every weight; the gradient can have millions of components.
+kaynaklar:
+  - eser: Deisenroth, Faisal and Ong, Mathematics for Machine Learning, Cambridge University Press, 2020
+    bolum: "5.2"
+    baslik: Partial Differentiation and Gradients
+  - eser: Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016
+    bolum: "4.3"
+    baslik: Gradient-Based Optimization
+---
