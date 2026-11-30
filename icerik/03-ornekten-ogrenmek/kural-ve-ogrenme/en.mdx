@@ -1,0 +1,102 @@
+---
+baslik: "The difference between writing rules and learning from examples"
+terim: "Rule-based programs and learning from data"
+karsilik: "Writing rules and learning from examples"
+tanim: "Instead of a programmer writing the rule, the program looks at examples and finds the rule itself: the core idea of machine learning."
+zorluk: kolay
+sure: 6
+adimlar:
+  kural:
+    baslik: "The ice cream seller's rule"
+    kisa: "Rule"
+    metin: "The ice cream seller picks how many ice creams to prepare for tomorrow with a rule: if it is colder than {esik} degrees, {alt}, otherwise {ust}. A person wrote this rule."
+  gunler:
+    baslik: "The last eight days"
+    kisa: "Days"
+    metin: "The dots are the real sales of the last eight days: temperature on the horizontal axis, ice creams sold on the vertical axis. The rule is close to some days and far from others."
+  hata:
+    baslik: "The rule's errors"
+    kisa: "Rule error"
+    metin: "The dashed lines are the rule's error on each day; on average it is off by {kuralOrt} ice creams. Doing better means trying thresholds and numbers by hand. Add one more feature, such as whether the day is a weekend, and the number of rules to try multiplies."
+  ogren:
+    baslik: "Learning from examples"
+    kisa: "Learn"
+    metin: "This time we do not write the rule. The program looks at the data of eight days and draws its own line: sales = {w} · temperature + {b}. How the line is found is the job of the next topics."
+  cizgi-hata:
+    baslik: "The line's errors"
+    kisa: "Line error"
+    metin: "The dashed lines are now the errors of the learned line: {cizgiOrt} ice creams on average. The rule's average was {kuralOrt}."
+  tahmin:
+    baslik: "A prediction for tomorrow"
+    kisa: "Predict"
+    metin: "Tomorrow is expected to be {yeni} degrees. The rule says {kuralTahmin}, the hollow circle. The learned line says {tahmin}, the red dot."
+  degisir:
+    baslik: "When the data changes"
+    kisa: "Change"
+    metin: "Grab a day and drag it: the line is recomputed from the new data at once. The rule stays the same until someone rewrites it. You can also drag the rule's threshold and its two numbers by their rings."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Machine learning means getting the rule from data. Spam filters, recommender systems and speech recognition take this path for jobs too complex to write rules for by hand. In return they need enough correct data."
+hesap:
+  - "rule: temperature < {esik} gives {alt}, otherwise {ust}"
+  - "learned: sales = {w} · temperature + {b}"
+  - "average error: rule {kuralOrt}, line {cizgiOrt}"
+girdiler:
+  esik:
+    etiket: "Rule threshold, degrees"
+    ipucu: "Between 14 and 30. It also changes when you drag the rule's vertical dashed line left or right in the scene."
+  alt:
+    etiket: "Number for cool days"
+    ipucu: "Between 10 and 60. It also changes when you drag the rule's left step up or down in the scene."
+  ust:
+    etiket: "Number for hot days"
+    ipucu: "Between 10 and 64. It also changes when you drag the rule's right step up or down in the scene."
+  yeni:
+    etiket: "Tomorrow's temperature"
+    ipucu: "Between 8 and 34. In the prediction step it also changes when you drag the red dot left or right."
+uyarilar:
+  kural-iyi: "With these settings the rule makes smaller errors than the learned line. But when the data changes, the rule must be tuned by hand again, while the line recomputes itself from the data."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  model: "learned line"
+dene: "In the scene you can drag the rule's two steps and its threshold, the dots of the days and, in the prediction step, tomorrow's dot. The scene and the code update at once."
+cozumluSoru:
+  soru: "Rule: if it is colder than 20 degrees, 30 ice creams, otherwise 50. On three days, 28 were sold at 18 degrees, 45 at 22 degrees and 54 at 26 degrees. What is the rule's average error?"
+  adimlar:
+    - "18 degrees is below the threshold, the rule says 30. The error is 30 − 28 = 2."
+    - "22 degrees is above the threshold, the rule says 50. The error is 50 − 45 = 5."
+    - "26 degrees is also above the threshold, the rule says 50 again. The error is 54 − 50 = 4."
+    - "The average error is (2 + 5 + 4) / 3 = 11 / 3."
+  cevap: "About 3.67 ice creams. Machine learning searches the data itself for the rule that makes this error smaller."
+sorular:
+  - soru: "In machine learning, who finds the prediction rule?"
+    secenekler:
+      - "The programmer writes it by hand"
+      - "The program gets it from examples"
+      - "The user picks it every time"
+    dogru: 1
+    aciklama: "The programmer writes the learning method; the program gets the rule itself from examples."
+  - soru: "What happens to a hand-written rule when data for new days arrives?"
+    secenekler:
+      - "It updates itself"
+      - "It stays the same until someone rewrites it"
+      - "It deletes itself"
+    dogru: 1
+    aciklama: "The rule does not look at data. The learned line can be recomputed with the new data."
+  - soru: "What does learning from examples need in return?"
+    secenekler:
+      - "A faster computer"
+      - "Enough correctly labelled data"
+      - "Longer code"
+    dogru: 1
+    aciklama: "A learned rule is at most as good as its data. Little or wrong data teaches a wrong rule."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.1"
+    baslik: "Forms of Learning"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.1"
+    baslik: "Learning Algorithms"
+---

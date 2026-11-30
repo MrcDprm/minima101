@@ -1,0 +1,102 @@
+---
+baslik: "Kural yazmak ile örnekten öğrenmek arasındaki fark"
+terim: "Rule-based programs and learning from data"
+karsilik: "Kural yazmak ve örnekten öğrenmek"
+tanim: "Kuralı programcının yazması yerine programın örneklere bakıp kuralı kendisinin bulması: makine öğrenmesinin temel fikri."
+zorluk: kolay
+sure: 6
+adimlar:
+  kural:
+    baslik: "Dondurmacının kuralı"
+    kisa: "Kural"
+    metin: "Dondurmacı yarın kaç dondurma hazırlayacağını bir kuralla seçiyor: sıcaklık {esik} dereceden azsa {alt}, değilse {ust}. Bu kuralı bir insan yazdı."
+  gunler:
+    baslik: "Geçen sekiz gün"
+    kisa: "Günler"
+    metin: "Noktalar geçen sekiz günün gerçek satışları: yatay eksen sıcaklık, dikey eksen satılan dondurma. Kural bazı günlere yakın, bazılarından uzak."
+  hata:
+    baslik: "Kuralın yanılgısı"
+    kisa: "Kural hatası"
+    metin: "Kesik çizgiler kuralın her günkü yanılgısı; ortalama {kuralOrt} dondurma şaşıyor. Daha iyisi için eşiği ve sayıları elle denemek gerekir. Bir özellik daha eklenince, örneğin günün hafta sonu olup olmadığı, denenecek kural sayısı katlanır."
+  ogren:
+    baslik: "Örnekten öğrenmek"
+    kisa: "Öğren"
+    metin: "Bu sefer kuralı biz yazmıyoruz. Program sekiz günün verisine bakıp kendi doğrusunu çıkarıyor: satış = {w} · sıcaklık + {b}. Doğrunun nasıl bulunduğu sonraki konuların işi."
+  cizgi-hata:
+    baslik: "Doğrunun yanılgısı"
+    kisa: "Doğru hatası"
+    metin: "Kesik çizgiler şimdi öğrenilen doğrunun yanılgısı: ortalama {cizgiOrt} dondurma. Kuralın ortalaması {kuralOrt} idi."
+  tahmin:
+    baslik: "Yarın için tahmin"
+    kisa: "Tahmin"
+    metin: "Yarın {yeni} derece bekleniyor. Kural {kuralTahmin} diyor, boş daire. Öğrenilen doğru {tahmin} diyor, kırmızı nokta."
+  degisir:
+    baslik: "Veri değişince"
+    kisa: "Değişim"
+    metin: "Bir günü tutup sürükle: doğru yeni veriden hemen yeniden hesaplanır. Kural ise biri onu yeniden yazana kadar aynı kalır. Kuralın eşiğini ve iki sayısını da halkalarından tutup değiştirebilirsin."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Makine öğrenmesi kuralı veriden çıkarmaktır. Spam filtreleri, öneri sistemleri ve ses tanıma, kuralı elle yazılamayacak kadar karmaşık işlerde bu yolu kullanır. Bunun karşılığında yeterli ve doğru veri gerekir."
+hesap:
+  - "kural: sıcaklık < {esik} ise {alt}, değilse {ust}"
+  - "öğrenilen: satış = {w} · sıcaklık + {b}"
+  - "ortalama yanılgı: kural {kuralOrt}, doğru {cizgiOrt}"
+girdiler:
+  esik:
+    etiket: "Kuralın eşiği, derece"
+    ipucu: "14 ile 30 arasında. Sahnede kuralın dikey kesik çizgisini sağa sola çekerek de değişir."
+  alt:
+    etiket: "Serin günler için sayı"
+    ipucu: "10 ile 60 arasında. Sahnede kuralın sol basamağını yukarı aşağı çekerek de değişir."
+  ust:
+    etiket: "Sıcak günler için sayı"
+    ipucu: "10 ile 64 arasında. Sahnede kuralın sağ basamağını yukarı aşağı çekerek de değişir."
+  yeni:
+    etiket: "Yarının sıcaklığı"
+    ipucu: "8 ile 34 arasında. Tahmin adımında kırmızı noktayı sağa sola çekerek de değişir."
+uyarilar:
+  kural-iyi: "Bu ayarlarla kural, öğrenilen doğrudan daha az yanılıyor. Ama veri değişince kuralı yine elle ayarlamak gerekir; doğru ise kendini veriden yeniden hesaplar."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  model: "öğrenilen doğru"
+dene: "Sahnede kuralın iki basamağını ve eşiğini, günlerin noktalarını ve tahmin adımında yarının noktasını tutup sürükleyebilirsin. Sahne ve kod hemen güncellenir."
+cozumluSoru:
+  soru: "Kural: sıcaklık 20 dereceden azsa 30, değilse 50 dondurma. Üç günde 18 derecede 28, 22 derecede 45, 26 derecede 54 dondurma satıldı. Kuralın ortalama yanılgısı kaçtır?"
+  adimlar:
+    - "18 derece eşiğin altında, kural 30 der. Yanılgı 30 − 28 = 2."
+    - "22 derece eşiğin üstünde, kural 50 der. Yanılgı 50 − 45 = 5."
+    - "26 derece de eşiğin üstünde, kural yine 50 der. Yanılgı 54 − 50 = 4."
+    - "Ortalama yanılgı, (2 + 5 + 4) / 3 = 11 / 3."
+  cevap: "Yaklaşık 3,67 dondurma. Makine öğrenmesi bu yanılgıyı küçülten kuralı veriden kendisi arar."
+sorular:
+  - soru: "Makine öğrenmesinde tahmin kuralını kim bulur?"
+    secenekler:
+      - "Programcı elle yazar"
+      - "Program örneklerden çıkarır"
+      - "Kullanıcı her seferinde seçer"
+    dogru: 1
+    aciklama: "Programcı öğrenme yöntemini yazar; kuralın kendisini program örneklerden çıkarır."
+  - soru: "Yeni günlerin verisi gelince elle yazılmış bir kurala ne olur?"
+    secenekler:
+      - "Kendiliğinden güncellenir"
+      - "Biri onu yeniden yazana kadar aynı kalır"
+      - "Kendiliğinden silinir"
+    dogru: 1
+    aciklama: "Kural veriye bakmaz. Öğrenilen doğru ise yeni veriyle yeniden hesaplanabilir."
+  - soru: "Örnekten öğrenmenin karşılığında ne gerekir?"
+    secenekler:
+      - "Daha hızlı bir bilgisayar"
+      - "Yeterli ve doğru etiketlenmiş veri"
+      - "Daha uzun bir kod"
+    dogru: 1
+    aciklama: "Öğrenilen kural en fazla verisi kadar iyidir. Az ya da hatalı veri yanlış bir kural öğretir."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.1"
+    baslik: "Forms of Learning"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.1"
+    baslik: "Learning Algorithms"
+---

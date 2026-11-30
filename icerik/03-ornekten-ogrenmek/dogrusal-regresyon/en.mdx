@@ -1,0 +1,101 @@
+---
+baslik: "What linear regression is and how a line makes predictions"
+terim: "Linear regression"
+karsilik: "Linear regression"
+tanim: "A model that predicts the label as a linear function of the feature: prediction = w · x + b."
+zorluk: kolay
+sure: 7
+adimlar:
+  veri:
+    baslik: "Eight days"
+    kisa: "Data"
+    metin: "The ice cream seller's eight days: temperature across, ice creams sold up. The goal is a line that passes close to these dots."
+  dogru:
+    baslik: "The model is a line"
+    kisa: "Line"
+    metin: "Linear regression reads the prediction for each temperature from a line: prediction = w · x + b. For now w = {w}, b = {b}. These two numbers are the model's parameters."
+  egim:
+    baslik: "w, the slope"
+    kisa: "Slope"
+    metin: "When the temperature rises by 1 degree, the prediction rises by w. In the triangle the temperature rises by 5 degrees and the prediction by {w5}. The larger w, the steeper the line."
+  kesisim:
+    baslik: "b, the intercept"
+    kisa: "Intercept"
+    metin: "b is the prediction at zero degrees: where the line crosses the vertical axis, {b}. When b changes, the line slides up or down and keeps its slope."
+  tahmin:
+    baslik: "One day's prediction"
+    kisa: "Day {gun}"
+    metin: "Day {gun} had {gx} degrees: the model says {w} · {gx} + {b} = {gt}, while {gy} were actually sold. The red line is the difference, {gfark}."
+  yeni:
+    baslik: "A prediction for tomorrow"
+    kisa: "Tomorrow"
+    metin: "Tomorrow is expected to be {yeni} degrees. The model says {yt} ice creams. The model can predict for temperatures it never saw in training too."
+  ayar:
+    baslik: "Which line is better"
+    kisa: "Tune"
+    metin: "Move the line by hand: the ring on the vertical axis changes b, the ring at the right end changes w. Some lines pass closer to the dots. The loss function will measure how close."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Linear regression is the simplest learning model, yet it is still used today to predict house prices, demand and costs. Every neuron of a neural network also carries a w · x + b inside."
+hesap:
+  - "prediction = w · x + b"
+  - "day {gun}: {w} · {gx} + {b} = {gt}"
+  - "difference = actual − prediction = {gy} − {gt} = {gfark}"
+girdiler:
+  w:
+    etiket: "Slope, w"
+    ipucu: "Between 0 and 3. It also changes when you drag the ring at the line's right end in the scene."
+  b:
+    etiket: "Intercept, b"
+    ipucu: "Between 0 and 40. It also changes when you drag the ring on the vertical axis up or down in the scene."
+  gun:
+    etiket: "Day whose prediction is shown"
+    ipucu: "Between 1 and 8."
+  yeni:
+    etiket: "Tomorrow's temperature"
+    ipucu: "Between 8 and 34. In the tomorrow step it also changes when you drag the yellow dot left or right."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  model: "model"
+  artis: "+{w5}"
+  b: "b"
+dene: "You can drag the line's two rings, the dots of the days and, in the tomorrow step, tomorrow's dot. The scene and the code update at once."
+cozumluSoru:
+  soru: "A model predicts with w = 1.5 and b = 6. On a 24 degree day, 44 ice creams were sold. What are the model's prediction and its difference?"
+  adimlar:
+    - "Prediction = w · x + b = 1.5 · 24 + 6."
+    - "1.5 · 24 = 36, plus 6 makes 42."
+    - "Difference = actual − prediction = 44 − 42 = 2."
+  cevap: "The prediction is 42 ice creams and the difference is 2. The model predicted 2 ice creams too few for this day."
+sorular:
+  - soru: "How does the line change if w doubles?"
+    secenekler:
+      - "It slides up but keeps its slope"
+      - "It gets steeper"
+      - "It does not change"
+    dogru: 1
+    aciklama: "w is the slope. A larger slope makes every rise in temperature raise the prediction more, so the line gets steeper."
+  - soru: "What does b show?"
+    secenekler:
+      - "The prediction when x is zero"
+      - "The slope of the line"
+      - "The number of examples"
+    dogru: 0
+    aciklama: "At x = 0 the prediction is w · 0 + b = b. It is where the line crosses the vertical axis."
+  - soru: "What is learned in linear regression?"
+    secenekler:
+      - "The temperatures of the days"
+      - "w and b"
+      - "The sales numbers"
+    dogru: 1
+    aciklama: "The data is given; the model finds the line that fits it best, that is w and b."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.1"
+    baslik: "Simple Linear Regression"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "2.2"
+    baslik: "Linear regression example"
+---

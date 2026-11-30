@@ -39,12 +39,25 @@ export interface DuzlemTanimi {
   readonly eksenler?: boolean;
 }
 
+// Veri tahtasının eksenleri. İki eksenin ölçeği ayrıdır: sıcaklık ile satış gibi farklı birimler aynı grafikte
+// durur. Çentikler verilen adımın katlarına konur. tablo: solda örneklerin tablosu da çizilir.
+export interface VeriTanimi {
+  readonly xMin: number;
+  readonly xMax: number;
+  readonly yMin: number;
+  readonly yMax: number;
+  readonly xAdim: number;
+  readonly yAdim: number;
+  readonly tablo?: boolean;
+}
+
 // Labirent hücrelerinde yazan sayı: BFS'te başlangıçtan adım, uniform cost'ta g, sezgiselde h, A*'da f; DFS'te sayı yok.
 export type LabirentSayisi = 'adim' | 'g' | 'h' | 'f' | null;
 
 export type SahneTanimi =
   | { readonly tur: 'arazi'; readonly arazi: AraziTanimi }
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
+  | { readonly tur: 'veri'; readonly veri: VeriTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }

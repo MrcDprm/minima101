@@ -1,0 +1,95 @@
+---
+baslik: "Veri, özellik ve etiket nedir"
+terim: "Data, features and labels"
+karsilik: "Veri, özellik ve etiket"
+tanim: "Veri örneklerden oluşan bir tablodur. Her örneğin bilinen değerleri özellik, tahmin edilmek istenen değeri etikettir."
+zorluk: kolay
+sure: 5
+adimlar:
+  tablo:
+    baslik: "Bir tablo"
+    kisa: "Tablo"
+    metin: "Dondurmacı sekiz günü bir tabloya yazdı. Her satır bir gün, yani bir örnek. Elimizde {n} örnek var."
+  ozellik:
+    baslik: "Özellik: bilinen şey"
+    kisa: "Özellik"
+    metin: "Sıcaklık sütunu özelliktir, x ile gösterilir. Tahmin yapacağımız anda bunu biliyoruz; yarının hava tahmini bize sıcaklığı söyler."
+  etiket:
+    baslik: "Etiket: öğrenilecek şey"
+    kisa: "Etiket"
+    metin: "Satış sütunu etikettir, y ile gösterilir. Geçmiş günlerde biliniyor, yarın için bilinmiyor. Model etiketi özellikten tahmin etmeyi öğrenecek."
+  satir:
+    baslik: "Bir satır, bir nokta"
+    kisa: "{satir}. gün"
+    metin: "{satir}. gün {sx} derece ve {sy} dondurma. Bu satır grafikte tek bir nokta olur: yatayda özellik, dikeyde etiket."
+  noktalar:
+    baslik: "Bütün örnekler"
+    kisa: "Noktalar"
+    metin: "Sekiz satır sekiz nokta oldu. Noktaların diziliş biçimi sıcaklık ile satış arasındaki ilişkiyi gösterir; öğrenme bu ilişkiyi yakalamaktır."
+  yeni:
+    baslik: "Etiketi bilinmeyen gün"
+    kisa: "Yarın"
+    metin: "Yarın {yeni} derece: özelliği biliyoruz, etiketi bilmiyoruz. Tablonun son satırındaki soru işaretini doldurmak modelin işi."
+  gozetimli:
+    baslik: "Gözetimli öğrenme"
+    kisa: "Gözetimli"
+    metin: "Etiketli örneklerden öğrenmeye gözetimli öğrenme denir: her örnekte doğru cevap yanında durur. Etiket bir sayıysa iş regresyondur, bir sınıfsa sınıflandırmadır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Gerçek veride özellik çoktur: sıcaklık, gün, tatil, yağmur. Her örnek bir özellik vektörü olur. Hangi sütunun özellik, hangisinin etiket olduğuna karar vermek her projenin ilk adımıdır."
+hesap:
+  - "örnek sayısı n = {n}"
+  - "{satir}. örnek: x = {sx}, y = {sy}"
+  - "yarın: x = {yeni}, y bilinmiyor"
+girdiler:
+  satir:
+    etiket: "Gösterilen gün"
+    ipucu: "1 ile 8 arasında. Bir satır grafikte hangi noktaya denk geliyor, onu gösterir."
+  yeni:
+    etiket: "Yarının sıcaklığı"
+    ipucu: "8 ile 34 arasında. Yarın adımında kırmızı kesik çizgiyi sağa sola çekerek de değişir."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  sutunX: "sıcaklık"
+  sutunY: "satış"
+  soru: "?"
+dene: "Tablodaki bir sayıya tıklayıp değiştirebilir ya da grafikteki bir noktayı sürükleyebilirsin; tablo ve grafik birlikte değişir."
+cozumluSoru:
+  soru: "Bir emlak sitesi evin metrekaresi, oda sayısı ve semtine bakıp satış fiyatını tahmin edecek. Özellikler ve etiket hangileri, iş regresyon mu sınıflandırma mı?"
+  adimlar:
+    - "Tahmin anında bilinenler özelliktir: metrekare, oda sayısı ve semt."
+    - "Tahmin edilmek istenen etikettir: satış fiyatı."
+    - "Etiket bir sayı olduğu için iş regresyondur."
+  cevap: "Özellikler metrekare, oda sayısı ve semt; etiket satış fiyatı; iş regresyon."
+sorular:
+  - soru: "Dondurmacının tablosunda etiket hangisi?"
+    secenekler:
+      - "Sıcaklık"
+      - "Satılan dondurma"
+      - "Günün sırası"
+    dogru: 1
+    aciklama: "Etiket tahmin etmek istediğimiz değerdir. Yarın için bilinmeyen satış sayısıdır."
+  - soru: "Bir e-postanın spam olup olmadığını tahmin etmek hangi iştir?"
+    secenekler:
+      - "Regresyon"
+      - "Sınıflandırma"
+      - "Etiketsiz öğrenme"
+    dogru: 1
+    aciklama: "Etiket iki sınıftan biri, spam ya da değil. Etiket sınıf olunca iş sınıflandırmadır."
+  - soru: "Gözetimli öğrenmede her eğitim örneğinde ne bulunur?"
+    secenekler:
+      - "Yalnızca özellikler"
+      - "Özellikler ve doğru etiket"
+      - "Yalnızca etiket"
+    dogru: 1
+    aciklama: "Model özellikten etikete giden yolu öğrenir; bunun için iki tarafı da görmesi gerekir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.1"
+    baslik: "What Is Statistical Learning?"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.2"
+    baslik: "Supervised Learning"
+---

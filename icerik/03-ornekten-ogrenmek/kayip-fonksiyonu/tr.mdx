@@ -1,0 +1,97 @@
+---
+baslik: "Kayıp fonksiyonu nedir, ortalama kare hata nasıl hesaplanır"
+terim: "Loss function, mean squared error"
+karsilik: "Kayıp fonksiyonu"
+tanim: "Modelin tahminlerinin gerçek değerlerden ne kadar uzak olduğunu tek bir sayıya çeviren fonksiyon. Regresyonda en yaygını ortalama kare hatadır."
+zorluk: orta
+sure: 7
+adimlar:
+  model:
+    baslik: "Bir doğru, sekiz gün"
+    kisa: "Model"
+    metin: "Elimizde w = {w} ve b = {b} olan bir doğru var. Noktalara ne kadar yakın geçtiğini gözle söylemek zor; bunu bir sayıyla ölçmek istiyoruz."
+  hata:
+    baslik: "Bir günün hatası"
+    kisa: "Hata"
+    metin: "En büyük fark {gun}. günde: gerçekte {gy} satılmış, doğru {gt} diyor. Hata = gerçek − tahmin = {ge}."
+  hatalar:
+    baslik: "Bütün hatalar"
+    kisa: "Hatalar"
+    metin: "Her günün hatası bir kesik çizgi. Mavi çizgide nokta doğrunun üstünde, hata artı; kırmızı çizgide nokta altında, hata eksi."
+  isaret:
+    baslik: "Toplam neden olmaz"
+    kisa: "İşaret"
+    metin: "Hataları olduğu gibi toplarsak artılar ve eksiler birbirini götürebilir: toplam {toplam}. Kötü bir doğru bile toplamı sıfıra yakın verebilir, bu yüzden düz toplam iyi bir ölçü değil."
+  kare:
+    baslik: "Hataların karesi"
+    kisa: "Kare"
+    metin: "Her hatanın karesi alınır. Eksi işareti kalkar ve büyük hatalar çok daha ağır basar: 2'lik hata 4, 6'lık hata 36 sayılır. Kareler bu sayıların alanı."
+  ortalama:
+    baslik: "Ortalama kare hata"
+    kisa: "MSE"
+    metin: "Karelerin ortalaması kayıptır: MSE = {mse}. Kayıp küçüldükçe doğru noktalara daha yakın geçer. Üstteki gösterge kaybı gösteriyor."
+  eniyi:
+    baslik: "En iyi doğru"
+    kisa: "En iyisi"
+    metin: "Kesik mavi doğru bu veri için kaybı en küçük olan doğru: w = {eniyiW}, b = {eniyiB}, kayıp {eniyiMse}. Seninkinin kaybı {mse}. Halkaları çekip kaybı küçültmeyi dene."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Kayıp fonksiyonu öğrenmenin hedefidir: öğrenmek, kaybı küçülten parametreleri aramaktır. Sonraki konuda en küçük kareler bu doğruyu formülle, gradyan inişi ise adım adım bulur."
+hesap:
+  - "hata = gerçek − tahmin"
+  - "MSE = (hata₁² + … + hata₈²) / 8 = {mse}"
+  - "en iyi doğrunun kaybı = {eniyiMse}"
+girdiler:
+  w:
+    etiket: "Eğim, w"
+    ipucu: "0 ile 3 arasında. Sahnede doğrunun sağ ucundaki halkayı çekerek de değişir."
+  b:
+    etiket: "Kesişim, b"
+    ipucu: "0 ile 40 arasında. Sahnede dikey eksendeki halkayı yukarı aşağı çekerek de değişir."
+uyarilar:
+  yakin: "Kaybın en iyi doğrununkine çok yakın: bu w ve b neredeyse en iyisi."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  model: "model"
+  eniyi: "en iyi doğru"
+  metre: "kayıp {mse}"
+dene: "Doğrunun iki halkasını ve günlerin noktalarını sürükle; hatalar, kareler ve kayıp hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Üç günün gerçek satışı 20, 30, 40; modelin tahminleri 22, 27, 40. Ortalama kare hata kaçtır?"
+  adimlar:
+    - "Hatalar: 20 − 22 = −2, 30 − 27 = 3, 40 − 40 = 0."
+    - "Kareleri: 4, 9 ve 0."
+    - "Ortalaması: (4 + 9 + 0) / 3 = 13 / 3."
+  cevap: "MSE yaklaşık 4,33. Hataların düz toplamı 1 çıkardı ve modelin iki günde yanıldığını gizlerdi."
+sorular:
+  - soru: "Hataların karesi neden alınır?"
+    secenekler:
+      - "Hesap kısalsın diye"
+      - "Artı ve eksi hatalar birbirini götürmesin ve büyük hatalar ağır bassın diye"
+      - "Tahminler büyüsün diye"
+    dogru: 1
+    aciklama: "Kare her hatayı artı yapar ve büyük hataları büyütür. Böylece kayıp ancak bütün hatalar küçükken küçük olur."
+  - soru: "Bir doğrunun kaybı 0 ise ne demektir?"
+    secenekler:
+      - "Doğru bütün noktalardan geçiyor"
+      - "Doğru yatay"
+      - "Veri yok"
+    dogru: 0
+    aciklama: "Kayıp 0 ancak bütün hatalar 0 iken olur, yani her nokta doğrunun üstündedir."
+  - soru: "Öğrenme sırasında kayıp fonksiyonuyla ne yapılır?"
+    secenekler:
+      - "Büyütülür"
+      - "Küçültülür"
+      - "Sabit tutulur"
+    dogru: 1
+    aciklama: "Öğrenme, kaybı en küçük yapan w ve b'yi aramaktır."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.1.1"
+    baslik: "Estimating the Coefficients"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "2.2.2"
+    baslik: "Loss"
+---

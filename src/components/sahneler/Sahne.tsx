@@ -10,6 +10,7 @@ import GrafikSahnesi from './GrafikSahnesi.tsx';
 import HaritaSahnesi from './HaritaSahnesi.tsx';
 import LabirentSahnesi, { labirentSecimi } from './LabirentSahnesi.tsx';
 import TezgahSahnesi from './TezgahSahnesi.tsx';
+import VeriSahnesi from './VeriSahnesi.tsx';
 
 interface Props {
   readonly sahne: SahneVerisi;
@@ -38,6 +39,7 @@ export const secilebilirMi = (sahne: SahneVerisi): boolean => sahne.tur === 'lab
 // Konunun sahne türüne göre doğru çizimi seçer.
 export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, secim = null, onSec, kalem = null, onBoya }: Props) {
   if (sahne.tur === 'arazi') return <AraziSahnesi arazi={sahne.arazi} frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
+  if (sahne.tur === 'veri') return <VeriSahnesi veri={sahne.veri} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;
   if (sahne.tur === 'tezgah') return <TezgahSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dil={dil} />;
   if (sahne.tur === 'labirent') return <LabirentSahnesi frame={frame} baslik={baslik} dar={dar} secim={secim} onSec={onSec} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'agac') return <AgacSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;

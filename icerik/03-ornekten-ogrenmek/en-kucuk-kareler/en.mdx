@@ -1,0 +1,100 @@
+---
+baslik: "What the least squares method is and how a formula finds the best line"
+terim: "Least squares"
+karsilik: "Least squares"
+tanim: "A method that finds, with two formulas and no trial, the line that makes the sum of squared errors smallest."
+zorluk: orta
+sure: 8
+adimlar:
+  veri:
+    baslik: "Eight days"
+    kisa: "Data"
+    metin: "The same eight days. In the loss function topic we tuned the line by hand; now we will compute the line with the smallest loss without any trial."
+  ortalama:
+    baslik: "Means first"
+    kisa: "Mean"
+    metin: "The mean temperature is x̄ = {xOrt}, the mean sales ȳ = {yOrt}. The yellow dot is made of these two. The least squares line always passes through this point."
+  sapma:
+    baslik: "One day's deviation"
+    kisa: "Day {gun}"
+    metin: "Day {gun} is {dx} degrees across and {dy} ice creams up or down from the mean. The product of the two deviations is {dxdy}: positive if they point the same way, negative if they point opposite ways."
+  toplam:
+    baslik: "All the deviations"
+    kisa: "Sums"
+    metin: "The products of all days are added up: Sxy = {sxy}. The squares of the horizontal deviations are added up: Sxx = {sxx}. Sxy measures how much temperature and sales change together, Sxx how much temperature changes on its own."
+  egim:
+    baslik: "The slope formula"
+    kisa: "Slope"
+    metin: "w = Sxy / Sxx = {w}. The line passes through the mean point with this slope. If temperature and sales rise together, Sxy is positive and the line rises."
+  kesisim:
+    baslik: "The intercept formula"
+    kisa: "Intercept"
+    metin: "Since the line passes through the mean point, ȳ = w · x̄ + b must hold. So b = ȳ − w · x̄ = {b}."
+  kayip:
+    baslik: "This line's loss"
+    kisa: "Loss"
+    metin: "The dashed lines are the errors, the loss is {mse}. No other line can give a smaller mean squared error on this data. The formula is found by setting the derivatives of the loss with respect to w and b to zero."
+  surukle:
+    baslik: "Drag a day"
+    kisa: "Drag"
+    metin: "Grab a dot and drag it: the means, Sxy, Sxx and the line are recomputed at once. A dot far from the mean pulls the line more than one in the middle, because its deviation is large."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Least squares is the closed-form solution of linear regression and finishes in one step. For very large models no such formula exists or it is costly to compute; then gradient descent makes the same loss smaller step by step."
+hesap:
+  - "w = Sxy / Sxx = {sxy} / {sxx} = {w}"
+  - "b = ȳ − w · x̄ = {yOrt} − {w} · {xOrt} = {b}"
+  - "loss = {mse}"
+girdiler:
+  gun:
+    etiket: "Day whose deviation is shown"
+    ipucu: "Between 1 and 8."
+uyarilar:
+  tekil: "Every day has the same temperature: Sxx is zero and the slope cannot be computed. The line is drawn flat at the mean sales."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  ort: "mean"
+  eniyi: "least squares"
+  b: "b"
+  metre: "loss {mse}"
+dene: "Drag the dots of the days; the mean point, the deviations, the line and the loss are recomputed at once."
+cozumluSoru:
+  soru: "Three days: x = 1, 2, 3 and y = 2, 4, 5. What are w and b of the least squares line?"
+  adimlar:
+    - "x̄ = 2, ȳ = 11 / 3."
+    - "The x deviations are −1, 0, 1. The y deviations are −5/3, 1/3, 4/3."
+    - "Sxy = (−1)(−5/3) + 0 + (1)(4/3) = 3. Sxx = 1 + 0 + 1 = 2."
+    - "w = 3 / 2 = 1.5. b = 11/3 − 1.5 · 2 = 2/3."
+  cevap: "w = 1.5 and b is about 0.67. The line is y = 1.5x + 0.67."
+sorular:
+  - soru: "Which point does the least squares line always pass through?"
+    secenekler:
+      - "The origin, (0, 0)"
+      - "The mean point, (x̄, ȳ)"
+      - "The point with the largest value"
+    dogru: 1
+    aciklama: "Since b = ȳ − w · x̄, the prediction at x = x̄ is exactly ȳ."
+  - soru: "What does the line look like if Sxy is negative?"
+    secenekler:
+      - "It falls to the right"
+      - "It rises to the right"
+      - "It is flat"
+    dogru: 0
+    aciklama: "w = Sxy / Sxx and Sxx is always positive. If Sxy is negative, so is the slope."
+  - soru: "Why learn least squares when gradient descent exists?"
+    secenekler:
+      - "Because it is slower"
+      - "Because for linear regression it gives the exact result in one step"
+      - "Because it works for every model"
+    dogru: 1
+    aciklama: "A closed-form solution needs no trial. But it exists only for some models; large models use gradient descent."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.1.1"
+    baslik: "Estimating the Coefficients"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.6.1"
+    baslik: "Univariate linear regression"
+---

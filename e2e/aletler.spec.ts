@@ -178,3 +178,19 @@ test('kısıt haritasında bölgeye dokununca bölge sıranın başına geçer',
   await page.locator('.harita-bolgesi', { hasText: /^V$/ }).click();
   await expect(ilk).toHaveText('V');
 });
+
+test('en küçük karelerde bir gün sürüklenince eğim yeniden hesaplanır', async ({ page }) => {
+  await page.goto('/ornekten-ogrenmek/en-kucuk-kareler/');
+  // Eğim adımının metni w'nin değerini yazar.
+  await page.locator('.rota-satiri li').nth(4).locator('button').click();
+  const metin = page.locator('.adim-karti .aciklama');
+  await expect(metin).toContainText('w = Sxy / Sxx = 1,59');
+  // Son günün noktası aşağı çekilince eğim küçülür, adım yerinde kalır.
+  const p = await merkez(page, '.tutamac >> nth=7');
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await page.mouse.move(p.x, p.y + 120, { steps: 6 });
+  await page.mouse.up();
+  await expect(metin).not.toContainText('= 1,59');
+  await expect(page.locator('.adim-karti h2')).toHaveText('Eğim formülü');
+});

@@ -2207,11 +2207,17 @@ a.dugme {
   stroke-dasharray: 4 3;
 }
 
+/* Hücre gibi kutu tutamaçları çok sayıda olur; soluk durur, üstüne gelince ya da seçilince belirginleşir */
+.tutamac-halkasi.kutu {
+  stroke-opacity: 0.45;
+}
+
 .tutamac:hover .tutamac-halkasi,
 .tutamac:focus-visible .tutamac-halkasi,
 .tutamac.secili .tutamac-halkasi {
   stroke-width: 2.6;
   stroke-dasharray: none;
+  stroke-opacity: 1;
 }
 
 /* Sorular tek tek gelir; gezgin üstte. Bir soru, bütün seçenekler ve Kontrol et düğmesi kaydırmadan görünür. */
@@ -2615,6 +2621,42 @@ a.dugme {
     width: 1.5em;
     margin-right: 5px;
   }
+}
+
+/* Veri tahtası: tablo başlığı, hücreler ve eksen çentiklerindeki sayılar */
+.veri-baslik {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
+  fill: #22302b;
+}
+
+.veri-hucre,
+.veri-centik {
+  font-family: var(--font-mono);
+  fill: #22302b;
+}
+
+.veri-hucre {
+  font-size: 15px;
+}
+
+.veri-centik {
+  font-size: 11px;
+  fill: #4e5d55;
+}
+
+.veri-baslik.buyuk,
+.veri-hucre.buyuk {
+  font-size: 20px;
+}
+
+.veri-sahnesi .sahne-etiketi.buyuk {
+  font-size: 18px;
+}
+
+.veri-centik.buyuk {
+  font-size: 16px;
 }
 
 /* Matris tezgahı */

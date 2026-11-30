@@ -1,0 +1,267 @@
+import type { SceneState, Value } from '@root101/cekirdek';
+import { RENK } from '@neuron101/cizim';
+import { doldur, sayi } from '@/lib/bicim.ts';
+import type { VeriTanimi } from '@/lib/konu.ts';
+import { ayir, ETIKET_BOYU, ETIKET_BOYU_DAR, sigdir, type Etiket } from './DuzlemSahnesi.tsx';
+
+// Veri tahtası: iki ekseni ayrı ölçekli bir saçılım grafiği. Noktalar örneklerdir; üstüne doğrular, kesik hata
+// çizgileri ve hatanın karesi kadar kareler çizilir. İstenirse solda örneklerin tablosu, üstte bir kayıp
+// göstergesi durur. Arkada ızgara yoktur; eksenlerde sayılı çentikler vardır.
+export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
+export const TABLO = { x: 18, y: 58, sutun: [88, 88], satir: 28 } as const;
+export const METRE = { x: 330, y: 10, genislik: 150, yukseklik: 12 } as const;
+
+// Grafiğin alanı: tablo varsa sağda daralır. Üstte kayıp göstergesine, altta çentik sayılarına yer kalır.
+export function alanOf(v: VeriTanimi) {
+  return v.tablo ? { x: 252, y: 40, genislik: 284, yukseklik: 250 } : { x: 60, y: 40, genislik: 476, yukseklik: 250 };
+}
+
+export interface VeriOlcek {
+  readonly v: VeriTanimi;
+  readonly alan: ReturnType<typeof alanOf>;
+}
+
+export const olcekOf = (v: VeriTanimi): VeriOlcek => ({ v, alan: alanOf(v) });
+export const vx = (o: VeriOlcek, x: number) => o.alan.x + ((x - o.v.xMin) / (o.v.xMax - o.v.xMin)) * o.alan.genislik;
+export const vy = (o: VeriOlcek, y: number) => o.alan.y + o.alan.yukseklik - ((y - o.v.yMin) / (o.v.yMax - o.v.yMin)) * o.alan.yukseklik;
+// Grafiğin dışına düşen değer, örneğin çok büyük bir tahmin, alanın kenarında çizilir; sahneden taşmaz.
+const kx = (o: VeriOlcek, x: number) => Math.min(o.alan.x + o.alan.genislik, Math.max(o.alan.x, vx(o, x)));
+const ky = (o: VeriOlcek, y: number) => Math.min(o.alan.y + o.alan.yukseklik, Math.max(o.alan.y, vy(o, y)));
+export const geriX = (o: VeriOlcek, px: number) => o.v.xMin + ((px - o.alan.x) / o.alan.genislik) * (o.v.xMax - o.v.xMin);
+export const geriY = (o: VeriOlcek, py: number) => o.v.yMin + ((o.alan.y + o.alan.yukseklik - py) / o.alan.yukseklik) * (o.v.yMax - o.v.yMin);
+
+const sayiOf = (v: Value | undefined, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
+const yaziOf = (v: Value | undefined): string => (typeof v === 'string' ? v : '');
+
+const RENKLER: Readonly<Record<string, string>> = {
+  murekkep: RENK.murekkep,
+  rota: RENK.rota,
+  gol: RENK.gol,
+  pirinc: RENK.pirinc,
+  toprak: RENK.toprak[3],
+  soluk: RENK.soluk,
+};
+const renkOf = (v: Value | undefined, varsayilan: string) => RENKLER[yaziOf(v)] ?? varsayilan;
+
+// y = w · x + b doğrusunun grafik alanına düşen parçası; alanı hiç kesmiyorsa null.
+export function dogruParcasi(o: VeriOlcek, w: number, b: number) {
+  const { xMin, xMax, yMin, yMax } = o.v;
+  const noktalar: [number, number][] = [];
+  const ekle = (x: number, y: number) => {
+    if (x >= xMin - 1e-9 && x <= xMax + 1e-9 && y >= yMin - 1e-9 && y <= yMax + 1e-9) noktalar.push([x, y]);
+  };
+  ekle(xMin, w * xMin + b);
+  ekle(xMax, w * xMax + b);
+  if (Math.abs(w) > 1e-12) {
+    ekle((yMin - b) / w, yMin);
+    ekle((yMax - b) / w, yMax);
+  }
+  if (noktalar.length < 2) return null;
+  noktalar.sort((p, q) => p[0] - q[0]);
+  const [a, z] = [noktalar[0]!, noktalar[noktalar.length - 1]!];
+  return { x1: vx(o, a[0]), y1: vy(o, a[1]), x2: vx(o, z[0]), y2: vy(o, z[1]) };
+}
+
+// Bir karedeki her şeyin sahnedeki yeri. Sahne de çakışma testi de bunu kullanır.
+export function veriYerlesimi(
+  v: VeriTanimi,
+  frame: SceneState,
+  etiketler: Readonly<Record<string, string>>,
+  degerler: Readonly<Record<string, Value | undefined>>,
+  dil: 'tr' | 'en',
+  dar = false,
+) {
+  const o = olcekOf(v);
+  const boy = dar ? ETIKET_BOYU_DAR : ETIKET_BOYU;
+  const varliklar = Object.entries(frame);
+  const tur = (on: string) => varliklar.filter(([id]) => id.startsWith(on));
+  const metinOf = (anahtar: string) => (anahtar && etiketler[anahtar] ? doldur(etiketler[anahtar] ?? '', degerler, dil) : '');
+  const etiketlerOut: Etiket[] = [];
+
+  const cizgiler = tur('cizgi-').flatMap(([id, e]) => {
+    const p = dogruParcasi(o, sayiOf(e['w']), sayiOf(e['b']));
+    if (!p) return [];
+    const metin = metinOf(yaziOf(e['etiket']));
+    // Etiket doğrunun sağ ucunun biraz üstünde, sola yaslı.
+    if (metin) etiketlerOut.push({ id, metin, boy, x: p.x2 - 4, y: p.y2 - 10, hiza: 'end' });
+    return [{ id, ...p, renk: renkOf(e['renk'], RENK.rota), kesik: sayiOf(e['kesik']) === 1, opak: sayiOf(e['opacity'], 1) }];
+  });
+  const parcalar = tur('parca-').map(([id, e]) => {
+    const [x1, y1, x2, y2] = [kx(o, sayiOf(e['x0'])), ky(o, sayiOf(e['y0'])), kx(o, sayiOf(e['x'])), ky(o, sayiOf(e['y']))];
+    const metin = metinOf(yaziOf(e['etiket']));
+    if (metin) etiketlerOut.push({ id, metin, boy, x: (x1 + x2) / 2 + 8, y: (y1 + y2) / 2 + boy * 0.35, hiza: 'start' });
+    return { id, x1, y1, x2, y2, renk: renkOf(e['renk'], RENK.murekkep), kesik: sayiOf(e['kesik'], 1) === 1, kalin: sayiOf(e['kalin']) === 1, opak: sayiOf(e['opacity'], 1) };
+  });
+  // Hatanın karesi: kenarı hata çizgisinin boyu kadar bir kare, çizginin sağına, sağ kenara yakınsa soluna.
+  const kareler = tur('kare-').map(([id, e]) => {
+    const x = kx(o, sayiOf(e['x']));
+    const [ya, yb] = [ky(o, sayiOf(e['y0'])), ky(o, sayiOf(e['y']))];
+    const kenar = Math.abs(yb - ya);
+    const sola = x + kenar > o.alan.x + o.alan.genislik;
+    return { id, x: sola ? x - kenar : x, y: Math.min(ya, yb), kenar, renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
+  });
+  const noktalar = tur('nokta-').map(([id, e]) => {
+    const x = kx(o, sayiOf(e['x']));
+    const y = ky(o, sayiOf(e['y']));
+    const metin = metinOf(yaziOf(e['etiket']));
+    if (metin) etiketlerOut.push({ id, metin, boy, x: x + 10, y: yaziOf(e['yer']) === 'alt' ? y + boy * 1.5 : y - 10, hiza: 'start' });
+    return { id, x, y, renk: renkOf(e['renk'], RENK.murekkep), bos: sayiOf(e['bos']) === 1, opak: sayiOf(e['opacity'], 1) };
+  });
+  for (const [id, e] of tur('yazi-')) {
+    const metin = metinOf(yaziOf(e['etiket']));
+    const hiza = yaziOf(e['hiza']);
+    if (metin) etiketlerOut.push({ id, metin, boy, x: kx(o, sayiOf(e['x'])), y: ky(o, sayiOf(e['y'])) + boy * 0.35, hiza: hiza === 'start' || hiza === 'end' ? hiza : 'middle' });
+  }
+
+  // Tablo: başlık satırı ve örnekler. Sütun vurgusu özellik ile etiketi ayırır; satır vurgusu tek bir örneği.
+  const tabloE = frame['tablo'];
+  const tablo = tabloE
+    ? {
+        sutun: yaziOf(tabloE['sutun']),
+        opak: sayiOf(tabloE['opacity'], 1),
+        satirlar: tur('satir-')
+          .map(([id, e]) => ({ id, i: sayiOf(e['i']), x: sayiOf(e['x']), y: sayiOf(e['y']), bos: sayiOf(e['bos']) === 1, vurgu: sayiOf(e['vurgu']) >= 0.5, opak: sayiOf(e['opacity'], 1) }))
+          .sort((a, b) => a.i - b.i),
+      }
+    : null;
+
+  const metreE = frame['metre'];
+  const metre = metreE
+    ? { oran: Math.min(1, Math.max(0, sayiOf(metreE['deger']) / Math.max(1e-9, sayiOf(metreE['ust'], 1)))), metin: metinOf(yaziOf(metreE['etiket'])), opak: sayiOf(metreE['opacity'], 1) }
+    : null;
+
+  return { o, cizgiler, parcalar, kareler, noktalar, tablo, metre, etiketler: ayir(etiketlerOut.map(sigdir)) };
+}
+
+// Eksenlerin çentik değerleri: verilen adımın katları.
+export function centikler(min: number, max: number, adim: number): number[] {
+  const out: number[] = [];
+  for (let k = Math.ceil(min / adim) * adim; k <= max + 1e-9; k += adim) out.push(Number(k.toFixed(6)));
+  return out;
+}
+
+interface Props {
+  readonly veri: VeriTanimi;
+  readonly frame: SceneState;
+  readonly baslik: string;
+  readonly etiketler: Readonly<Record<string, string>>;
+  readonly degerler: Readonly<Record<string, Value | undefined>>;
+  readonly dil: 'tr' | 'en';
+  readonly dar?: boolean;
+}
+
+export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, dil, dar = false }: Props) {
+  const y = veriYerlesimi(veri, frame, etiketler, degerler, dil, dar);
+  const { o } = y;
+  const tabanY = o.alan.y + o.alan.yukseklik;
+  const ek = dar ? ' buyuk' : '';
+  return (
+    <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="veri-sahnesi">
+      <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
+
+      {y.tablo && (
+        <g opacity={y.tablo.opak}>
+          {(['x', 'y'] as const).map((s, j) => (
+            <g key={s}>
+              {y.tablo?.sutun === s && (
+                <rect
+                  x={TABLO.x + j * TABLO.sutun[0] + 2}
+                  y={TABLO.y - TABLO.satir}
+                  width={TABLO.sutun[j]! - 4}
+                  height={TABLO.satir * (y.tablo.satirlar.length + 1) + 4}
+                  rx={5}
+                  fill="none"
+                  stroke={s === 'x' ? RENK.gol : RENK.rota}
+                  strokeWidth={2.5}
+                />
+              )}
+              <text x={TABLO.x + j * TABLO.sutun[0] + TABLO.sutun[j]! / 2} y={TABLO.y - 9} textAnchor="middle" className={`veri-baslik${ek}`}>
+                {etiketler[s === 'x' ? 'sutunX' : 'sutunY'] ?? ''}
+              </text>
+            </g>
+          ))}
+          <line x1={TABLO.x} y1={TABLO.y - 2} x2={TABLO.x + TABLO.sutun[0] + TABLO.sutun[1]} y2={TABLO.y - 2} stroke={RENK.murekkep} strokeWidth={1.4} />
+          {y.tablo.satirlar.map((s, k) => (
+            <g key={s.id} opacity={s.opak}>
+              {s.vurgu && <rect x={TABLO.x} y={TABLO.y + k * TABLO.satir} width={TABLO.sutun[0] + TABLO.sutun[1]} height={TABLO.satir} fill={RENK.toprak[1]} rx={3} />}
+              <text x={TABLO.x + TABLO.sutun[0] / 2} y={TABLO.y + k * TABLO.satir + 19} textAnchor="middle" className={`veri-hucre${ek}`}>
+                {sayi(s.x, dil)}
+              </text>
+              <text x={TABLO.x + TABLO.sutun[0] + TABLO.sutun[1] / 2} y={TABLO.y + k * TABLO.satir + 19} textAnchor="middle" className={`veri-hucre${ek}`}>
+                {s.bos ? '?' : sayi(s.y, dil)}
+              </text>
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* Eksenler: solda ve altta, sayılı çentiklerle */}
+      <line x1={o.alan.x} y1={tabanY} x2={o.alan.x + o.alan.genislik} y2={tabanY} stroke={RENK.murekkep} strokeWidth={1.4} />
+      <line x1={o.alan.x} y1={o.alan.y} x2={o.alan.x} y2={tabanY} stroke={RENK.murekkep} strokeWidth={1.4} />
+      {centikler(veri.xMin, veri.xMax, veri.xAdim).map((k) => (
+        <g key={`x${k}`}>
+          <line x1={vx(o, k)} y1={tabanY} x2={vx(o, k)} y2={tabanY + 5} stroke={RENK.murekkep} strokeWidth={1.2} />
+          <text x={vx(o, k)} y={tabanY + 19} textAnchor="middle" className={`veri-centik${ek}`}>
+            {sayi(k, dil)}
+          </text>
+        </g>
+      ))}
+      {centikler(veri.yMin, veri.yMax, veri.yAdim).map((k) => (
+        <g key={`y${k}`}>
+          <line x1={o.alan.x - 5} y1={vy(o, k)} x2={o.alan.x} y2={vy(o, k)} stroke={RENK.murekkep} strokeWidth={1.2} />
+          <text x={o.alan.x - 9} y={vy(o, k) + 4} textAnchor="end" className={`veri-centik${ek}`}>
+            {sayi(k, dil)}
+          </text>
+        </g>
+      ))}
+      {etiketler['x'] && (
+        <text x={o.alan.x + o.alan.genislik} y={tabanY + 38} textAnchor="end" className={`sahne-etiketi${ek}`}>
+          {etiketler['x']}
+        </text>
+      )}
+      {etiketler['y'] && (
+        <text x={o.alan.x + 8} y={o.alan.y - 8} className={`sahne-etiketi${ek}`}>
+          {etiketler['y']}
+        </text>
+      )}
+
+      {y.metre && (
+        <g opacity={y.metre.opak}>
+          <rect x={METRE.x} y={METRE.y} width={METRE.genislik} height={METRE.yukseklik} rx={3} fill="none" stroke={RENK.murekkep} strokeWidth={1.2} />
+          <rect x={METRE.x} y={METRE.y} width={METRE.genislik * y.metre.oran} height={METRE.yukseklik} rx={3} fill={RENK.rota} />
+          <text x={METRE.x - 8} y={METRE.y + 11} textAnchor="end" className={`sahne-etiketi${ek}`}>
+            {y.metre.metin}
+          </text>
+        </g>
+      )}
+
+      {y.kareler.map((k) => (
+        <rect key={k.id} x={k.x} y={k.y} width={k.kenar} height={k.kenar} fill={k.renk} fillOpacity={0.16} stroke={k.renk} strokeWidth={1.2} opacity={k.opak} />
+      ))}
+      {y.parcalar.map((p) => (
+        <line
+          key={p.id}
+          x1={p.x1}
+          y1={p.y1}
+          x2={p.x2}
+          y2={p.y2}
+          stroke={p.renk}
+          strokeWidth={p.kalin ? 3 : 1.8}
+          strokeDasharray={p.kesik ? '5 4' : undefined}
+          opacity={p.opak}
+        />
+      ))}
+      {y.cizgiler.map((c) => (
+        <line key={c.id} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} stroke={c.renk} strokeWidth={3} strokeLinecap="round" strokeDasharray={c.kesik ? '8 6' : undefined} opacity={c.opak} />
+      ))}
+      {y.noktalar.map((n) => (
+        <circle key={n.id} cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+      ))}
+      {y.etiketler.map((e) => (
+        <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className={dar ? 'duzlem-etiketi buyuk' : 'duzlem-etiketi'}>
+          {e.metin}
+        </text>
+      ))}
+    </svg>
+  );
+}
