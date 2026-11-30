@@ -22,8 +22,12 @@ describe('oyun ağacı sahnesi', () => {
 
   it.each([false, true])('düğümler, yapraklar ve alfa-beta etiketleri birbirine binmez, sahnede kalır; telefon %s', (dar) => {
     for (const { konu } of konular) {
-      for (let tohum = 0; tohum <= 20; tohum++) {
-        resolveStates(konu.uret({ tohum }).timeline).forEach((d, i) => {
+      // Hazır ağaçların hepsi ve elle girilebilecek uç puanlar: hepsi 0, hepsi 20, sırayla 0 ve 20, eşit puanlar.
+      const elle = [0, 20, -1, 7].map((v) => Object.fromEntries(Array.from({ length: YAPRAK }, (_, k) => [`y${k}`, v < 0 ? (k % 2) * 20 : v])));
+      const agaclar: Record<string, number>[] = [...Array.from({ length: 21 }, (_, tohum) => ({ tohum })), ...elle];
+      for (const girdi of agaclar) {
+        const tohum = JSON.stringify(girdi);
+        resolveStates(konu.uret(girdi).timeline).forEach((d, i) => {
           const sekiller: Shape[] = [{ id: 'kok', parts: [ucgen(KOK.x, KOK.y, false)] }];
           MIN_X.forEach((x, m) => {
             sekiller.push({ id: `m-${m}`, parts: [ucgen(x, MIN_Y, true)] });

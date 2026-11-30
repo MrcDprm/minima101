@@ -28,12 +28,16 @@ interface Props {
   readonly etiketler: Readonly<Record<string, string>>;
   // Telefonda sahne yarıya yakın küçülür; yazılar okunur boyda kalsın diye büyür.
   readonly dar?: boolean;
+  // Kalem varsa bölgeler dokunulabilir: dokunulan bölgenin adı onBoya ile gider.
+  readonly kalem?: string | null;
+  readonly onBoya?: ((id: string) => void) | undefined;
 }
 
 // Renk adlarının baş harfleri, metin dosyasındaki etiketlerden: k, m, s, y gibi.
 const harfOf = (etiketler: Readonly<Record<string, string>>, r: number) => (etiketler[`r${r}`] ?? '').slice(0, 1);
 
-export default function HaritaSahnesi({ frame, baslik, etiketler, dar = false }: Props) {
+export default function HaritaSahnesi({ frame, baslik, etiketler, dar = false, kalem = null, onBoya }: Props) {
+  const dokunur = Boolean(kalem && onBoya);
   const ek = dar ? ' dar' : '';
   return (
     <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="harita-sahnesi">
@@ -60,7 +64,7 @@ export default function HaritaSahnesi({ frame, baslik, etiketler, dar = false }:
         const d = yaziOf(e?.['d']);
         const { x, y } = YER[b];
         return (
-          <g key={b}>
+          <g key={b} className={dokunur ? 'harita-bolgesi dokunur' : 'harita-bolgesi'} onClick={dokunur ? () => onBoya?.(b) : undefined}>
             {(d === 'simdi' || d === 'catisma') && (
               <circle cx={x} cy={y} r={YARICAP + 6} fill="none" stroke={RENK.rota} strokeWidth={2.5} strokeDasharray={d === 'catisma' ? '4 3' : undefined} />
             )}

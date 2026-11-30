@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import type { Uretim } from './konu.ts';
+import type { Girdi, Uretim } from './konu.ts';
 import { tohumluUretec } from './rastgele.ts';
 
 // İki katlı oyun ağacı: kökte MAX oynar, altında üç MIN düğümü, her birinin altında üç yaprak.
@@ -120,8 +120,27 @@ function agacYamasi(
 
 const tohumOf = (girdi: Readonly<Record<string, number>>) => Math.min(20, Math.max(0, Math.round(girdi['tohum'] ?? 0)));
 
+// Yaprakların puanları da girdidir: y0 … y8, sahnede yaprağa tıklanıp değiştirilir. Hazır ağaç girdisi, yani
+// tohum, değişince bütün yapraklar o ağaçtan yeniden dolar. Verilmeyen yaprak, örneğin defterin yalnızca tohum
+// verdiği örneklerde, tohumun ağacından gelir.
+export const yaprakGirdisi = (i: number) => `y${i}`;
+
+export function agacOf(girdi: Readonly<Record<string, number>>): number[] {
+  return yapraklar(tohumOf(girdi)).map((v, i) => Math.round(girdi[yaprakGirdisi(i)] ?? v));
+}
+
+export const agacGirdileri = (): Girdi[] => [
+  { id: 'tohum', min: 0, max: 20, adim: 1, varsayilan: 0 },
+  ...KITAP_AGACI.map((v, i) => ({ id: yaprakGirdisi(i), min: 0, max: 20, adim: 1, varsayilan: v })),
+];
+
+export function agacUyarla(eski: Readonly<Record<string, number>>, yeni: Readonly<Record<string, number>>): Record<string, number> {
+  if (yeni['tohum'] === eski['tohum']) return { ...yeni };
+  return { ...yeni, ...Object.fromEntries(yapraklar(tohumOf(yeni)).map((v, i) => [yaprakGirdisi(i), v])) };
+}
+
 export function minimaxUret(girdi: Readonly<Record<string, number>>): Uretim {
-  const agac = yapraklar(tohumOf(girdi));
+  const agac = agacOf(girdi);
   const s = minimax(agac);
   const hesap = (m: (number | null)[], kok: number | null, dal = 0) => ({
     hesap: { m1: m[0] === null ? '?' : String(m[0]), m2: m[1] === null ? '?' : String(m[1]), m3: m[2] === null ? '?' : String(m[2]), kok: kok === null ? '?' : String(kok), dal, deger: m[dal - 1] ?? 0 },
@@ -177,13 +196,13 @@ export function minimaxUret(girdi: Readonly<Record<string, number>>): Uretim {
 }
 
 // Defterle karşılaştırma: üç MIN değeri, kökün değeri ve seçilen dal.
-export function minimaxOzeti(tohum: number): number[] {
-  const s = minimax(yapraklar(tohum));
+export function minimaxOzeti(agac: readonly number[]): number[] {
+  const s = minimax(agac);
   return [...s.minler, s.kok, s.hamle + 1];
 }
 
 export function alfaBetaUret(girdi: Readonly<Record<string, number>>): Uretim {
-  const agac = yapraklar(tohumOf(girdi));
+  const agac = agacOf(girdi);
   const s = alfaBeta(agac);
   const okunanlar = new Set<number>();
   const budananlar = new Set<number>();
@@ -257,7 +276,7 @@ export function alfaBetaUret(girdi: Readonly<Record<string, number>>): Uretim {
 }
 
 // Defterle karşılaştırma: kökün değeri, okunan yaprak sayısı ve budanan yaprak sayısı.
-export function alfaBetaOzeti(tohum: number): number[] {
-  const s = alfaBeta(yapraklar(tohum));
+export function alfaBetaOzeti(agac: readonly number[]): number[] {
+  const s = alfaBeta(agac);
   return [s.kok, s.okunan, YAPRAK - s.okunan];
 }

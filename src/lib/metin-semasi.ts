@@ -31,6 +31,8 @@ export const konuMetniSemasi = z.object({
   uyarilar: z.record(z.string(), dolu).default({}),
   // Sahnedeki sabit etiketler, örneğin lejant.
   etiketler: z.record(z.string(), dolu).default({}),
+  // Dene sekmesinin üstündeki konuya özel ipucu: sahnede neyin nasıl değiştirildiği.
+  dene: dolu.optional(),
   cozumluSoru: z.object({ soru: dolu, adimlar: z.array(dolu).min(2), cevap: dolu }),
   sorular: z.array(soru).min(3).max(5),
   // Kitapta nerede: bölüm numarası baskısıyla doğrulanarak yazılır.

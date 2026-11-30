@@ -1,5 +1,5 @@
 import type { Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, esitMi, type Alet, type Uretim } from '@/lib/konu.ts';
 
 export const A = [4, 1.5] as const;
 const A_YON = Math.atan2(A[1], A[0]);
@@ -42,6 +42,24 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   return { timeline: { initial: { deger, hesap }, steps }, ...(uyari ? { uyari } : {}) };
 }
 
+// b'nin ucu tutulur: bırakılan noktanın a ile yaptığı açı ve başlangıca uzaklığı yeni açı ve boy olur.
+const bAleti: Alet = {
+  id: 'b',
+  girdiler: ['aci', 'boy'],
+  yon: 'xy',
+  yer: (g, frame) => {
+    const e = frame['ok-b'];
+    const h = hesapla(g['aci'] ?? 0, g['boy'] ?? 1);
+    if (!e || typeof e['x'] !== 'number' || typeof e['y'] !== 'number') return null;
+    return esitMi(e['x'], h.bx) && esitMi(e['y'], h.by) ? { x: e['x'], y: e['y'] } : null;
+  },
+  tasi: (p) => {
+    let fark = ((Math.atan2(p.y, p.x) - A_YON) * 180) / Math.PI;
+    fark = ((fark + 540) % 360) - 180;
+    return { aci: Math.abs(fark), boy: Math.hypot(p.x, p.y) };
+  },
+};
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'nokta-carpim',
@@ -53,6 +71,7 @@ export default konuTanimla({
     { id: 'aci', min: 0, max: 180, adim: 5, varsayilan: 50 },
     { id: 'boy', min: 1, max: 3.5, adim: 0.5, varsayilan: 3 },
   ],
+  aletler: [bAleti],
   uret,
   defter: {
     hesapla: (g) => {

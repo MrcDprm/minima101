@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, esitMi, type Alet, type Uretim } from '@/lib/konu.ts';
 
 // Tek ağırlıklı bir kayıp: dibi w = 3'te, en düşük değeri 0,5.
 export const kayip = (w: number): number => (w - 3) ** 2 + 0.5;
@@ -65,6 +65,19 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   };
 }
 
+// Başlangıç noktası yamaçta kaydırılır. Top oradayken halka topun çevresinde, top ilerleyince yüzeyde durur.
+const baslangicAleti: Alet = {
+  id: 'w0',
+  girdiler: ['w0'],
+  yon: 'x',
+  yer: (g, f) => {
+    const w0 = g['w0'] ?? 0;
+    const top = f['top']?.['w'];
+    return { x: w0, top: typeof top === 'number' && esitMi(top, w0) };
+  },
+  tasi: (n) => ({ w0: n.x }),
+};
+
 export default konuTanimla({
   unite: 'ornekten-ogrenmek',
   slug: 'gradyan-inisi',
@@ -76,6 +89,7 @@ export default konuTanimla({
     { id: 'lr', min: 0.01, max: 1.1, adim: 0.01, varsayilan: 0.2 },
     { id: 'w0', min: -2, max: 8, adim: 0.1, varsayilan: -1 },
   ],
+  aletler: [baslangicAleti],
   uret,
   defter: { hesapla: (g) => inis(g['w0'] ?? -1, g['lr'] ?? 0.2) },
   kod: {

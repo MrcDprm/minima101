@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, okAleti, type Uretim } from '@/lib/konu.ts';
 
 // Simetrik bir 2 × 2 matris [[a, s], [s, d]]: özdeğerleri her zaman gerçek, özvektörleri birbirine dik.
 export function ozdegerler(a: number, s: number, d: number) {
@@ -76,6 +76,8 @@ export default konuTanimla({
     { id: 's', min: -0.8, max: 0.8, adim: 0.1, varsayilan: 0.5 },
     { id: 'd', min: 0.3, max: 1.6, adim: 0.1, varsayilan: 1.5 },
   ],
+  // Dönüşmüş birim okların uçları matrisin sütunlarıdır: (1, 0) okunun ucu (a, s), (0, 1) okunun ucu (s, d).
+  aletler: [okAleti('u0', ['ok-u0'], 'a', 's'), okAleti('u2', ['ok-u2'], 's', 'd')],
   uret,
   defter: {
     hesapla: (g) => {

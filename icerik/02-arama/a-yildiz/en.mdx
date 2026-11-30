@@ -17,7 +17,11 @@ adimlar:
   yol:
     baslik: "The cheapest path with less work"
     kisa: "Path"
-    metin: "The path costs {maliyet}, the same as uniform cost. But A* opened only {acilan} cells. The estimate gave the search a direction."
+    metin: "The path costs {maliyet}, the same as uniform cost. A* opened {acilan} cells; the estimate steered the search toward the goal."
+  yolyok:
+    baslik: "No path to the goal"
+    kisa: "No path"
+    metin: "Walls close off the goal. The search opened all {acilan} cells reachable from the start and the frontier ran empty, so no path leads to the goal. Remove a wall with the Path pen and the search runs again."
   ozet:
     baslik: "Why it matters"
     kisa: "Summary"
@@ -28,8 +32,8 @@ hesap:
   - "path cost = {maliyet}, {yolUzunlugu} steps"
 girdiler:
   harita:
-    etiket: "Map"
-    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+    etiket: "Ready-made map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field. Picking one replaces the maze you drew in the scene."
 cozumluSoru:
   soru: "One cell has g = 7 and h = 5, another has g = 9 and h = 2. Which does A* open first?"
   adimlar:

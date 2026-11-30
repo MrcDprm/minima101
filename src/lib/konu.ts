@@ -1,4 +1,4 @@
-import type { Timeline } from '@root101/cekirdek';
+import type { SceneState, Timeline } from '@root101/cekirdek';
 
 // Kendin dene bölümündeki bir sayı girdisi. Sınırlar kaydırıcıyı da, doğrulamayı da belirler.
 export interface Girdi {
@@ -7,6 +7,8 @@ export interface Girdi {
   readonly max: number;
   readonly adim: number;
   readonly varsayilan: number;
+  // Gizli girdi panelde tek başına görünmez; sahnede kalemle değişir, örneğin labirentin bir hücresi.
+  readonly gizli?: boolean;
 }
 
 // Kod panelinin bir sekmesi. Satırlardaki {ad} yerleri girdilerle doldurulur, örneğin lr = {lr}.
@@ -58,6 +60,30 @@ export interface Uretim {
   readonly uyari?: string;
 }
 
+// Sahnede tutulup sürüklenen ya da tıklanıp sağ panelde değiştirilen bir parça, örneğin bir vektörün ucu.
+// yer, tutamacın o karedeki yerini sahne biriminde verir; null ise parça o karede çizili değildir ve tutamaç görünmez.
+// tasi, tutamacın bırakıldığı noktadan yeni girdi değerlerini hesaplar; sınırlara ve adıma uydurma sonradan yapılır.
+export interface AletYeri {
+  readonly x: number;
+  // Arazide y verilmez: tutamaç yüzeyin üstündedir; top ise topun merkezindedir.
+  readonly y?: number;
+  readonly top?: boolean;
+  // Verilirse tutamaç halka değil, bu boyda bir kutudur, örneğin matrisin bir hücresi.
+  readonly genislik?: number;
+  readonly yukseklik?: number;
+}
+
+export interface Alet {
+  readonly id: string;
+  // Bu parçanın değiştirdiği girdiler; seçilince sağ panelde bunlar vurgulanır.
+  readonly girdiler: readonly string[];
+  // Sürükleme yönü: imleç ve ok tuşları buna göre çalışır. yok: parça sürüklenmez, tıklanınca sağ paneldeki
+  // değeri açılır ve yazılarak ya da ok tuşlarıyla değişir, örneğin matrisin bir hücresi.
+  readonly yon: 'x' | 'y' | 'xy' | 'yok';
+  readonly yer: (girdi: Readonly<Record<string, number>>, frame: SceneState) => AletYeri | null;
+  readonly tasi: (nokta: { readonly x: number; readonly y: number }, girdi: Readonly<Record<string, number>>, frame: SceneState) => Record<string, number>;
+}
+
 export interface Konu {
   readonly unite: string;
   readonly slug: string;
@@ -68,6 +94,14 @@ export interface Konu {
   readonly onKosul: readonly string[];
   readonly ilgili: readonly string[];
   readonly girdiler: readonly Girdi[];
+  // Sahnede elle değiştirilebilen parçalar. Her girdi sağ panelde de değiştirilebilir.
+  readonly aletler?: readonly Alet[];
+  // Kalemler: sahnede bir parçaya dokunup sürükleyerek çizmek için, örneğin labirente duvar. Seçilen kalemle
+  // dokunulan parça boya ile yeni girdilere çevrilir.
+  readonly kalemler?: readonly string[];
+  readonly boya?: (hedef: string, kalem: string, girdi: Readonly<Record<string, number>>) => Record<string, number>;
+  // Girdiler değişince konunun kendi kuralları uygulanır, örneğin hazır harita seçilince hücreler dolar.
+  readonly uyarla?: (eski: Readonly<Record<string, number>>, yeni: Readonly<Record<string, number>>) => Record<string, number>;
   readonly uret: (girdi: Readonly<Record<string, number>>) => Uretim;
   readonly kod: { readonly sifirdan: KodSekmesi; readonly kutuphane: KodSekmesi };
   // Defterin beklenen hücresi her örnek girdi için bir sonuç yazdırır; test aynı girdiyle bunu çağırıp karşılaştırır.
@@ -89,4 +123,49 @@ export function girdiHatasi(konu: Konu, girdi: Readonly<Record<string, number>>)
     if (v === undefined || !Number.isFinite(v) || v < g.min || v > g.max) return g.id;
   }
   return null;
+}
+
+// Değeri girdinin sınırları içine alır ve adımına yuvarlar: sürüklenen parça hiçbir zaman sınırın dışına çıkmaz.
+export function uydur(g: Girdi, v: number): number {
+  if (!Number.isFinite(v)) return g.varsayilan;
+  const ondalik = (String(g.adim).split('.')[1] ?? '').length;
+  const yuvarlak = g.min + Math.round((v - g.min) / g.adim) * g.adim;
+  return Number(Math.min(g.max, Math.max(g.min, yuvarlak)).toFixed(ondalik));
+}
+
+// Değişen girdileri sınırlara uydurarak eskilerin üstüne yazar. Bilinmeyen girdi adları yok sayılır.
+export function girdiUygula(girdiler: readonly Girdi[], mevcut: Readonly<Record<string, number>>, degisen: Readonly<Record<string, number>>): Record<string, number> {
+  const yeni = { ...mevcut };
+  for (const [id, v] of Object.entries(degisen)) {
+    const g = girdiler.find((x) => x.id === id);
+    if (g) yeni[id] = uydur(g, v);
+  }
+  return yeni;
+}
+
+// İki sayı hesap hatası payı içinde eşit mi: tutamaç, parça girdinin gösterdiği yere vardığında görünür.
+export const esitMi = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+
+// Bir okun ya da noktanın ucunu iki girdiye bağlayan alet. Uç, okun kuyruğuna göre girdinin gösterdiği yerdeyse
+// tutamaç görünür; ok henüz oraya varmadıysa, örneğin dönüşümden önceki birim vektör, görünmez.
+// Birkaç nesne verilirse o karede çizili olan ilki kullanılır, örneğin önce nokta, sonra ok.
+export function okAleti(id: string, nesneler: readonly string[], gx: string, gy: string): Alet {
+  const bul = (frame: SceneState) => nesneler.map((n) => frame[n]).find((e) => e !== undefined);
+  const sayi = (v: unknown) => (typeof v === 'number' ? v : 0);
+  return {
+    id,
+    girdiler: [gx, gy],
+    yon: 'xy',
+    yer: (g, frame) => {
+      const e = bul(frame);
+      if (!e || typeof e['x'] !== 'number' || typeof e['y'] !== 'number') return null;
+      const [x0, y0] = [sayi(e['x0']), sayi(e['y0'])];
+      if (!esitMi(e['x'] - x0, g[gx] ?? 0) || !esitMi(e['y'] - y0, g[gy] ?? 0)) return null;
+      return { x: e['x'], y: e['y'] };
+    },
+    tasi: (p, _g, frame) => {
+      const e = bul(frame);
+      return { [gx]: p.x - sayi(e?.['x0']), [gy]: p.y - sayi(e?.['y0']) };
+    },
+  };
 }

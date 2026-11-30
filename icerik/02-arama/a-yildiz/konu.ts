@@ -1,3 +1,4 @@
+import { haritaOf, KALEMLER, labirentBoya, labirentGirdileri, labirentUyarla } from '@/lib/labirent-girdisi.ts';
 import { labirentOzeti, labirentUret } from '@/lib/labirent-konusu.ts';
 import { konuTanimla } from '@/lib/konu.ts';
 
@@ -8,9 +9,13 @@ export default konuTanimla({
   sahne: { tur: 'labirent', sayi: 'f' },
   onKosul: ["arama/uniform-cost", "arama/sezgisel"],
   ilgili: ["arama/bfs", "ornekten-ogrenmek/gradyan-inisi"],
-  girdiler: [{ id: 'harita', min: 1, max: 3, adim: 1, varsayilan: 2 }],
+  // Labirent sahnede kalemle çizilir; hazır harita seçilince hücreler o haritadan dolar.
+  girdiler: labirentGirdileri(2),
+  kalemler: KALEMLER,
+  boya: labirentBoya,
+  uyarla: labirentUyarla,
   uret: labirentUret('astar', 'f', 2),
-  defter: { hesapla: (g) => labirentOzeti('astar', Math.round(g['harita'] ?? 2)) },
+  defter: { hesapla: (g) => labirentOzeti('astar', haritaOf(g, 2)) },
   kod: {
     sifirdan: {
       kutuphane: 'Python',

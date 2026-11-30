@@ -1,7 +1,6 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import type { MouseEvent } from 'react';
+import { useRef, type MouseEvent, type PointerEvent } from 'react';
 import { RENK } from '@neuron101/cizim';
-import { HARITALAR } from '@/lib/arama.ts';
 import { doldur } from '@/lib/bicim.ts';
 import type { LabirentSayisi } from '@/lib/konu.ts';
 import type { SecimBilgisi } from '@/lib/secim.ts';
@@ -16,6 +15,9 @@ export const KOK = { x: 40, y: 36 } as const;
 const sayiOf = (v: Value | undefined, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
 const yaziOf = (v: Value | undefined): string => (typeof v === 'string' ? v : '');
 
+// Labirent girdilerden kurulur ve sahneye satırları | ile birleşmiş tek yazı olarak gelir.
+export const haritaOku = (frame: SceneState): string[] => yaziOf(frame['harita']?.['s']).split('|').filter(Boolean);
+
 interface Props {
   readonly frame: SceneState;
   readonly baslik: string;
@@ -23,14 +25,16 @@ interface Props {
   // Seçili hücre "satır,sütun" biçiminde. Hücreye tıklanınca bilgisi sağdaki kartta açılır, sahnenin üstünü örtmez.
   readonly secim?: string | null;
   readonly onSec?: ((id: string | null) => void) | undefined;
+  // Kalem seçiliyse dokunulan ve üstünden geçilen hücreler boyanır; seçim yerine onBoya çağrılır.
+  readonly kalem?: string | null;
+  readonly onBoya?: ((id: string) => void) | undefined;
 }
 
 // Seçili hücrenin kartta görünen bilgisi: türü, aramadaki durumu ve konunun sayısı.
 export function labirentSecimi(frame: SceneState, secim: string, sayi: LabirentSayisi, ui: UiMetni, dil: 'tr' | 'en'): SecimBilgisi | null {
   const [r, c] = secim.split(',').map(Number);
   if (r === undefined || c === undefined || !Number.isInteger(r) || !Number.isInteger(c)) return null;
-  const no = Math.round(sayiOf(frame['harita']?.['no'], 1));
-  const harita = HARITALAR[no - 1] ?? HARITALAR[0] ?? [];
+  const harita = haritaOku(frame);
   const ch = harita[r]?.[c];
   if (ch === undefined) return null;
   const m = ui.labirent;
@@ -45,9 +49,11 @@ export function labirentSecimi(frame: SceneState, secim: string, sayi: LabirentS
   return { baslik, satirlar };
 }
 
-export default function LabirentSahnesi({ frame, baslik, dar = false, secim = null, onSec }: Props) {
-  const no = Math.round(sayiOf(frame['harita']?.['no'], 1));
-  const harita = HARITALAR[no - 1] ?? HARITALAR[0] ?? [];
+export default function LabirentSahnesi({ frame, baslik, dar = false, secim = null, onSec, kalem = null, onBoya }: Props) {
+  const harita = haritaOku(frame);
+  const sutun = harita[0]?.length ?? 0;
+  // Bir çizgi boyunca en son boyanan hücre: aynı hücre art arda boyanmaz.
+  const sonBoyanan = useRef<string | null>(null);
   const x = (c: number) => KOK.x + c * HUCRE;
   const y = (r: number) => KOK.y + r * HUCRE;
   const merkez = (r: number, c: number) => [x(c) + HUCRE / 2, y(r) + HUCRE / 2] as const;
@@ -58,18 +64,49 @@ export default function LabirentSahnesi({ frame, baslik, dar = false, secim = nu
   const simdi = frame['simdi'];
   const [secR, secC] = secim ? secim.split(',').map(Number) : [];
 
-  // Tıklanan noktanın SVG koordinatından hücreyi bulur; aynı hücreye ikinci tıklama seçimi kaldırır.
-  function tikla(e: MouseEvent<SVGSVGElement>) {
-    if (!onSec) return;
-    const svg = e.currentTarget;
-    const m = svg.getScreenCTM();
-    if (!m) return;
+  // Ekrandaki noktanın SVG koordinatından hücreyi bulur.
+  function hucre(e: MouseEvent<SVGSVGElement> | PointerEvent<SVGSVGElement>): string | null {
+    const m = e.currentTarget.getScreenCTM();
+    if (!m) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     const c = Math.floor((p.x - KOK.x) / HUCRE);
     const r = Math.floor((p.y - KOK.y) / HUCRE);
-    const icinde = r >= 0 && r < harita.length && c >= 0 && c < (harita[0]?.length ?? 0);
-    const id = icinde ? `${r},${c}` : null;
+    return r >= 0 && r < harita.length && c >= 0 && c < sutun ? `${r},${c}` : null;
+  }
+
+  // Aynı hücreye ikinci tıklama seçimi kaldırır. Kalem seçiliyse tıklama seçim yapmaz, boyar.
+  function tikla(e: MouseEvent<SVGSVGElement>) {
+    if (!onSec || kalem) return;
+    const id = hucre(e);
     onSec(id === secim ? null : id);
+  }
+
+  // Hızlı sürüklemede iki olay arasında birkaç hücre geçilebilir: son boyanan hücreden şimdikine kadar aradaki
+  // bütün hücreler de sırayla boyanır, çizgide boşluk kalmaz.
+  function boya(e: PointerEvent<SVGSVGElement>) {
+    const id = hucre(e);
+    if (!id || id === sonBoyanan.current || !onBoya) return;
+    const [r1, c1] = id.split(',').map(Number) as [number, number];
+    const [r0, c0] = sonBoyanan.current ? (sonBoyanan.current.split(',').map(Number) as [number, number]) : [r1, c1];
+    const adim = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+    for (let k = sonBoyanan.current ? 1 : 0; k <= adim; k++) {
+      const t = adim === 0 ? 1 : k / adim;
+      onBoya(`${Math.round(r0 + (r1 - r0) * t)},${Math.round(c0 + (c1 - c0) * t)}`);
+    }
+    sonBoyanan.current = id;
+  }
+
+  function bas(e: PointerEvent<SVGSVGElement>) {
+    if (!kalem || !onBoya || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    sonBoyanan.current = null;
+    boya(e);
+  }
+
+  function birak(e: PointerEvent<SVGSVGElement>) {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    sonBoyanan.current = null;
   }
 
   return (
@@ -77,14 +114,20 @@ export default function LabirentSahnesi({ frame, baslik, dar = false, secim = nu
       viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`}
       role="img"
       aria-label={baslik}
-      className={onSec ? 'labirent-sahnesi secilebilir' : 'labirent-sahnesi'}
+      className={kalem ? 'labirent-sahnesi boyanir' : onSec ? 'labirent-sahnesi secilebilir' : 'labirent-sahnesi'}
       onClick={tikla}
+      onPointerDown={bas}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) boya(e);
+      }}
+      onPointerUp={birak}
+      onPointerCancel={birak}
     >
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
       <rect
         x={KOK.x - 3}
         y={KOK.y - 3}
-        width={HUCRE * 12 + 6}
+        width={HUCRE * sutun + 6}
         height={HUCRE * harita.length + 6}
         rx={6}
         fill="none"

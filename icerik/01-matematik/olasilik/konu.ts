@@ -1,5 +1,5 @@
 import type { Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, type Alet, type Uretim } from '@/lib/konu.ts';
 
 // Alan diyagramı: 10 × 5'lik kare bütün nüfus, her bölgenin alanı olasılığıdır.
 const G = 10;
@@ -60,6 +60,26 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   return { timeline: { initial: { deger, hesap }, steps }, ...(uyari ? { uyari } : {}) };
 }
 
+// Alan diyagramının sınırları tutulur: hasta bölgesinin sağ kenarı yaygınlığı, iki pozitif dikdörtgenin üst
+// kenarları duyarlılığı ve yanlış pozitif oranını değiştirir.
+const olasilikAletleri: readonly Alet[] = [
+  { id: 'p', girdiler: ['p'], yon: 'x', yer: (g, f) => (f['cokgen-hasta'] ? { x: G * (g['p'] ?? 0), y: Y } : null), tasi: (n) => ({ p: n.x / G }) },
+  {
+    id: 'duy',
+    girdiler: ['duy'],
+    yon: 'y',
+    yer: (g, f) => (f['cokgen-dp'] ? { x: (G * (g['p'] ?? 0)) / 2, y: Y * (g['duy'] ?? 0) } : null),
+    tasi: (n) => ({ duy: n.y / Y }),
+  },
+  {
+    id: 'yp',
+    girdiler: ['yp'],
+    yon: 'y',
+    yer: (g, f) => (f['cokgen-yp'] ? { x: (G * (g['p'] ?? 0) + G) / 2, y: Y * (g['yp'] ?? 0) } : null),
+    tasi: (n) => ({ yp: n.y / Y }),
+  },
+];
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'olasilik',
@@ -72,6 +92,7 @@ export default konuTanimla({
     { id: 'duy', min: 0.5, max: 0.95, adim: 0.05, varsayilan: 0.9 },
     { id: 'yp', min: 0.05, max: 0.3, adim: 0.05, varsayilan: 0.1 },
   ],
+  aletler: olasilikAletleri,
   uret,
   defter: {
     hesapla: (g) => {

@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import type { Uretim } from './konu.ts';
+import type { Girdi, Uretim } from './konu.ts';
 
 // Harita boyama: Avustralya'nın yedi bölgesi, komşu bölgeler aynı renge boyanamaz.
 // Geri izleme bölgeleri verilen sırayla dener, her bölgeye ilk uyan rengi verir; hiçbir renk uymazsa
@@ -61,6 +61,40 @@ const girdiOf = (g: Readonly<Record<string, number>>) => ({
   sira: Math.min(SIRALAR.length, Math.max(1, Math.round(g['sira'] ?? 1))),
 });
 
+// Boyama sırası da girdidir: s0 … s6, sıradaki bölgelerin numaraları. Sahnede bir bölgeye dokununca o bölge
+// sıranın başına geçer. Hazır sıra girdisi değişince sıra o hazır sıradan yeniden dolar. Sıra girdileri eksik
+// ya da bir bölgeyi iki kez içeriyorsa, örneğin defterin yalnızca hazır sıra verdiği örneklerde, hazır sıra
+// kullanılır.
+export const siraGirdisi = (i: number) => `s${i}`;
+const hazirSira = (no: number) => SIRALAR[no - 1] ?? SIRALAR[0] ?? [];
+
+export function siraOf(g: Readonly<Record<string, number>>): Bolge[] {
+  const sira = BOLGELER.map((_, i) => BOLGELER[Math.round(g[siraGirdisi(i)] ?? -1)]);
+  const gecerli = sira.every((b) => b !== undefined) && new Set(sira).size === BOLGELER.length;
+  return gecerli ? (sira as Bolge[]) : [...hazirSira(girdiOf(g).sira)];
+}
+
+const siraYamasi = (sira: readonly Bolge[]) => Object.fromEntries(sira.map((b, i) => [siraGirdisi(i), BOLGELER.indexOf(b)]));
+
+export const kisitGirdileri = (): Girdi[] => [
+  { id: 'renk', min: 2, max: 4, adim: 1, varsayilan: 3 },
+  { id: 'sira', min: 1, max: SIRALAR.length, adim: 1, varsayilan: 1 },
+  ...hazirSira(1).map((b, i) => ({ id: siraGirdisi(i), min: 0, max: BOLGELER.length - 1, adim: 1, varsayilan: BOLGELER.indexOf(b), gizli: true })),
+];
+
+export function kisitUyarla(eski: Readonly<Record<string, number>>, yeni: Readonly<Record<string, number>>): Record<string, number> {
+  if (yeni['sira'] === eski['sira']) return { ...yeni };
+  return { ...yeni, ...siraYamasi(hazirSira(girdiOf(yeni).sira)) };
+}
+
+// Dokunulan bölge sıranın başına geçer, diğerlerinin sırası korunur.
+export function kisitBoya(hedef: string, _kalem: string, g: Readonly<Record<string, number>>): Record<string, number> {
+  const b = BOLGELER.find((x) => x === hedef);
+  if (!b) return {};
+  const sira = siraOf(g);
+  return siraYamasi([b, ...sira.filter((x) => x !== b)]);
+}
+
 // Bir olay dizisinin sonundaki atamayı ve sayıları çıkarır.
 function oynat(olaylar: readonly Olay[]) {
   const atama: Partial<Record<Bolge, number>> = {};
@@ -95,8 +129,8 @@ function yama(sira: readonly Bolge[], atama: Partial<Record<Bolge, number>>, o: 
 }
 
 export function kisitUret(girdi: Readonly<Record<string, number>>): Uretim {
-  const { renk, sira: siraNo } = girdiOf(girdi);
-  const sira = SIRALAR[siraNo - 1] ?? SIRALAR[0] ?? [];
+  const { renk } = girdiOf(girdi);
+  const sira = siraOf(girdi);
   const { olaylar, atama: sonuc } = geriIzle(renk, sira);
   const sayilar = (olay: readonly Olay[]) => {
     const { ataSayisi, geriSayisi } = oynat(olay);
@@ -131,8 +165,8 @@ export function kisitUret(girdi: Readonly<Record<string, number>>): Uretim {
 }
 
 // Defterle karşılaştırma: atama sayısı, geri dönüş sayısı ve çözüm bulunup bulunmadığı.
-export function kisitOzeti(renk: number, sira: number): number[] {
-  const { olaylar, atama } = geriIzle(renk, SIRALAR[sira - 1] ?? []);
+export function kisitOzeti(renk: number, sira: readonly Bolge[]): number[] {
+  const { olaylar, atama } = geriIzle(renk, sira);
   const { ataSayisi, geriSayisi } = oynat(olaylar);
   return [ataSayisi, geriSayisi, atama ? 1 : 0];
 }

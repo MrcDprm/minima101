@@ -17,7 +17,11 @@ adimlar:
   yol:
     baslik: "En ucuz yol, daha az emekle"
     kisa: "Yol"
-    metin: "Yolun maliyeti {maliyet}, uniform cost ile aynı. Ama A* yalnızca {acilan} hücre açtı. Tahmin aramaya yön verdi."
+    metin: "Yolun maliyeti {maliyet}, uniform cost ile aynı. A* {acilan} hücre açtı; tahmin aramayı hedefe doğru yönlendirdi."
+  yolyok:
+    baslik: "Hedefe yol yok"
+    kisa: "Yol yok"
+    metin: "Duvarlar hedefi kapatıyor. Arama başlangıçtan ulaşılabilen {acilan} hücrenin hepsini açtı ve sınır boşaldı, yani hedefe giden bir yol yok. Düz yol kalemiyle bir duvarı kaldırınca arama yeniden yapılır."
   ozet:
     baslik: "Neden önemli"
     kisa: "Özet"
@@ -28,8 +32,8 @@ hesap:
   - "yol maliyeti = {maliyet}, {yolUzunlugu} adım"
 girdiler:
   harita:
-    etiket: "Harita"
-    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+    etiket: "Hazır harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan. Seçince sahnede çizdiğin labirent bu haritayla değişir."
 cozumluSoru:
   soru: "Bir hücrede g = 7 ve h = 5, ötekinde g = 9 ve h = 2. A* hangisini önce açar?"
   adimlar:

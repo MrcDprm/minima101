@@ -61,6 +61,34 @@ function sigdir(e: Etiket): Etiket {
   return sonuc;
 }
 
+// Etiketin kapladığı kutu; çakışma testi de aynı ölçüyü kullanır.
+export function etiketKutusu(e: Etiket) {
+  const genislik = etiketGenisligi(e.metin, e.boy);
+  const x = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - genislik : e.x - genislik / 2;
+  return { x, y: e.y - e.boy, width: genislik, height: e.boy * 1.3 };
+}
+
+const biniyor = (a: Etiket, b: Etiket) => {
+  const [p, q] = [etiketKutusu(a), etiketKutusu(b)];
+  return p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
+};
+
+// Kullanıcı parçaları istediği yere sürükleyebildiği için iki etiket aynı yere düşebilir, örneğin aynı yöne
+// bakan iki okun ucunda. Sonra gelen etiket, öncekilere binmeyen en yakın yere, önce yukarı ya da aşağı,
+// sonra yana kayar; pencerenin içinde kalır.
+function ayir(etiketler: readonly Etiket[]): Etiket[] {
+  const yerlesen: Etiket[] = [];
+  for (const e of etiketler) {
+    const s = e.boy * 1.35;
+    const adaylar = [[0, 0], [0, -s], [0, s], [0, -2 * s], [0, 2 * s], [-3 * e.boy, 0], [3 * e.boy, 0], [0, -3 * s], [0, 3 * s]] as const;
+    const bos = adaylar
+      .map(([dx, dy]) => sigdir({ ...e, x: e.x + dx, y: e.y + dy }))
+      .find((a) => !yerlesen.some((b) => biniyor(a, b)));
+    yerlesen.push(bos ?? e);
+  }
+  return yerlesen;
+}
+
 // Bir karedeki çizilecek her şeyin sahnedeki yeri. Sahne de çakışma testi de bunu kullanır.
 export function duzlemYerlesimi(
   d: DuzlemTanimi,
@@ -139,7 +167,7 @@ export function duzlemYerlesimi(
     if (metin) etiketlerOut.push({ id, metin, boy, x: px(o, sayi(e['x'])), y: py(o, sayi(e['y'])) + boy * 0.35, hiza: 'middle' });
   }
 
-  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, etiketler: etiketlerOut.map(sigdir) };
+  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, etiketler: ayir(etiketlerOut.map(sigdir)) };
 }
 
 interface Props {

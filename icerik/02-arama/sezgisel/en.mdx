@@ -17,7 +17,11 @@ adimlar:
   yol:
     baslik: "Fast but possibly expensive"
     kisa: "Path"
-    metin: "The path is {yolUzunlugu} steps and costs {maliyet}. Greedy search did not hesitate to walk through mud, because it never counts the cost of getting here. It opened only {acilan} cells."
+    metin: "The path is {yolUzunlugu} steps and costs {maliyet}. Greedy search never counts the cost of getting here, so the path it finds may be neither the shortest nor the cheapest. It opened {acilan} cells."
+  yolyok:
+    baslik: "No path to the goal"
+    kisa: "No path"
+    metin: "Walls close off the goal. The search opened all {acilan} cells reachable from the start and the frontier ran empty, so no path leads to the goal. Remove a wall with the Path pen and the search runs again."
   ozet:
     baslik: "Why it matters"
     kisa: "Summary"
@@ -28,8 +32,8 @@ hesap:
   - "path cost = {maliyet}"
 girdiler:
   harita:
-    etiket: "Map"
-    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+    etiket: "Ready-made map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field. Picking one replaces the maze you drew in the scene."
 cozumluSoru:
   soru: "If the goal is (6, 11), what is the Manhattan distance of cell (2, 5)?"
   adimlar:

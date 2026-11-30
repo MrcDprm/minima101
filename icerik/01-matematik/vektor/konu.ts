@@ -1,5 +1,5 @@
 import type { Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, okAleti, type Uretim } from '@/lib/konu.ts';
 
 // Bir sabahın iki ölçümü bir vektör olur: x sıcaklık, y yağış.
 export const uzunluk = (x: number, y: number): number => Math.hypot(x, y);
@@ -34,6 +34,8 @@ export default konuTanimla({
     { id: 'x', min: 0, max: 8, adim: 0.5, varsayilan: 6 },
     { id: 'y', min: -1, max: 4.5, adim: 0.5, varsayilan: 3 },
   ],
+  // Vektörün ucu: önce nokta, sonra ok olarak çizilir; tutulup düzlemde gezdirilir.
+  aletler: [okAleti('v', ['nokta-v', 'ok-v'], 'x', 'y')],
   uret,
   defter: { hesapla: (g) => uzunluk(g['x'] ?? 6, g['y'] ?? 3) },
   kod: {

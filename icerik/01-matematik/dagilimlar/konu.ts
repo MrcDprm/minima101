@@ -1,5 +1,6 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { ALAN } from '@/components/sahneler/GrafikSahnesi.tsx';
+import { esitMi, konuTanimla, type Alet, type Uretim } from '@/lib/konu.ts';
 
 // k zarın toplamının kesin dağılımı: her yeni zar, eski dağılımı altı yüzle evriştirir.
 // Dizinin i. elemanı, toplamın k + i olma olasılığıdır.
@@ -61,6 +62,25 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   return { timeline: { initial: { deger: deger(1) }, steps } };
 }
 
+// Para adımında yazı ve tura çubuklarının tepesi çekilir; ikisi de p'yi değiştirir, çünkü toplamları 1'dir.
+// Bu adımda eksen 0 ile 1 arasında, yükseklik ölçeği 1,15'tir.
+const PARA_UST = 1.15;
+const cubukX = (x: number) => ALAN.x + ((x + 0.5) / 2) * ALAN.genislik;
+const cubukY = (h: number) => ALAN.y + ALAN.yukseklik - (h / PARA_UST) * ALAN.yukseklik;
+const yukseklik = (y: number) => ((ALAN.y + ALAN.yukseklik - y) / ALAN.yukseklik) * PARA_UST;
+const paraAletleri: readonly Alet[] = [0, 1].map((i) => ({
+  id: i === 0 ? 'yazi' : 'tura',
+  girdiler: ['p'],
+  yon: 'y' as const,
+  yer: (g, frame) => {
+    const h = i === 0 ? (g['p'] ?? 0.5) : 1 - (g['p'] ?? 0.5);
+    const c = frame[`cubuk-${i}`];
+    if (frame['grafik']?.['xMax'] !== 1 || typeof c?.['h'] !== 'number' || !esitMi(c['h'], h)) return null;
+    return { x: cubukX(i), y: cubukY(h) };
+  },
+  tasi: (n) => ({ p: i === 0 ? yukseklik(n.y) : 1 - yukseklik(n.y) }),
+}));
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'dagilimlar',
@@ -72,6 +92,7 @@ export default konuTanimla({
     { id: 'k', min: 3, max: 8, adim: 1, varsayilan: 4 },
     { id: 'p', min: 0.05, max: 0.95, adim: 0.05, varsayilan: 0.5 },
   ],
+  aletler: paraAletleri,
   uret,
   defter: { hesapla: (g) => [...zarDagilimi(Math.round(g['k'] ?? 4)), entropi(g['p'] ?? 0.5)] },
   kod: {

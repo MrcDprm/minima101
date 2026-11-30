@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, okAleti, type Uretim } from '@/lib/konu.ts';
 
 // Küçük bir ev çizimi: dönüşümün neyi büktüğü bir şeklin üzerinde görünsün diye.
 export const EV: readonly (readonly [number, number])[] = [
@@ -66,6 +66,8 @@ export default konuTanimla({
     { id: 'c', min: -1, max: 1.1, adim: 0.1, varsayilan: 0 },
     { id: 'd', min: -1, max: 1.1, adim: 0.1, varsayilan: 1 },
   ],
+  // Birim vektörlerin dönüşmüş uçları matrisin sütunlarıdır: î'nün ucu (a, c), ĵ'nin ucu (b, d).
+  aletler: [okAleti('i', ['ok-i'], 'a', 'c'), okAleti('j', ['ok-j'], 'b', 'd')],
   uret,
   defter: {
     hesapla: (g) => {

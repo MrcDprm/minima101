@@ -1,4 +1,4 @@
-import { kisitOzeti, kisitUret } from '@/lib/kisit.ts';
+import { kisitBoya, kisitGirdileri, kisitOzeti, kisitUret, kisitUyarla, siraOf } from '@/lib/kisit.ts';
 import { konuTanimla } from '@/lib/konu.ts';
 
 export default konuTanimla({
@@ -8,12 +8,13 @@ export default konuTanimla({
   sahne: { tur: 'harita' },
   onKosul: ["arama/dfs"],
   ilgili: ["arama/arama-problemi", "arama/alfa-beta"],
-  girdiler: [
-    { id: 'renk', min: 2, max: 4, adim: 1, varsayilan: 3 },
-    { id: 'sira', min: 1, max: 2, adim: 1, varsayilan: 1 },
-  ],
+  // Bölgeye dokununca o bölge boyama sırasının başına geçer; tek kalem olduğu için kalem seçilmez.
+  girdiler: kisitGirdileri(),
+  kalemler: ['basa'],
+  boya: kisitBoya,
+  uyarla: kisitUyarla,
   uret: kisitUret,
-  defter: { hesapla: (g) => kisitOzeti(Math.round(g['renk'] ?? 3), Math.round(g['sira'] ?? 1)) },
+  defter: { hesapla: (g) => kisitOzeti(Math.round(g['renk'] ?? 3), siraOf(g)) },
   kod: {
     sifirdan: {
       kutuphane: 'Python',
