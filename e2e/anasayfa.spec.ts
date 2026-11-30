@@ -67,6 +67,55 @@ for (const adres of ['/', '/en']) {
   });
 }
 
+// Yaygın dizüstü ekranları, ör. yüzde 125 ölçekli 1920 × 1080 ekranda tarayıcının bıraktığı alan.
+// Bu boyutlarda bütün konular kaydırmadan görünür; daha alçak ya da dar ekranda kutucuklar açılır.
+const TAM_INDEKS = [[1536, 600], [1536, 630], [1536, 680], [1536, 730], [1440, 625], [1366, 625], [1366, 657], [1920, 600], [1920, 1080]];
+const KUTUCUK = [[1280, 650], [1440, 620], [1024, 768], [360, 640]];
+
+async function kutucuklarBinmiyor(page: Page): Promise<string[]> {
+  return page.locator('.pafta-kutular a').evaluateAll((els) =>
+    els
+      .filter((a) => {
+        // Kutunun değil yazının kendi sınırları: hücreden taşan sözcük de ölçülür.
+        const aralik = document.createRange();
+        aralik.selectNodeContents(a.querySelector('.pafta-adi')!);
+        const ad = aralik.getBoundingClientRect();
+        const kutu = a.getBoundingClientRect();
+        const digerleri = [...a.querySelectorAll('.pafta-no, .pafta-sayi')].map((e) => e.getBoundingClientRect());
+        const ust = digerleri.some((d) => d.left < ad.right && ad.left < d.right && d.top < ad.bottom && ad.top < d.bottom);
+        return ust || ad.right > kutu.right || ad.bottom > kutu.bottom;
+      })
+      .map((a) => a.textContent?.trim() ?? ''),
+  );
+}
+
+for (const adres of ['/', '/en']) {
+  test(`${adres} yaygın ekran boyutlarında ana sayfa sığıyor`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'masaustu', 'boyutlar elle veriliyor');
+    for (const [width, height] of TAM_INDEKS) {
+      await page.setViewportSize({ width, height });
+      await page.goto(adres);
+      const t = await tasma(page);
+      expect(t, `${width}x${height} kayma`).toEqual({ x: 0, y: 0 });
+      expect(await ekrandaMi(page, '.konu-akisi li'), `${width}x${height} ekran dışında kalan konular`).toEqual([]);
+    }
+    for (const [width, height] of KUTUCUK) {
+      await page.setViewportSize({ width, height });
+      await page.goto(adres);
+      await expect(page.locator('.pafta-kutular'), `${width}x${height} kutucuk`).toBeVisible();
+      expect(await ekrandaMi(page, '.pafta-kutular li'), `${width}x${height} ekran dışında kalan kutucuklar`).toEqual([]);
+      expect(await kutucuklarBinmiyor(page), `${width}x${height} üst üste binen kutucuk yazıları`).toEqual([]);
+      expect((await tasma(page)).y, `${width}x${height} kayma`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('telefonda kutucuk yazıları üst üste binmez', async ({ page }, info) => {
+  test.skip(info.project.name !== 'telefon', 'yalnızca telefon');
+  await page.goto('/');
+  expect(await kutucuklarBinmiyor(page)).toEqual([]);
+});
+
 test('hazır bir konuya tıklanınca konu sayfası açılır', async ({ page }, info) => {
   await page.goto('/');
   if (info.project.name === 'telefon') await page.locator('.pafta-kutular a').first().click();
