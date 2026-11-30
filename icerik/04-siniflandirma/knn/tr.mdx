@@ -1,0 +1,99 @@
+---
+baslik: "kNN algoritması nedir, en yakın komşular nasıl oy verir"
+terim: "k-nearest neighbours"
+karsilik: "k en yakın komşu"
+tanim: "Yeni bir örneği, ona en yakın k eğitim örneğinin çoğunluk sınıfına atayan yöntem. Ayrıca bir model öğrenmez, örnekleri saklar."
+zorluk: kolay
+sure: 7
+adimlar:
+  gunler:
+    baslik: "İki özellik, iki sınıf"
+    kisa: "Günler"
+    metin: "Artık her günün iki özelliği var: yatayda sıcaklık, dikeyde güneşli saat. Kırmızı daireler dondurmanın tükendiği, mavi kareler tükenmediği günler."
+  sorgu:
+    baslik: "Yeni bir gün"
+    kisa: "Sorgu"
+    metin: "Yarın {qx} derece ve {qy} saat güneş bekleniyor. Boş daire bu gün. Dondurma tükenecek mi?"
+  komsular:
+    baslik: "En yakın {k} gün"
+    kisa: "Komşular"
+    metin: "kNN eğitim günlerinin hepsine olan uzaklığı ölçer ve en yakın {k} günü seçer. Çizgiler bu komşulara gidiyor; en uzak komşu {uzak} birim ötede."
+  oy-bir:
+    baslik: "Oylama: tükenir"
+    kisa: "Oy"
+    metin: "{k} komşunun {oy} tanesinde dondurma tükenmiş, {karsi} tanesinde tükenmemiş. Çoğunluk tükendi diyor; yeni gün kırmızı daire oldu."
+  oy-sifir:
+    baslik: "Oylama: tükenmez"
+    kisa: "Oy"
+    metin: "{k} komşunun {oy} tanesinde dondurma tükenmiş, {karsi} tanesinde tükenmemiş. Çoğunluk tükenmedi diyor; yeni gün mavi kare oldu."
+  k1:
+    baslik: "k = 1 ile bölgeler"
+    kisa: "k = 1"
+    metin: "Grafiğin her noktası aynı yolla sınıflandırılırsa karar bölgeleri ortaya çıkar. k = 1 iken her nokta en yakın tek günün sınıfını alır: sınır girintili çıkıntılıdır, tek bir aykırı gün kendi adacığını kurar."
+  bolge:
+    baslik: "k = {k} ile bölgeler"
+    kisa: "k = {k}"
+    metin: "Senin k değerinle bölgeler böyle. k büyüdükçe sınır yumuşar ve aykırı günlerin etkisi azalır; çok büyük k ise her yeri çoğunluk sınıfına boyar. k'yı Dene sekmesinden değiştir."
+  olcek:
+    baslik: "Ölçek sorunu"
+    kisa: "Ölçek"
+    metin: "Uzaklık iki özelliğin kendi birimleriyle ölçülüyor: 1 derece ile 1 saat aynı sayılıyor. Bir özelliğin birimi çok büyükse uzaklığı o belirler. Bu yüzden kNN'den önce özellikler genelde aynı ölçeğe getirilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "kNN eğitimde hiçbir şey hesaplamaz, bütün işi tahminde yapar. Öneri sistemlerinde benzer kullanıcıyı bulmak ve görüntü aramada en yakın resmi getirmek aynı fikre dayanır. Veri büyüdükçe her tahmin yavaşlar."
+hesap:
+  - "uzaklık = √((x − x₀)² + (y − y₀)²)"
+  - "{k} komşu: {oy} tükendi, {karsi} tükenmedi"
+girdiler:
+  k:
+    etiket: "Komşu sayısı, k"
+    ipucu: "1 ile 16 arasında. Tek sayı seçmek eşitliği önler."
+  qx:
+    etiket: "Yeni günün sıcaklığı"
+    ipucu: "9 ile 35 arasında. Sahnede boş daireyi sürükleyerek de değişir."
+  qy:
+    etiket: "Yeni günün güneşli saati"
+    ipucu: "0,5 ile 11,5 arasında. Sahnede boş daireyi sürükleyerek de değişir."
+uyarilar:
+  cift: "k çift sayı: oylar eşit çıkabilir. Eşitlikte en yakın komşunun sınıfı seçiliyor."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "güneşli saat"
+dene: "Yeni günü ve 16 günün her birini sürükleyebilirsin; komşular, oy ve karar bölgeleri hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Yeni günün en yakın 5 komşusunun uzaklıkları ve sınıfları: 1,0 tükendi, 1,5 tükenmedi, 2,0 tükendi, 2,2 tükenmedi, 3,1 tükendi. k = 3 ve k = 5 için karar nedir?"
+  adimlar:
+    - "k = 3: en yakın üç gün tükendi, tükenmedi, tükendi. 2'ye 1, tükenir."
+    - "k = 5: tükendi 3, tükenmedi 2. Yine tükenir."
+  cevap: "İki k değerinde de karar tükenir."
+sorular:
+  - soru: "kNN eğitim sırasında ne yapar?"
+    secenekler:
+      - "Ağırlıkları gradyan inişiyle öğrenir"
+      - "Eğitim örneklerini saklar"
+      - "Bir karar ağacı kurar"
+    dogru: 1
+    aciklama: "kNN tembel bir yöntemdir: bütün hesap tahmin anında, saklanan örneklerle yapılır."
+  - soru: "k = 1 iken karar sınırı genelde nasıldır?"
+    secenekler:
+      - "Düz bir çizgi"
+      - "Girintili çıkıntılı, aykırı noktalara duyarlı"
+      - "Hiç sınır yoktur"
+    dogru: 1
+    aciklama: "Her nokta tek bir komşuya bakar; tek bir aykırı gün bile çevresini kendi sınıfına boyar."
+  - soru: "Özelliklerden biri metre, öteki kilometre cinsindense ne olur?"
+    secenekler:
+      - "Uzaklığı neredeyse yalnızca metre cinsinden olan özellik belirler"
+      - "Hiçbir şey değişmez"
+      - "kNN çalışmaz"
+    dogru: 0
+    aciklama: "Sayıları büyük olan özellik uzaklığa hakim olur; bu yüzden özellikler aynı ölçeğe getirilir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.2.3"
+    baslik: "The Classification Setting"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.7.1"
+    baslik: "Nearest neighbor models"
+---

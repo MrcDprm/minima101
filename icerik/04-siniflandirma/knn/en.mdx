@@ -1,0 +1,99 @@
+---
+baslik: "What the kNN algorithm is and how the nearest neighbours vote"
+terim: "k-nearest neighbours"
+karsilik: "k-nearest neighbours"
+tanim: "A method that gives a new example the majority class of its k nearest training examples. It does not learn a separate model; it keeps the examples."
+zorluk: kolay
+sure: 7
+adimlar:
+  gunler:
+    baslik: "Two features, two classes"
+    kisa: "Days"
+    metin: "Each day now has two features: temperature across, sunny hours up. The red circles are days when the ice cream sold out, the blue squares days when it did not."
+  sorgu:
+    baslik: "A new day"
+    kisa: "Query"
+    metin: "Tomorrow is expected to be {qx} degrees with {qy} hours of sun. The hollow circle is this day. Will the ice cream sell out?"
+  komsular:
+    baslik: "The nearest {k} days"
+    kisa: "Neighbours"
+    metin: "kNN measures the distance to every training day and picks the nearest {k}. The lines go to these neighbours; the farthest one is {uzak} units away."
+  oy-bir:
+    baslik: "The vote: sold out"
+    kisa: "Vote"
+    metin: "Of the {k} neighbours, {oy} sold out and {karsi} did not. The majority says sold out; the new day became a red circle."
+  oy-sifir:
+    baslik: "The vote: not sold out"
+    kisa: "Vote"
+    metin: "Of the {k} neighbours, {oy} sold out and {karsi} did not. The majority says not sold out; the new day became a blue square."
+  k1:
+    baslik: "Regions with k = 1"
+    kisa: "k = 1"
+    metin: "Classifying every point of the chart the same way reveals the decision regions. With k = 1 each point takes the class of its single nearest day: the boundary is jagged, and one odd day builds its own little island."
+  bolge:
+    baslik: "Regions with k = {k}"
+    kisa: "k = {k}"
+    metin: "These are the regions with your k. As k grows the boundary smooths and odd days matter less; a very large k paints everything the majority class. Change k in the Try tab."
+  olcek:
+    baslik: "The scale problem"
+    kisa: "Scale"
+    metin: "Distance is measured in each feature's own unit: 1 degree counts the same as 1 hour. If one feature's unit is much larger, it decides the distance. That is why features are usually brought to the same scale before kNN."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "kNN computes nothing in training and does all its work at prediction time. Finding similar users in recommenders and fetching the closest picture in image search rest on the same idea. As data grows, every prediction gets slower."
+hesap:
+  - "distance = √((x − x₀)² + (y − y₀)²)"
+  - "{k} neighbours: {oy} sold out, {karsi} did not"
+girdiler:
+  k:
+    etiket: "Number of neighbours, k"
+    ipucu: "Between 1 and 16. An odd number avoids ties."
+  qx:
+    etiket: "The new day's temperature"
+    ipucu: "Between 9 and 35. It also changes when you drag the hollow circle in the scene."
+  qy:
+    etiket: "The new day's sunny hours"
+    ipucu: "Between 0.5 and 11.5. It also changes when you drag the hollow circle in the scene."
+uyarilar:
+  cift: "k is even: the votes can tie. In a tie the nearest neighbour's class is chosen."
+etiketler:
+  x: "temperature, degrees"
+  y: "sunny hours"
+dene: "You can drag the new day and each of the 16 days; the neighbours, the vote and the decision regions are recomputed at once."
+cozumluSoru:
+  soru: "The distances and classes of the new day's 5 nearest neighbours are: 1.0 sold out, 1.5 not, 2.0 sold out, 2.2 not, 3.1 sold out. What is the decision for k = 3 and k = 5?"
+  adimlar:
+    - "k = 3: the nearest three are sold out, not, sold out. 2 to 1, sold out."
+    - "k = 5: sold out 3, not 2. Sold out again."
+  cevap: "For both values of k the decision is sold out."
+sorular:
+  - soru: "What does kNN do during training?"
+    secenekler:
+      - "It learns weights with gradient descent"
+      - "It keeps the training examples"
+      - "It builds a decision tree"
+    dogru: 1
+    aciklama: "kNN is a lazy method: all computation happens at prediction time, with the stored examples."
+  - soru: "What does the decision boundary usually look like with k = 1?"
+    secenekler:
+      - "A straight line"
+      - "Jagged and sensitive to odd points"
+      - "There is no boundary"
+    dogru: 1
+    aciklama: "Each point looks at a single neighbour; even one odd day paints its surroundings its own class."
+  - soru: "What happens if one feature is in metres and the other in kilometres?"
+    secenekler:
+      - "The feature in metres almost alone decides the distance"
+      - "Nothing changes"
+      - "kNN stops working"
+    dogru: 0
+    aciklama: "The feature with larger numbers dominates the distance; that is why features are brought to the same scale."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.2.3"
+    baslik: "The Classification Setting"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.7.1"
+    baslik: "Nearest neighbor models"
+---

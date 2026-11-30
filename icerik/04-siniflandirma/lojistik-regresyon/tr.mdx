@@ -1,0 +1,104 @@
+---
+baslik: "Lojistik regresyon nedir, olasılık nasıl tahmin edilir"
+terim: "Logistic regression"
+karsilik: "Lojistik regresyon"
+tanim: "Doğrusal bir puanı sigmoid fonksiyonundan geçirip 0 ile 1 arasında bir olasılığa çeviren sınıflandırma modeli: p = σ(w · x + b)."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Tükendi mi, tükenmedi mi"
+    kisa: "Günler"
+    metin: "Dondurmacının 16 günü. Kırmızı daireler dondurmanın akşama kadar tükendiği günler, en üstte, 1. Mavi kareler tükenmediği günler, en altta, 0. Artık bir sayı değil, bir sınıf tahmin edeceğiz."
+  dogru:
+    baslik: "Düz doğru neden olmaz"
+    kisa: "Doğru"
+    metin: "Bu 0 ve 1'lere en küçük kareler doğrusu çizilebilir: tahmin = {linW} · sıcaklık + {linB}. Ama doğru bir yerde 1'i aşar, bir yerde 0'ın altına iner; olasılık ise hep 0 ile 1 arasında kalmalı."
+  sigmoid:
+    baslik: "Sigmoid eğrisi"
+    kisa: "Sigmoid"
+    metin: "Önce doğrusal bir puan hesaplanır: z = w · x + b. Sonra sigmoid, σ(z) = 1 / (1 + e⁻ᶻ), her sayıyı 0 ile 1 arasına sıkıştırır. Siyah eğri w = {w}, b = {b} ile çiziliyor."
+  olasilik:
+    baslik: "Bir günün olasılığı"
+    kisa: "Olasılık"
+    metin: "{qx} derecelik bir gün için puan z = {z}, olasılık p = σ(z) = {p}. Model bu günde dondurmanın tükenme olasılığını böyle verir."
+  esik:
+    baslik: "Eşik ve karar"
+    kisa: "Eşik"
+    metin: "Olasılıktan karara geçmek için bir eşik seçilir, burada {esik}. p eşiğe eşit ya da büyükse model tükenir der, küçükse tükenmez der. Kırmızı çizgiyi yukarı aşağı çekip eşiği değiştirebilirsin."
+  sinir:
+    baslik: "Karar sınırı"
+    kisa: "Sınır"
+    metin: "Olasılığın eşiğe eşit olduğu sıcaklık {xs} derece. Bu sınırın sağındaki her gün için model tükenir, solundaki her gün için tükenmez der."
+  sinir-yok:
+    baslik: "Karar sınırı grafikte değil"
+    kisa: "Sınır"
+    metin: "Olasılığın eşiğe eşit olduğu sıcaklık {xs} derece, grafiğin dışında. Bu ayarlarla grafikteki bütün günler için model aynı kararı veriyor."
+  ogrenilen:
+    baslik: "Öğrenilen eğri"
+    kisa: "Öğrenilen"
+    metin: "Mavi eğri veriden öğrenilen lojistik regresyon: w = {ogrW}, b = {ogrB}. Nasıl öğrenildiğini bir sonraki konu, ikili çapraz entropi, anlatıyor."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Lojistik regresyon kredi onayı, hastalık riski ve tıklama tahmininde hala ilk denenen modeldir, çünkü olasılık verir ve ağırlıkları yorumlanabilir. Sinir ağlarının son katmanı da çoğu zaman aynı sigmoid hesabını yapar."
+hesap:
+  - "z = w · x + b = {w} · {qx} + ({b}) = {z}"
+  - "p = σ(z) = 1 / (1 + e⁻ᶻ) = {p}"
+  - "karar sınırı: x = (ln(eşik / (1 − eşik)) − b) / w = {xs}"
+girdiler:
+  w:
+    etiket: "Ağırlık, w"
+    ipucu: "0,05 ile 3 arasında. Sahnede eğrinin 0,75 hizasındaki halkayı ortaya yaklaştırınca eğri dikleşir."
+  b:
+    etiket: "Sabit, b"
+    ipucu: "−60 ile 10 arasında. Sahnede eğrinin ortasındaki halkayı sağa sola çekince değişir."
+  esik:
+    etiket: "Karar eşiği"
+    ipucu: "0,1 ile 0,9 arasında."
+  qx:
+    etiket: "Olasılığı gösterilen günün sıcaklığı"
+    ipucu: "9 ile 35 arasında."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "tükenme olasılığı"
+  dogru: "düz doğru"
+  p: "p = {p}"
+dene: "Eğrinin ortasındaki ve 0,75 hizasındaki halkaları, eşik çizgisini, olasılığı gösterilen günü ve 16 günün her birini yatayda sürükleyebilirsin."
+cozumluSoru:
+  soru: "Bir modelde w = 0,4 ve b = −10. 30 derecelik bir günde tükenme olasılığı kaçtır, eşik 0,5 ise karar nedir?"
+  adimlar:
+    - "Puan z = 0,4 · 30 − 10 = 2."
+    - "p = 1 / (1 + e⁻²) ≈ 1 / (1 + 0,135) ≈ 0,88."
+    - "0,88 eşikten büyük, karar tükenir."
+  cevap: "Olasılık yaklaşık 0,88; model dondurmanın tükeneceğini söyler."
+sorular:
+  - soru: "Sigmoid fonksiyonu hangi aralıkta değer verir?"
+    secenekler:
+      - "0 ile 1 arasında"
+      - "−1 ile 1 arasında"
+      - "Bütün sayılar"
+    dogru: 0
+    aciklama: "σ(z) = 1 / (1 + e⁻ᶻ) her z için 0 ile 1 arasındadır; bu yüzden olasılık olarak okunur."
+  - soru: "z = 0 iken olasılık kaçtır?"
+    secenekler:
+      - "0"
+      - "0,5"
+      - "1"
+    dogru: 1
+    aciklama: "σ(0) = 1 / (1 + 1) = 0,5. Eşik 0,5 ise karar sınırı z = 0 olan yerdir."
+  - soru: "Eşik 0,5'ten 0,8'e çıkarılırsa ne olur?"
+    secenekler:
+      - "Model daha çok günde tükenir der"
+      - "Model daha az günde tükenir der"
+      - "Hiçbir şey değişmez"
+    dogru: 1
+    aciklama: "Tükenir demek için daha yüksek bir olasılık gerekir; karar sınırı sağa kayar."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.3"
+    baslik: "Logistic Regression"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.4"
+    baslik: "Example 2: binary classification"
+---
