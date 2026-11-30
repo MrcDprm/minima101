@@ -272,14 +272,15 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
           </text>
         </g>
       ))}
+      {/* Eksen adları da sahnenin değerleriyle doldurulur, örneğin z = (sıcaklık − m)² içindeki m. */}
       {etiketler['x'] && (
         <text x={o.alan.x + o.alan.genislik} y={tabanY + 38} textAnchor="end" className={`sahne-etiketi${ek}`}>
-          {etiketler['x']}
+          {doldur(etiketler['x'], degerler, dil)}
         </text>
       )}
       {etiketler['y'] && (
         <text x={o.alan.x + 8} y={o.alan.y - 8} className={`sahne-etiketi${ek}`}>
-          {etiketler['y']}
+          {doldur(etiketler['y'], degerler, dil)}
         </text>
       )}
 

@@ -1,0 +1,107 @@
+---
+baslik: "Topluluk yöntemleri nedir, torbalama ve rastgele orman nasıl çalışır"
+terim: "Ensemble methods, bagging, random forest"
+karsilik: "Topluluk yöntemleri"
+tanim: "Birçok modeli ayrı ayrı eğitip kararlarını oylamayla birleştiren yöntemler. Tek bir modelin oynaklığını azaltır."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Aynı 16 gün"
+    kisa: "Günler"
+    metin: "Kırmızı daireler dondurmanın tükendiği, mavi kareler tükenmediği günler. Karar ağacı konusundaki gibi, ama bu sefer tek bir ağaç yerine birçok ağaç kuracağız."
+  tek:
+    baslik: "Tek bir derin ağaç"
+    kisa: "Tek ağaç"
+    metin: "Derinliği {derinlik} olan tek bir ağacın bölgeleri. Eğitim günlerinin {tekDog} kadarını doğru sınıflıyor ama tek bir günü biraz kaydırınca bölgeler büyük ölçüde değişebilir. Tek ağaç oynaktır."
+  orneklem:
+    baslik: "Bootstrap örneklemi"
+    kisa: "Örneklem"
+    metin: "16 günden, yerine koyarak 16 kez çekiliyor: aynı gün birkaç kez gelebilir. Bu örneklemde {essiz} farklı gün var, {eksik} gün hiç çekilmedi ve soluk görünüyor."
+  ilk-agac:
+    baslik: "Örneklemden bir ağaç"
+    kisa: "İlk ağaç"
+    metin: "Bu örneklemle kurulan ağacın bölgeleri. Her örneklem farklı olduğu için her ağaç biraz farklı çıkar; her biri başka günlere fazla uymuştur."
+  orman:
+    baslik: "{agac} ağacın oyu"
+    kisa: "Orman"
+    metin: "{agac} örneklemle {agac} ağaç kuruldu. Grafiğin her noktası için ağaçlar oy veriyor, çoğunluk kazanıyor. Topluluğun eğitim doğruluğu {ormanDog}. Ağaçların ayrı ayrı yaptığı hatalar oylamada birbirini götürür."
+  sorgu-bir:
+    baslik: "Yeni gün: tükenir"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. {agac} ağacın {oy} tanesi tükenir diyor; karar tükenir."
+  sorgu-sifir:
+    baslik: "Yeni gün: tükenmez"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. {agac} ağacın yalnızca {oy} tanesi tükenir diyor; karar tükenmez."
+  artirma:
+    baslik: "Rastgele orman ve artırma"
+    kisa: "Artırma"
+    metin: "Rastgele orman, torbalamaya bir adım ekler: her bölmede özelliklerin yalnızca rastgele bir kısmına bakılır ve ağaçlar birbirine daha az benzer. Gradyan artırma ise ağaçları sırayla kurar; her yeni ağaç, öncekilerin hatalarını düzeltmeye çalışır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Tablo verisinde rastgele orman ve gradyan artırma, XGBoost ve LightGBM gibi, bugün en sık kazanan yöntemlerdendir. Kalabalığın bilgeliği fikri: birbirinden bağımsız hata yapan birçok model, tek bir modelden daha güvenilirdir."
+hesap:
+  - "örneklem: {essiz} farklı gün, {eksik} gün dışarıda"
+  - "eğitim doğruluğu: tek ağaç {tekDog}, topluluk {ormanDog}"
+  - "yeni gün: {agac} ağacın {oy} tanesi tükenir diyor"
+girdiler:
+  agac:
+    etiket: "Ağaç sayısı"
+    ipucu: "1 ile 25 arasında. Tek sayı eşitliği önler."
+  derinlik:
+    etiket: "Her ağacın en çok derinliği"
+    ipucu: "1 ile 4 arasında."
+  tohum:
+    etiket: "Örneklem tohumu"
+    ipucu: "0 ile 20 arasında. Her tohum başka örneklemler çeker."
+  qx:
+    etiket: "Yeni günün sıcaklığı"
+    ipucu: "9 ile 35 arasında. Sahnede yeni günü sürükleyerek de değişir."
+  qy:
+    etiket: "Yeni günün güneşli saati"
+    ipucu: "0,5 ile 11,5 arasında. Sahnede yeni günü sürükleyerek de değişir."
+uyarilar:
+  cift: "Ağaç sayısı çift: oylar eşit çıkabilir. Eşitlikte karar tükenir oluyor."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "güneşli saat"
+dene: "Ağaç sayısını, derinliği ve tohumu buradan değiştir; yeni günü ve 16 günü sahnede sürükle. Bölgeler hemen yeniden kurulur."
+cozumluSoru:
+  soru: "Beş ağaç yeni bir gün için sırayla tükenir, tükenmez, tükenir, tükenir, tükenmez diyor. Topluluğun kararı nedir? Ağaçlardan her biri yüzde 70 doğruysa ve hataları bağımsızsa, beşinin çoğunluğu en az yüzde kaç doğrudur?"
+  adimlar:
+    - "Tükenir 3 oy, tükenmez 2 oy: karar tükenir."
+    - "Çoğunluk doğru olsun diye en az 3 ağacın doğru olması gerekir."
+    - "Olasılık: 3, 4 ya da 5 ağacın doğru olması. 10 · 0,7³ · 0,3² + 5 · 0,7⁴ · 0,3 + 0,7⁵ ≈ 0,309 + 0,360 + 0,168."
+  cevap: "Karar tükenir. Çoğunluk yaklaşık yüzde 84 doğrudur; tek bir ağaçtan daha iyi."
+sorular:
+  - soru: "Bootstrap örnekleminde bir gün kaç kez bulunabilir?"
+    secenekler:
+      - "Yalnızca bir kez"
+      - "Hiç ya da birkaç kez"
+      - "Her zaman iki kez"
+    dogru: 1
+    aciklama: "Çekiliş yerine koyarak yapılır; bazı günler birkaç kez gelir, bazıları hiç gelmez."
+  - soru: "Topluluk yöntemleri neden tek bir ağaçtan daha kararlıdır?"
+    secenekler:
+      - "Her ağaç daha derindir"
+      - "Ağaçların farklı hataları oylamada birbirini götürür"
+      - "Veri artar"
+    dogru: 1
+    aciklama: "Hatalar birbirinden bağımsız oldukça çoğunluk oyu tek bir modelden daha az yanılır."
+  - soru: "Gradyan artırmayı torbalamadan ayıran nedir?"
+    secenekler:
+      - "Ağaçlar sırayla kurulur, her biri öncekilerin hatalarına odaklanır"
+      - "Tek bir ağaç kullanır"
+      - "Örneklem çekmez ama ağaçları paralel kurar"
+    dogru: 0
+    aciklama: "Torbalamada ağaçlar birbirinden habersiz kurulur; artırmada her ağaç bir öncekini düzeltir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "8.2.2"
+    baslik: "Random Forests"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "7.11"
+    baslik: "Bagging and Other Ensemble Methods"
+---

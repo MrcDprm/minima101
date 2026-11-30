@@ -1,0 +1,99 @@
+---
+baslik: "SVM nedir, destek vektör makinesi en geniş marjı nasıl bulur"
+terim: "Support vector machine"
+karsilik: "Destek vektör makinesi"
+tanim: "İki sınıfı ayıran doğrulardan, iki sınıfın en yakın örneklerine olan uzaklığı, yani marjı, en büyük olanı seçen sınıflandırıcı."
+zorluk: zor
+sure: 9
+adimlar:
+  gunler:
+    baslik: "Birçok ayıran doğru"
+    kisa: "Günler"
+    metin: "Kırmızı daireler dondurmanın tükendiği, mavi kareler tükenmediği günler. İki sınıfı ayırmaya çalışan sayısız doğru çizilebilir. SVM bunların içinden en güvenli olanı arar."
+  sinir:
+    baslik: "Karar sınırı"
+    kisa: "Sınır"
+    metin: "Kalın çizgi SVM'in karar sınırı. Bir tarafında kalan günler tükenir, öbür tarafındakiler tükenmez sayılır."
+  marj:
+    baslik: "Marj"
+    kisa: "Marj"
+    metin: "Kesik çizgiler marjın iki kenarı: karar sınırına paralel, iki yanında eşit uzaklıkta. SVM, sınırı bu şeridi olabildiğince geniş tutacak biçimde yerleştirir. Geniş marj, yeni günlerde daha az hata demektir."
+  destek:
+    baslik: "Destek vektörleri"
+    kisa: "Destek"
+    metin: "Sarı halkalı {destek} gün destek vektörleri: marjın kenarında, içinde ya da yanlış tarafta duranlar. Sınırı yalnızca bunlar belirler. Uzaktaki bir günü sürükle, sınır kıpırdamaz; bir destek vektörünü sürükle, sınır kayar."
+  yumusak:
+    baslik: "Yumuşak marj"
+    kisa: "Yumuşak"
+    metin: "Bu günler tek bir doğruyla kusursuz ayrılamayabilir. Yumuşak marjlı SVM bazı günlerin marjı ihlal etmesine izin verir ve her ihlal için ceza öder. Şu an {ihlal} gün yanlış tarafta."
+  sorgu-bir:
+    baslik: "Yeni gün: tükenir"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. Puanı {puan}, sıfırdan büyük ya da eşit: sınırın tükenir tarafında."
+  sorgu-sifir:
+    baslik: "Yeni gün: tükenmez"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. Puanı {puan}, sıfırdan küçük: sınırın tükenmez tarafında."
+  c-etkisi:
+    baslik: "C ne yapar"
+    kisa: "C"
+    metin: "C, ihlal cezasının ağırlığıdır; şimdi {C}. Büyük C ihlalleri pahalı yapar: marj daralır, model eğitim günlerine sıkı uyar. Küçük C geniş marja izin verir ve aykırı günlerden daha az etkilenir. C'yi Dene sekmesinden değiştir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "SVM, derin öğrenmeden önce metin ve görüntü sınıflandırmada en güçlü yöntemlerdendi ve az veriyle hala iyi çalışır. Asıl gücü, bir sonraki konudaki kernel hilesiyle eğri sınırlar çizebilmesidir."
+hesap:
+  - "puan = w₁ · u + w₂ · v + b, u ve v ölçeklenmiş özellikler"
+  - "amaç: λ/2 · |w|² + ortalama max(0, 1 − y · puan), λ = 1 / (n · C)"
+  - "destek vektörü {destek}, yanlış tarafta {ihlal}"
+girdiler:
+  C:
+    etiket: "Ceza katsayısı, C"
+    ipucu: "0,1 ile 10 arasında."
+  qx:
+    etiket: "Yeni günün sıcaklığı"
+    ipucu: "9 ile 35 arasında. Sahnede yeni günü sürükleyerek de değişir."
+  qy:
+    etiket: "Yeni günün güneşli saati"
+    ipucu: "0,5 ile 11,5 arasında. Sahnede yeni günü sürükleyerek de değişir."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "güneşli saat"
+dene: "C'yi buradan değiştir; günleri ve yeni günü sahnede sürükle. Sınır, marj ve destek vektörleri hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Bir SVM'in sınırı 2x + y − 10 = 0, marj kenarları 2x + y − 10 = ±1. Sınıfı +1 olan A = (4, 3) ve sınıfı −1 olan B = (3, 3) noktaları için marj koşulu sağlanıyor mu?"
+  adimlar:
+    - "A için puan 2 · 4 + 3 − 10 = 1. y · puan = 1: tam marj kenarında, destek vektörü."
+    - "B için puan 2 · 3 + 3 − 10 = −1. y · puan = (−1) · (−1) = 1: o da marj kenarında."
+    - "İkisinde de y · puan ≥ 1 olduğu için ihlal yok."
+  cevap: "Evet; ikisi de marjın kenarında duran destek vektörleri."
+sorular:
+  - soru: "SVM'in karar sınırını hangi örnekler belirler?"
+    secenekler:
+      - "Bütün örnekler eşit ölçüde"
+      - "Yalnızca destek vektörleri"
+      - "Sınırdan en uzak örnekler"
+    dogru: 1
+    aciklama: "Marjın kenarındaki ya da onu ihlal eden örnekler dışındakiler kaldırılsa sınır değişmez."
+  - soru: "C büyütülünce marja ne olur?"
+    secenekler:
+      - "Genişler"
+      - "Daralır"
+      - "Değişmez"
+    dogru: 1
+    aciklama: "İhlal cezası artınca model daha çok örneği doğru tarafa almak için marjı daraltır."
+  - soru: "SVM'in lojistik regresyondan farkı nedir?"
+    secenekler:
+      - "Olasılık değil, en geniş marjlı sınırı arar"
+      - "Hiç doğru çizmez"
+      - "Yalnızca tek özellikle çalışır"
+    dogru: 0
+    aciklama: "Lojistik regresyon bütün örneklerin olasılığını hesaba katar; SVM sınıra yakın örneklere odaklanır."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.1.3"
+    baslik: "The Maximal Margin Classifier"
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.2"
+    baslik: "Support Vector Classifiers"
+---

@@ -1,0 +1,95 @@
+---
+baslik: "What the kernel trick is and how a linear model draws a curved boundary"
+terim: "Kernel trick"
+karsilik: "Kernel trick"
+tanim: "Moving the data to a higher-dimensional space with new features and separating it linearly there; but without ever computing that space's coordinates, only with a similarity function between two examples."
+zorluk: zor
+sure: 8
+adimlar:
+  veri:
+    baslik: "Mild days"
+    kisa: "Data"
+    metin: "One feature: temperature. On very cold days nobody buys ice cream, and on very hot days few go out. The ice cream sells out only on mild days: red circles in the middle, blue squares at both ends."
+  ayrilmaz:
+    baslik: "One threshold is not enough"
+    kisa: "Inseparable"
+    metin: "A linear classifier puts a threshold on a single feature: one side sells out, the other does not. Even the best single threshold on this data gets {tekHata} days wrong."
+  kaldir:
+    baslik: "A new axis"
+    kisa: "Lift"
+    metin: "We add a second feature: z = (temperature − {m})². Each day rises onto the parabola. The days in the middle get a small z, those at the ends a large one."
+  ayir:
+    baslik: "Now one line is enough"
+    kisa: "Separate"
+    metin: "In this two-dimensional space the horizontal line at z = {esik} separates the classes: below sells out, above does not. The number of days on the wrong side is {hata}."
+  geri:
+    baslik: "Back to temperature"
+    kisa: "Back"
+    metin: "The horizontal line matches two thresholds on the temperature axis: between {sol} and {sag} degrees it sells out. A straight boundary in the new space became an interval in the old one."
+  geri-yok:
+    baslik: "Back to temperature"
+    kisa: "Back"
+    metin: "With these settings the line stays below every day, so no interval forms on the temperature axis. Try pulling the top of the parabola, m, to the middle of the sold-out days."
+  cekirdek:
+    baslik: "Where the trick is"
+    kisa: "Kernel"
+    metin: "In an SVM's computation, features only appear as the inner product of two examples. Instead of computing the new features one by one, a function that gives this inner product directly can be used: k(a, b) = ((a − m)(b − m))². That is the kernel function."
+  rbf:
+    baslik: "Infinite dimensions"
+    kisa: "RBF"
+    metin: "The most used kernel is RBF: k(a, b) = e^(−γ(a − b)²). It matches an infinite-dimensional space, yet its computation is a single exponential. So an SVM can draw boundaries of any shape, circles and little islands included."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "A linear model can solve a non-linear problem with the right features. A kernel adds those features unseen. Neural networks do the same job differently: hidden layers learn suitable features from the data themselves."
+hesap:
+  - "z = (x − {m})²"
+  - "z threshold {esik}: {sol} < x < {sag} sells out"
+  - "k(a, b) = ((a − m) · (b − m))²"
+girdiler:
+  m:
+    etiket: "Top of the parabola, m"
+    ipucu: "Between 16 and 32. After the lift step it also changes when you drag the ring in the scene left or right."
+uyarilar:
+  hatali: "With these settings the horizontal line cannot separate every day. Try pulling m to the middle of the sold-out days."
+etiketler:
+  x: "temperature, degrees"
+  y: "z = (temperature − {m})²"
+dene: "Drag the top of the parabola and each of the 12 days left or right; the new axis, the separating line and the temperature interval are recomputed at once."
+cozumluSoru:
+  soru: "Days of class 1 have x = 4, 5, 6; days of class 0 have x = 1, 2, 9, 10. Using z = (x − 5)², which z threshold separates the classes?"
+  adimlar:
+    - "z for class 1: 1, 0, 1."
+    - "z for class 0: 16, 9, 16, 25."
+    - "Any threshold between 1 and 9 separates; the middle is 5."
+  cevap: "z = 5. In temperature this means between 5 − √5 and 5 + √5, about 2.8 to 7.2."
+sorular:
+  - soru: "What does the kernel trick gain?"
+    secenekler:
+      - "Working in the space of new features without computing them"
+      - "Shrinking the data"
+      - "Skipping training"
+    dogru: 0
+    aciklama: "The kernel gives the inner product in the new space directly; no coordinates are needed."
+  - soru: "How does a linear boundary in the new space look in the old space?"
+    secenekler:
+      - "Always straight"
+      - "It can be curved"
+      - "It is invisible"
+    dogru: 1
+    aciklama: "Here the horizontal line became two thresholds, that is an interval, on the temperature axis."
+  - soru: "How many dimensions does the space of the RBF kernel have?"
+    secenekler:
+      - "2"
+      - "As many as the features"
+      - "Infinitely many"
+    dogru: 2
+    aciklama: "Expanding e^(−γ(a − b)²) gives infinitely many terms; still, its computation is a single exponential."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.3"
+    baslik: "Support Vector Machines"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.7.2"
+    baslik: "Support Vector Machines"
+---

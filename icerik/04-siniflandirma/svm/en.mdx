@@ -1,0 +1,99 @@
+---
+baslik: "What an SVM is and how a support vector machine finds the widest margin"
+terim: "Support vector machine"
+karsilik: "Support vector machine"
+tanim: "A classifier that, among the lines separating two classes, picks the one with the largest distance to the nearest examples of both classes, that is the largest margin."
+zorluk: zor
+sure: 9
+adimlar:
+  gunler:
+    baslik: "Many separating lines"
+    kisa: "Days"
+    metin: "The red circles are days when the ice cream sold out, the blue squares days when it did not. Countless lines can be drawn that try to separate the two classes. An SVM looks for the safest of them."
+  sinir:
+    baslik: "The decision boundary"
+    kisa: "Boundary"
+    metin: "The thick line is the SVM's decision boundary. Days on one side count as sold out, days on the other as not."
+  marj:
+    baslik: "The margin"
+    kisa: "Margin"
+    metin: "The dashed lines are the two edges of the margin: parallel to the boundary, at equal distance on both sides. The SVM places the boundary so that this strip is as wide as possible. A wide margin means fewer errors on new days."
+  destek:
+    baslik: "Support vectors"
+    kisa: "Support"
+    metin: "The {destek} days with a yellow ring are the support vectors: those on the edge of the margin, inside it or on the wrong side. Only they decide the boundary. Drag a far-away day and the boundary does not move; drag a support vector and it shifts."
+  yumusak:
+    baslik: "Soft margin"
+    kisa: "Soft"
+    metin: "These days may not be perfectly separable with a single line. A soft-margin SVM lets some days break the margin and pays a penalty for each. Right now {ihlal} days are on the wrong side."
+  sorgu-bir:
+    baslik: "New day: sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. Its score is {puan}, at or above zero: on the sold-out side of the boundary."
+  sorgu-sifir:
+    baslik: "New day: not sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. Its score is {puan}, below zero: on the not-sold-out side of the boundary."
+  c-etkisi:
+    baslik: "What C does"
+    kisa: "C"
+    metin: "C is the weight of the penalty for breaking the margin; now {C}. A large C makes breaches expensive: the margin narrows and the model fits the training days tightly. A small C allows a wide margin and is less moved by odd days. Change C in the Try tab."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Before deep learning, the SVM was among the strongest methods for text and image classification, and it still works well with little data. Its real strength is drawing curved boundaries with the kernel trick of the next topic."
+hesap:
+  - "score = w₁ · u + w₂ · v + b, u and v the scaled features"
+  - "goal: λ/2 · |w|² + mean max(0, 1 − y · score), λ = 1 / (n · C)"
+  - "support vectors {destek}, on the wrong side {ihlal}"
+girdiler:
+  C:
+    etiket: "Penalty factor, C"
+    ipucu: "Between 0.1 and 10."
+  qx:
+    etiket: "The new day's temperature"
+    ipucu: "Between 9 and 35. It also changes when you drag the new day in the scene."
+  qy:
+    etiket: "The new day's sunny hours"
+    ipucu: "Between 0.5 and 11.5. It also changes when you drag the new day in the scene."
+etiketler:
+  x: "temperature, degrees"
+  y: "sunny hours"
+dene: "Change C here; drag the days and the new day in the scene. The boundary, the margin and the support vectors are recomputed at once."
+cozumluSoru:
+  soru: "An SVM's boundary is 2x + y − 10 = 0 and its margin edges are 2x + y − 10 = ±1. Do A = (4, 3) of class +1 and B = (3, 3) of class −1 meet the margin condition?"
+  adimlar:
+    - "For A the score is 2 · 4 + 3 − 10 = 1. y · score = 1: right on the margin edge, a support vector."
+    - "For B the score is 2 · 3 + 3 − 10 = −1. y · score = (−1) · (−1) = 1: also on the margin edge."
+    - "Both have y · score ≥ 1, so there is no breach."
+  cevap: "Yes; both are support vectors on the edge of the margin."
+sorular:
+  - soru: "Which examples decide an SVM's boundary?"
+    secenekler:
+      - "All examples equally"
+      - "Only the support vectors"
+      - "The examples farthest from the boundary"
+    dogru: 1
+    aciklama: "Removing every example other than those on or inside the margin would not change the boundary."
+  - soru: "What happens to the margin when C grows?"
+    secenekler:
+      - "It widens"
+      - "It narrows"
+      - "It does not change"
+    dogru: 1
+    aciklama: "With a higher penalty, the model narrows the margin to get more examples on the right side."
+  - soru: "How does an SVM differ from logistic regression?"
+    secenekler:
+      - "It looks for the boundary with the widest margin, not for probabilities"
+      - "It draws no line at all"
+      - "It only works with one feature"
+    dogru: 0
+    aciklama: "Logistic regression takes every example's probability into account; an SVM focuses on the examples near the boundary."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.1.3"
+    baslik: "The Maximal Margin Classifier"
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.2"
+    baslik: "Support Vector Classifiers"
+---

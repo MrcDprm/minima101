@@ -1,0 +1,95 @@
+---
+baslik: "Kernel hilesi nedir, doğrusal bir model eğri sınırı nasıl çizer"
+terim: "Kernel trick"
+karsilik: "Kernel hilesi"
+tanim: "Veriyi yeni özelliklerin olduğu daha yüksek boyutlu bir uzaya taşıyıp orada doğrusal ayırmak; ama bu uzayın koordinatlarını hiç hesaplamadan, yalnızca iki örnek arasındaki bir benzerlik fonksiyonuyla."
+zorluk: zor
+sure: 8
+adimlar:
+  veri:
+    baslik: "Ilık günler"
+    kisa: "Veri"
+    metin: "Tek özellik: sıcaklık. Çok soğuk günlerde kimse dondurma almıyor, çok sıcak günlerde de dışarı çıkan az. Dondurma yalnızca ılık günlerde tükeniyor: kırmızı daireler ortada, mavi kareler iki uçta."
+  ayrilmaz:
+    baslik: "Tek eşik yetmez"
+    kisa: "Ayrılmaz"
+    metin: "Doğrusal bir sınıflandırıcı tek özellikte bir eşik koyar: eşiğin bir yanı tükenir, öbür yanı tükenmez. Bu verideki en iyi tek eşik bile {tekHata} günü yanlış sınıflıyor."
+  kaldir:
+    baslik: "Yeni bir eksen"
+    kisa: "Kaldır"
+    metin: "İkinci bir özellik ekliyoruz: z = (sıcaklık − {m})². Her gün parabolün üstüne kalkıyor. Ortadaki günlerin z'si küçük, uçtakilerin büyük."
+  ayir:
+    baslik: "Artık bir çizgi yeter"
+    kisa: "Ayır"
+    metin: "Bu iki boyutlu uzayda z = {esik} hizasındaki yatay çizgi sınıfları ayırıyor: altı tükenir, üstü tükenmez. Yanlış taraftaki gün sayısı {hata}."
+  geri:
+    baslik: "Sıcaklığa geri dönüş"
+    kisa: "Geri"
+    metin: "Yatay çizgi, sıcaklık ekseninde iki eşiğe karşılık geliyor: {sol} ile {sag} derece arası tükenir. Yeni uzaydaki düz sınır, eski uzayda bir aralık oldu."
+  geri-yok:
+    baslik: "Sıcaklığa geri dönüş"
+    kisa: "Geri"
+    metin: "Bu ayarlarla çizgi bütün günlerin altında kalıyor, bu yüzden sıcaklık ekseninde bir aralık oluşmuyor. Parabolün tepesini, m'yi, tükenen günlerin ortasına çekmeyi dene."
+  cekirdek:
+    baslik: "Hile nerede"
+    kisa: "Kernel"
+    metin: "SVM'in hesabında özellikler yalnızca iki örneğin iç çarpımı olarak geçer. Yeni özellikleri tek tek hesaplamak yerine, bu iç çarpımı doğrudan veren bir fonksiyon kullanılabilir: k(a, b) = ((a − m)(b − m))². Kernel fonksiyonu budur."
+  rbf:
+    baslik: "Sonsuz boyut"
+    kisa: "RBF"
+    metin: "En çok kullanılan kernel RBF'dir: k(a, b) = e^(−γ(a − b)²). Sonsuz boyutlu bir uzaya karşılık gelir ama hesabı tek bir üstel fonksiyondur. Böylece SVM daireler, adacıklar gibi her biçimde sınır çizebilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Doğrusal bir model, doğru özelliklerle doğrusal olmayan bir problemi çözebilir. Kernel bu özellikleri görünmeden ekler. Sinir ağları aynı işi farklı yapar: gizli katmanlar uygun özellikleri veriden kendileri öğrenir."
+hesap:
+  - "z = (x − {m})²"
+  - "z eşiği {esik}: {sol} < x < {sag} tükenir"
+  - "k(a, b) = ((a − m) · (b − m))²"
+girdiler:
+  m:
+    etiket: "Parabolün tepesi, m"
+    ipucu: "16 ile 32 arasında. Kaldır adımından sonra sahnedeki halkayı sağa sola çekerek de değişir."
+uyarilar:
+  hatali: "Bu ayarlarla yatay çizgi bütün günleri ayıramıyor. m'yi tükenen günlerin ortasına çekmeyi dene."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "z = (sıcaklık − {m})²"
+dene: "Parabolün tepesini ve 12 günün her birini yatayda sürükle; yeni eksen, ayıran çizgi ve sıcaklık aralığı hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Sınıf 1 olan günler x = 4, 5, 6; sınıf 0 olanlar x = 1, 2, 9, 10. z = (x − 5)² kullanılırsa hangi z eşiği sınıfları ayırır?"
+  adimlar:
+    - "Sınıf 1 için z: 1, 0, 1."
+    - "Sınıf 0 için z: 16, 9, 16, 25."
+    - "1 ile 9 arasındaki her eşik ayırır; ortası 5."
+  cevap: "z = 5. Sıcaklıkta bu, 5 − √5 ile 5 + √5, yani yaklaşık 2,8 ile 7,2 arası demektir."
+sorular:
+  - soru: "Kernel hilesinin kazancı nedir?"
+    secenekler:
+      - "Yeni özellikleri hiç hesaplamadan onların uzayında çalışmak"
+      - "Veriyi küçültmek"
+      - "Eğitimi atlamak"
+    dogru: 0
+    aciklama: "Kernel, yeni uzaydaki iç çarpımı doğrudan verir; koordinatlara gerek kalmaz."
+  - soru: "Yeni uzaydaki doğrusal bir sınır eski uzayda nasıl görünür?"
+    secenekler:
+      - "Her zaman düz"
+      - "Eğri olabilir"
+      - "Hiç görünmez"
+    dogru: 1
+    aciklama: "Buradaki yatay çizgi, sıcaklık ekseninde iki eşik, yani bir aralık oldu."
+  - soru: "RBF kernelinin karşılık geldiği uzay kaç boyutludur?"
+    secenekler:
+      - "2"
+      - "Özellik sayısı kadar"
+      - "Sonsuz"
+    dogru: 2
+    aciklama: "e^(−γ(a − b)²) açıldığında sonsuz sayıda terim çıkar; buna rağmen hesabı tek bir üstel fonksiyondur."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "9.3"
+    baslik: "Support Vector Machines"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.7.2"
+    baslik: "Support Vector Machines"
+---
