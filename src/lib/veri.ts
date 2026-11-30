@@ -113,3 +113,96 @@ export function tabloAletleri(v: VeriTanimi): Alet[] {
     })),
   );
 }
+
+// Aynı dondurmacının başka günleri. Doğrulama ve test günleri eğitimde kullanılmaz; modelin görmediği günlerde
+// ne kadar yanıldığını ölçmek içindir. Girdileri vx0, vy0 … ve tx0, ty0 …; noktaları nokta-v0 … ve nokta-t0 ….
+export interface Kume {
+  readonly on: string;
+  readonly x: readonly number[];
+  readonly y: readonly number[];
+}
+export const DOGRULAMA: Kume = { on: 'v', x: [16, 25, 31], y: [30, 44, 52] };
+export const TEST: Kume = { on: 't', x: [13, 22, 28], y: [27, 38, 49] };
+
+export const kumeGirdileri = (k: Kume): Girdi[] => [
+  ...k.x.map((v, i) => ({ id: `${k.on}x${i}`, min: SINIR.xMin, max: SINIR.xMax, adim: 1, varsayilan: v, gizli: true })),
+  ...k.y.map((v, i) => ({ id: `${k.on}y${i}`, min: SINIR.yMin, max: SINIR.yMax, adim: 1, varsayilan: v, gizli: true })),
+];
+
+export function kumeOf(k: Kume, g: Readonly<Record<string, number>>): { x: number[]; y: number[] } {
+  return { x: k.x.map((v, i) => g[`${k.on}x${i}`] ?? v), y: k.y.map((v, i) => g[`${k.on}y${i}`] ?? v) };
+}
+
+export const kumeAletleri = (k: Kume): Alet[] =>
+  k.x.map((_, i) => ({
+    id: `nokta-${k.on}${i}`,
+    girdiler: [`${k.on}x${i}`, `${k.on}y${i}`],
+    yon: 'xy' as const,
+    yer: (g, frame) => {
+      const e = frame[`nokta-${k.on}${i}`];
+      const { x, y } = kumeOf(k, g);
+      if (typeof e?.['x'] !== 'number' || typeof e['y'] !== 'number' || !esitMi(e['x'], x[i]!) || !esitMi(e['y'], y[i]!)) return null;
+      return { x: e['x'], y: e['y'] };
+    },
+    tasi: (n) => ({ [`${k.on}x${i}`]: n.x, [`${k.on}y${i}`]: n.y }),
+  }));
+
+// Polinom uydurma. Sıcaklık t = (x − 22) / 10 biçiminde ölçeklenir; yoksa x⁷ gibi kuvvetler çok büyür ve hesap
+// bozulur. Köşegene çok küçük bir sayı eklenir; aynı sıcaklıkta iki gün olsa ya da bir özellik hiç değişmese
+// bile denklem çözülebilir kalır, sonuç ise fark edilmeyecek kadar az değişir.
+// Python defteri aynı işlemleri aynı sırayla yapar, sayılar birebir tutar.
+export const POLINOM = { merkez: 22, olcek: 10, sirt: 1e-9 } as const;
+
+// Normal denklemler: (Xᵀ X) β = Xᵀ y. Her satır bir örneğin özellikleridir, ilk sütun genelde 1. Denklem kısmi
+// pivotlu Gauss eleme ile çözülür.
+export function normalDenklem(satirlar: readonly (readonly number[])[], y: readonly number[]): number[] {
+  const m = satirlar[0]?.length ?? 0;
+  const A = Array.from({ length: m }, () => new Array<number>(m + 1).fill(0));
+  satirlar.forEach((p, i) => {
+    for (let r = 0; r < m; r++) {
+      for (let c = 0; c < m; c++) A[r]![c]! += p[r]! * p[c]!;
+      A[r]![m]! += p[r]! * (y[i] ?? 0);
+    }
+  });
+  for (let r = 0; r < m; r++) A[r]![r]! += POLINOM.sirt;
+  for (let s = 0; s < m; s++) {
+    let pivot = s;
+    for (let r = s + 1; r < m; r++) if (Math.abs(A[r]![s]!) > Math.abs(A[pivot]![s]!)) pivot = r;
+    [A[s], A[pivot]] = [A[pivot]!, A[s]!];
+    for (let r = s + 1; r < m; r++) {
+      const f = A[r]![s]! / A[s]![s]!;
+      for (let c = s; c <= m; c++) A[r]![c]! -= f * A[s]![c]!;
+    }
+  }
+  const c = new Array<number>(m).fill(0);
+  for (let r = m - 1; r >= 0; r--) {
+    let toplam = A[r]![m]!;
+    for (let k = r + 1; k < m; k++) toplam -= A[r]![k]! * c[k]!;
+    c[r] = toplam / A[r]![r]!;
+  }
+  return c;
+}
+
+export function polinomUydur(x: readonly number[], y: readonly number[], derece: number): number[] {
+  const satirlar = x.map((a) => {
+    const t = (a - POLINOM.merkez) / POLINOM.olcek;
+    const p = [1];
+    for (let k = 1; k <= derece; k++) p.push(p[k - 1]! * t);
+    return p;
+  });
+  return normalDenklem(satirlar, y);
+}
+
+export const polinomDegeri = (c: readonly number[], x: number): number => {
+  const t = (x - POLINOM.merkez) / POLINOM.olcek;
+  return c.reduceRight((s, k) => s * t + k, 0);
+};
+
+// Eğrinin sahne yaması: katsayılar ve ölçek.
+export const egriYamasi = (c: readonly number[], renk: string) => ({
+  n: c.length,
+  merkez: POLINOM.merkez,
+  olcek: POLINOM.olcek,
+  renk,
+  ...Object.fromEntries(c.map((k, i) => [`c${i}`, k])),
+});

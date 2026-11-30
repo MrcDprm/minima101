@@ -1,0 +1,117 @@
+---
+baslik: "What multiple linear regression is and how several features are used"
+terim: "Multiple linear regression"
+karsilik: "Multiple linear regression"
+tanim: "A linear model that predicts the label with a weighted sum of several features: prediction = w₁ · x₁ + w₂ · x₂ + … + b."
+zorluk: orta
+sure: 8
+adimlar:
+  tek:
+    baslik: "The one-feature line"
+    kisa: "One"
+    metin: "So far we only looked at temperature. The least squares line is sales = {tekW} · temperature + {tekB}, with a loss of {mse1}."
+  haftasonu:
+    baslik: "Weekends"
+    kisa: "Weekend"
+    metin: "The yellow dots are weekend days. The one-feature line cannot see this difference, because it only looks at temperature. You can change which days are weekends in the Try tab."
+  ozellik:
+    baslik: "A second feature"
+    kisa: "Feature"
+    metin: "We add a second feature to each day: 1 on a weekend, 0 otherwise. Now each day is a feature vector of two numbers and the model is prediction = w₁ · temperature + w₂ · weekend + b."
+  iki-dogru:
+    baslik: "Two parallel lines"
+    kisa: "Two lines"
+    metin: "Since weekend can only be 0 or 1, the model draws two parallel lines: black for weekdays, yellow for weekends. Both have the same slope, w₁ = {w1}."
+  fark:
+    baslik: "w₂, the gap between the lines"
+    kisa: "Gap"
+    metin: "The vertical gap between the two lines is w₂ = {w2}: at the same temperature, the weekend prediction differs from the weekday one by this much."
+  kayip:
+    baslik: "What happened to the loss"
+    kisa: "Loss"
+    metin: "The two-feature model has a loss of {mse}; the one-feature line had {mse1}. A new feature does not raise the training loss; seeing whether it really helps needs days the model has not seen."
+  genel:
+    baslik: "More features"
+    kisa: "General"
+    metin: "The features become the columns of a matrix X, with a column of ones at the front. The weights are found in one step with the normal equation (Xᵀ X) β = Xᵀ y; the computation is the same even with hundreds of features."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Real predictions do not look at a single feature: a house price depends on floor area, rooms and district. A neuron in a neural network is exactly this: a weighted sum of its inputs plus b."
+hesap:
+  - "prediction = w₁ · temperature + w₂ · weekend + b"
+  - "w₁ = {w1}, w₂ = {w2}, b = {b}"
+  - "loss: one feature {mse1}, two features {mse}"
+girdiler:
+  h0:
+    etiket: "Is day 1 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h1:
+    etiket: "Is day 2 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h2:
+    etiket: "Is day 3 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h3:
+    etiket: "Is day 4 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h4:
+    etiket: "Is day 5 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h5:
+    etiket: "Is day 6 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h6:
+    etiket: "Is day 7 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+  h7:
+    etiket: "Is day 8 a weekend"
+    ipucu: "0 for a weekday, 1 for a weekend."
+uyarilar:
+  tekil: "All days are of the same kind or have the same temperature: the effects of the two features cannot be told apart, so w₁ and w₂ are not reliable."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  tek: "one feature"
+  ici: "weekday"
+  sonu: "weekend"
+  w2: "w₂ = {w2}"
+  metre: "loss {mse}"
+dene: "You can drag the dots and change here whether each day is a weekend. The two lines and the loss are recomputed at once."
+cozumluSoru:
+  soru: "The model is prediction = 1.5 · temperature + 4 · weekend + 5. What are the predictions for a 24 degree Saturday and a 24 degree Tuesday?"
+  adimlar:
+    - "Saturday is a weekend, weekend = 1: 1.5 · 24 + 4 · 1 + 5."
+    - "1.5 · 24 = 36, plus 4, plus 5 makes 45."
+    - "For Tuesday weekend = 0: 36 + 0 + 5 = 41."
+  cevap: "Saturday 45, Tuesday 41. The gap is w₂ = 4: at the same temperature a weekend sells 4 more."
+sorular:
+  - soru: "What does a negative w₂ mean?"
+    secenekler:
+      - "At the same temperature, less is sold on weekends"
+      - "The model is broken"
+      - "Temperature has no effect"
+    dogru: 0
+    aciklama: "w₂ is how much the prediction changes when weekend becomes 1 and the other features stay the same."
+  - soru: "What does adding a new feature to the training data do to the least squares loss?"
+    secenekler:
+      - "It can raise it"
+      - "It does not raise it"
+      - "It always makes it zero"
+    dogru: 1
+    aciklama: "The model can set the new feature's weight to 0 and go back to the old model, so the training loss stays the same at most."
+  - soru: "What is the column of ones at the front of X for?"
+    secenekler:
+      - "For learning b, the intercept"
+      - "For counting the examples"
+      - "For scaling the features"
+    dogru: 0
+    aciklama: "That column's weight is added to every prediction as it is; that is b."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.2"
+    baslik: "Multiple Linear Regression"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.1.4"
+    baslik: "Example: Linear Regression"
+---

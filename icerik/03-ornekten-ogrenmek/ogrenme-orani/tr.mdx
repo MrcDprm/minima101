@@ -1,0 +1,97 @@
+---
+baslik: "Öğrenme oranı nedir, nasıl seçilir"
+terim: "Learning rate"
+karsilik: "Öğrenme oranı"
+tanim: "Gradyan inişinde her adımın boyunu belirleyen sayı: ağırlık, eğim çarpı öğrenme oranı kadar değişir."
+zorluk: orta
+sure: 7
+adimlar:
+  eksen:
+    baslik: "Ağırlığın yolculuğu"
+    kisa: "Eksen"
+    metin: "Gradyan inişi konusundaki kayıp: L(w) = (w − 3)² + 0,5, dibi w = 3. Yatay eksen adım, dikey eksen ağırlık. Sarı nokta başlangıç, w = {w0}."
+  kucuk:
+    baslik: "Küçük öğrenme oranı"
+    kisa: "lr 0,05"
+    metin: "Mavi eğri lr = 0,05. Her adımda dibe uzaklık 0,9 ile çarpılır, yani yalnızca yüzde 10 kısalır. Ağırlık hep aynı taraftan, yavaş yaklaşır."
+  zikzak:
+    baslik: "Büyükçe öğrenme oranı"
+    kisa: "lr 0,9"
+    metin: "Siyah eğri lr = 0,9. Her adımda dibe uzaklık −0,8 ile çarpılır: ağırlık dibi aşıp karşı tarafa geçer, her seferinde biraz daha yakına düşer. Zikzak çizerek yaklaşır."
+  buyuk:
+    baslik: "Fazla büyük öğrenme oranı"
+    kisa: "lr 1,05"
+    metin: "Sarı eğri lr = 1,05. Çarpan −1,1: her adım dibi aşar ve öncekinden daha uzağa düşer. Ağırlık dipten uzaklaşır, kayıp büyür; eğri grafikten çıkınca kesilir."
+  senin:
+    baslik: "Senin öğrenme oranın"
+    kisa: "Senin"
+    metin: "Senin öğrenme oranın {lr}: her adımda dibe uzaklık {carpan} ile çarpılıyor. 20 adım sonra w = {w}, dibe uzaklık {uzaklik}."
+  sinir:
+    baslik: "Sınır nerede"
+    kisa: "Sınır"
+    metin: "Bu kayıpta çarpan 1 − 2 · lr. lr 0,5'ten küçükse ağırlık dibe aynı taraftan, 0,5 ile 1 arasında zıplayarak yaklaşır, 1'i geçince uzaklaşır. Gerçek modellerde bu sınır bilinmez; öğrenme oranı denenerek seçilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Öğrenme oranı en çok ayarlanan hiperparametredir. Çok küçükse eğitim uzar, çok büyükse kayıp patlar. Derin ağlarda oran eğitim boyunca küçültülür; Adam gibi yöntemler her ağırlığa ayrı bir oran verir."
+hesap:
+  - "w yeni = w − lr · eğim"
+  - "ilk adım: {w0} − {lr} · ({g0}) = {w1}"
+  - "dibe uzaklık her adımda 1 − 2 · lr = {carpan} ile çarpılır"
+girdiler:
+  lr:
+    etiket: "Öğrenme oranı, lr"
+    ipucu: "0,01 ile 1,1 arasında. Senin adımında eğrinin ilk adımının indiği noktayı yukarı aşağı çekerek de değişir."
+  w0:
+    etiket: "Başlangıç ağırlığı, w"
+    ipucu: "−2 ile 8 arasında. Sahnede sarı başlangıç noktasını yukarı aşağı çekerek de değişir."
+uyarilar:
+  buyuk: "Öğrenme oranı 1'den büyük. Bu kayıpta her adım dibi aşıyor ve ağırlık giderek uzaklaşıyor."
+  zikzak: "Öğrenme oranı 0,5'ten büyük. Ağırlık dibin iki yanında zıplayarak ilerliyor."
+  kucuk: "20 adım dibe varmaya yetmedi. Öğrenme oranı küçük olunca daha çok adım gerekir."
+etiketler:
+  x: "adım"
+  y: "ağırlık, w"
+  dip: "dip, w = 3"
+  kucuk: "lr 0,05"
+  zikzak: "lr 0,9"
+  buyuk: "lr 1,05"
+  senin: "senin lr {lr}"
+dene: "Başlangıç noktasını ve senin adımında eğrinin ilk adımını yukarı aşağı çekebilirsin; ilk adımın boyu öğrenme oranını belirler."
+cozumluSoru:
+  soru: "L(w) = (w − 3)², başlangıç w = 5, öğrenme oranı 0,75. İki adımdan sonra w kaç olur ve ağırlık dibe nasıl yaklaşır?"
+  adimlar:
+    - "Eğim L′(w) = 2(w − 3). w = 5 için eğim 4, ilk adım w = 5 − 0,75 · 4 = 2."
+    - "w = 2 için eğim −2, ikinci adım w = 2 − 0,75 · (−2) = 3,5."
+    - "Çarpan 1 − 2 · 0,75 = −0,5: dibe uzaklık her adımda yarıya iner ve işaret değiştirir."
+  cevap: "w = 3,5. Ağırlık dibin iki yanında zıplayarak, her adımda uzaklığı yarıya indirerek yaklaşıyor."
+sorular:
+  - soru: "Öğrenme oranı çok küçük seçilirse ne olur?"
+    secenekler:
+      - "Kayıp patlar"
+      - "Eğitim çok yavaş ilerler"
+      - "Model hiç değişmez"
+    dogru: 1
+    aciklama: "Her adım kısa olur; dibe varmak için çok sayıda adım gerekir."
+  - soru: "Kayıp eğitim boyunca büyüyorsa ilk şüphelenilecek şey nedir?"
+    secenekler:
+      - "Öğrenme oranı çok büyük"
+      - "Veri çok fazla"
+      - "Öğrenme oranı çok küçük"
+    dogru: 0
+    aciklama: "Büyük adımlar dibi aşıp karşı yamaçta daha yükseğe çıkar, kayıp her adımda artar."
+  - soru: "Bu konudaki kayıpta lr = 0,5 ne olur?"
+    secenekler:
+      - "Ağırlık tek adımda dibe iner"
+      - "Ağırlık uzaklaşır"
+      - "Ağırlık hiç hareket etmez"
+    dogru: 0
+    aciklama: "Çarpan 1 − 2 · 0,5 = 0. İlk adımdan sonra dibe uzaklık sıfır olur."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "4.3"
+    baslik: "Gradient-Based Optimization"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "6.1"
+    baslik: "Gradient descent"
+---

@@ -1,0 +1,88 @@
+---
+baslik: "Regression metrics: what MAE, MSE, RMSE and R² are"
+terim: "Regression metrics"
+karsilik: "Regression metrics"
+tanim: "Numbers that summarise a regression model's error: the mean absolute error, the mean squared error, its square root, and R², the share of variation explained."
+zorluk: orta
+sure: 7
+adimlar:
+  model:
+    baslik: "The model and its errors"
+    kisa: "Model"
+    metin: "The least squares line and each day's error. There are several ways to turn these eight errors into one number; each answers a different question."
+  mae:
+    baslik: "MAE: mean absolute error"
+    kisa: "MAE"
+    metin: "We drop the sign of the errors and average them: MAE = {mae}. Its unit is ice creams: on an average day the model is off by {mae} ice creams. It is the easiest metric to understand."
+  mse:
+    baslik: "MSE: mean squared error"
+    kisa: "MSE"
+    metin: "We average the squares of the errors: MSE = {mse}. Large errors weigh more because they grow with their square. This is usually the loss minimised in training, but its unit is ice creams squared."
+  rmse:
+    baslik: "RMSE: the square root"
+    kisa: "RMSE"
+    metin: "The square root of the MSE is RMSE = {rmse}. Its unit is ice creams again, so it can be read next to the MAE. RMSE is never smaller than MAE; the gap shows how unevenly the errors are spread."
+  taban:
+    baslik: "The simplest model to compare with"
+    kisa: "Baseline"
+    metin: "A model that learns nothing predicts the mean sales, {yOrt}, every day. The blue dashed lines are this baseline's errors. The sum of their squares is {ssTot}; ours is {ssRes}."
+  r2:
+    baslik: "R²: the share explained"
+    kisa: "R²"
+    metin: "R² = 1 − {ssRes} / {ssTot} = {r2}. It tells how much of the squared error left by the mean the model explains. 1 means perfect, 0 means no better than the mean."
+  aykiri:
+    baslik: "An outlier day"
+    kisa: "Outlier"
+    metin: "Drag a day far up or down. Because errors are squared, MSE and RMSE grow fast while MAE grows more slowly. When there are outliers, MAE is the sturdier metric."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Which metric to use depends on the job. If large errors are costly, RMSE; if every error matters the same, MAE; to compare models across different data, R². A report should state the unit too."
+hesap:
+  - "MAE = {mae}, MSE = {mse}, RMSE = {rmse}"
+  - "R² = 1 − {ssRes} / {ssTot} = {r2}"
+uyarilar:
+  sabit: "All sales are the same: the mean already predicts without error, so R² is undefined. 0 is shown here."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  model: "least squares"
+  ort: "mean {yOrt}"
+dene: "Drag the dots of the days; the line and the four metrics are recomputed at once. Pull one day far away and see how MAE and RMSE split apart."
+cozumluSoru:
+  soru: "The errors of four days are 1, −2, 3, −2. What are the MAE, MSE and RMSE?"
+  adimlar:
+    - "MAE = (1 + 2 + 3 + 2) / 4 = 2."
+    - "MSE = (1 + 4 + 9 + 4) / 4 = 4.5."
+    - "RMSE = √4.5 ≈ 2.12."
+  cevap: "MAE 2, MSE 4.5, RMSE about 2.12. RMSE is larger than MAE because the error of 3 weighed more with its square."
+sorular:
+  - soru: "Which metric has the square of the predicted quantity's unit?"
+    secenekler:
+      - "MAE"
+      - "MSE"
+      - "RMSE"
+    dogru: 1
+    aciklama: "MSE is the mean of squared errors; taking its square root, RMSE returns to the same unit."
+  - soru: "What does R² = 0 mean?"
+    secenekler:
+      - "The model is no better than predicting the mean"
+      - "The model is perfect"
+      - "There is no data"
+    dogru: 0
+    aciklama: "The model's sum of squared errors equals that of the mean."
+  - soru: "Which metric is least affected by a few outliers in the data?"
+    secenekler:
+      - "MSE"
+      - "RMSE"
+      - "MAE"
+    dogru: 2
+    aciklama: "MAE averages the errors without squaring them; a large error affects it only by its own size."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.1.3"
+    baslik: "Assessing the Accuracy of the Model"
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.2.1"
+    baslik: "Measuring the Quality of Fit"
+---

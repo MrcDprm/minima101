@@ -1,0 +1,97 @@
+---
+baslik: "What the learning rate is and how to choose it"
+terim: "Learning rate"
+karsilik: "Learning rate"
+tanim: "The number that sets the size of each step in gradient descent: the weight changes by the slope times the learning rate."
+zorluk: orta
+sure: 7
+adimlar:
+  eksen:
+    baslik: "The weight's journey"
+    kisa: "Axes"
+    metin: "The loss from the gradient descent topic: L(w) = (w − 3)² + 0.5, with its bottom at w = 3. The horizontal axis is the step, the vertical axis the weight. The yellow dot is the start, w = {w0}."
+  kucuk:
+    baslik: "A small learning rate"
+    kisa: "lr 0.05"
+    metin: "The blue curve is lr = 0.05. Each step multiplies the distance to the bottom by 0.9, so it shrinks by only 10 percent. The weight approaches slowly, always from the same side."
+  zikzak:
+    baslik: "A largish learning rate"
+    kisa: "lr 0.9"
+    metin: "The black curve is lr = 0.9. Each step multiplies the distance to the bottom by −0.8: the weight jumps over the bottom to the other side and lands a little closer each time. It approaches in a zigzag."
+  buyuk:
+    baslik: "A learning rate that is too large"
+    kisa: "lr 1.05"
+    metin: "The yellow curve is lr = 1.05. The factor is −1.1: every step jumps over the bottom and lands farther than before. The weight moves away from the bottom and the loss grows; the curve stops where it leaves the chart."
+  senin:
+    baslik: "Your learning rate"
+    kisa: "Yours"
+    metin: "Your learning rate is {lr}: each step multiplies the distance to the bottom by {carpan}. After 20 steps w = {w}, at a distance of {uzaklik} from the bottom."
+  sinir:
+    baslik: "Where the limit is"
+    kisa: "Limit"
+    metin: "For this loss the factor is 1 − 2 · lr. Below 0.5 the weight approaches from one side, between 0.5 and 1 it approaches in jumps, above 1 it moves away. In real models this limit is unknown; the learning rate is chosen by trying."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "The learning rate is the most tuned hyperparameter. Too small and training takes long, too large and the loss blows up. In deep networks the rate is lowered during training; methods like Adam give each weight its own rate."
+hesap:
+  - "new w = w − lr · slope"
+  - "first step: {w0} − {lr} · ({g0}) = {w1}"
+  - "each step multiplies the distance to the bottom by 1 − 2 · lr = {carpan}"
+girdiler:
+  lr:
+    etiket: "Learning rate, lr"
+    ipucu: "Between 0.01 and 1.1. In your step it also changes when you drag the point where the curve's first step lands up or down."
+  w0:
+    etiket: "Starting weight, w"
+    ipucu: "Between −2 and 8. It also changes when you drag the yellow starting dot up or down in the scene."
+uyarilar:
+  buyuk: "The learning rate is above 1. For this loss every step jumps over the bottom and the weight moves farther and farther away."
+  zikzak: "The learning rate is above 0.5. The weight moves by jumping from one side of the bottom to the other."
+  kucuk: "20 steps were not enough to reach the bottom. A small learning rate needs more steps."
+etiketler:
+  x: "step"
+  y: "weight, w"
+  dip: "bottom, w = 3"
+  kucuk: "lr 0.05"
+  zikzak: "lr 0.9"
+  buyuk: "lr 1.05"
+  senin: "your lr {lr}"
+dene: "You can drag the starting dot and, in your step, the curve's first step up or down; the size of the first step sets the learning rate."
+cozumluSoru:
+  soru: "L(w) = (w − 3)², start w = 5, learning rate 0.75. What is w after two steps, and how does the weight approach the bottom?"
+  adimlar:
+    - "The slope is L′(w) = 2(w − 3). At w = 5 it is 4; the first step gives w = 5 − 0.75 · 4 = 2."
+    - "At w = 2 the slope is −2; the second step gives w = 2 − 0.75 · (−2) = 3.5."
+    - "The factor is 1 − 2 · 0.75 = −0.5: the distance to the bottom halves each step and changes sign."
+  cevap: "w = 3.5. The weight approaches by jumping from one side of the bottom to the other, halving its distance each step."
+sorular:
+  - soru: "What happens if the learning rate is too small?"
+    secenekler:
+      - "The loss blows up"
+      - "Training moves very slowly"
+      - "The model never changes"
+    dogru: 1
+    aciklama: "Each step is short; reaching the bottom takes many steps."
+  - soru: "If the loss grows during training, what is the first suspect?"
+    secenekler:
+      - "The learning rate is too large"
+      - "There is too much data"
+      - "The learning rate is too small"
+    dogru: 0
+    aciklama: "Large steps jump over the bottom and climb higher on the other slope, so the loss rises every step."
+  - soru: "What happens with lr = 0.5 for the loss in this topic?"
+    secenekler:
+      - "The weight reaches the bottom in one step"
+      - "The weight moves away"
+      - "The weight never moves"
+    dogru: 0
+    aciklama: "The factor is 1 − 2 · 0.5 = 0. After the first step the distance to the bottom is zero."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "4.3"
+    baslik: "Gradient-Based Optimization"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "6.1"
+    baslik: "Gradient descent"
+---
