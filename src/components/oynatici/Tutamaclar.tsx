@@ -128,7 +128,7 @@ export default function Tutamaclar({ donusum, tutamaclar, secili, dar, onSec, on
                   width={t.genislik - 6}
                   height={t.yukseklik - 6}
                   rx={3}
-                  className="tutamac-halkasi"
+                  className="tutamac-halkasi kutu"
                   fill="none"
                   stroke={RENK.rota}
                 />

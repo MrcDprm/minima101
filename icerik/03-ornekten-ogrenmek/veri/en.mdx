@@ -1,0 +1,95 @@
+---
+baslik: "What data, features and labels are"
+terim: "Data, features and labels"
+karsilik: "Data, features and labels"
+tanim: "Data is a table of examples. The known values of each example are its features; the value we want to predict is its label."
+zorluk: kolay
+sure: 5
+adimlar:
+  tablo:
+    baslik: "A table"
+    kisa: "Table"
+    metin: "The ice cream seller wrote eight days into a table. Each row is one day, that is one example. We have {n} examples."
+  ozellik:
+    baslik: "Feature: what we know"
+    kisa: "Feature"
+    metin: "The temperature column is a feature, written x. We know it at the moment we predict; tomorrow's weather forecast tells us the temperature."
+  etiket:
+    baslik: "Label: what we learn"
+    kisa: "Label"
+    metin: "The sales column is the label, written y. It is known for past days and unknown for tomorrow. The model will learn to predict the label from the feature."
+  satir:
+    baslik: "One row, one dot"
+    kisa: "Day {satir}"
+    metin: "Day {satir} had {sx} degrees and {sy} ice creams. This row becomes a single dot on the chart: the feature across, the label up."
+  noktalar:
+    baslik: "All the examples"
+    kisa: "Dots"
+    metin: "Eight rows became eight dots. The way the dots are laid out shows the relation between temperature and sales; learning means catching this relation."
+  yeni:
+    baslik: "A day with no label"
+    kisa: "Tomorrow"
+    metin: "Tomorrow will be {yeni} degrees: we know the feature but not the label. Filling in the question mark on the last row of the table is the model's job."
+  gozetimli:
+    baslik: "Supervised learning"
+    kisa: "Supervised"
+    metin: "Learning from labelled examples is called supervised learning: the right answer sits next to each example. If the label is a number the task is regression; if it is a class, classification."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Real data has many features: temperature, weekday, holiday, rain. Each example becomes a feature vector. Deciding which column is a feature and which is the label is the first step of every project."
+hesap:
+  - "number of examples n = {n}"
+  - "example {satir}: x = {sx}, y = {sy}"
+  - "tomorrow: x = {yeni}, y unknown"
+girdiler:
+  satir:
+    etiket: "Day shown"
+    ipucu: "Between 1 and 8. Shows which dot on the chart a row matches."
+  yeni:
+    etiket: "Tomorrow's temperature"
+    ipucu: "Between 8 and 34. In the tomorrow step it also changes when you drag the red dashed line left or right."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  sutunX: "temp."
+  sutunY: "sales"
+  soru: "?"
+dene: "Click a number in the table to change it, or drag a dot on the chart; the table and the chart change together."
+cozumluSoru:
+  soru: "A real estate site will predict a home's sale price from its floor area, number of rooms and district. Which are the features and which is the label, and is the task regression or classification?"
+  adimlar:
+    - "What is known at prediction time is a feature: floor area, number of rooms and district."
+    - "What we want to predict is the label: the sale price."
+    - "The label is a number, so the task is regression."
+  cevap: "The features are floor area, number of rooms and district; the label is the sale price; the task is regression."
+sorular:
+  - soru: "Which is the label in the ice cream seller's table?"
+    secenekler:
+      - "Temperature"
+      - "Ice creams sold"
+      - "The day's number"
+    dogru: 1
+    aciklama: "The label is the value we want to predict. It is the sales count, unknown for tomorrow."
+  - soru: "Which task is predicting whether an email is spam?"
+    secenekler:
+      - "Regression"
+      - "Classification"
+      - "Unsupervised learning"
+    dogru: 1
+    aciklama: "The label is one of two classes, spam or not. When the label is a class, the task is classification."
+  - soru: "What does each training example contain in supervised learning?"
+    secenekler:
+      - "Only the features"
+      - "The features and the right label"
+      - "Only the label"
+    dogru: 1
+    aciklama: "The model learns the way from features to label; it has to see both sides for that."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.1"
+    baslik: "What Is Statistical Learning?"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.2"
+    baslik: "Supervised Learning"
+---

@@ -1,0 +1,101 @@
+---
+baslik: "Doğrusal regresyon nedir, bir doğru nasıl tahmin yapar"
+terim: "Linear regression"
+karsilik: "Doğrusal regresyon"
+tanim: "Etiketi özelliğin doğrusal bir fonksiyonu olarak tahmin eden model: tahmin = w · x + b."
+zorluk: kolay
+sure: 7
+adimlar:
+  veri:
+    baslik: "Sekiz gün"
+    kisa: "Veri"
+    metin: "Dondurmacının sekiz günü: yatayda sıcaklık, dikeyde satılan dondurma. Amaç bu noktalara yakın geçen bir doğru bulmak."
+  dogru:
+    baslik: "Model bir doğru"
+    kisa: "Doğru"
+    metin: "Doğrusal regresyon her sıcaklık için tahmini bir doğrudan okur: tahmin = w · x + b. Şimdilik w = {w}, b = {b}. Bu iki sayı modelin parametreleridir."
+  egim:
+    baslik: "w, eğim"
+    kisa: "Eğim"
+    metin: "Sıcaklık 1 derece artınca tahmin w kadar artar. Üçgende sıcaklık 5 derece artıyor, tahmin {w5} artıyor. w büyüdükçe doğru dikleşir."
+  kesisim:
+    baslik: "b, kesişim"
+    kisa: "Kesişim"
+    metin: "b, sıcaklık sıfırken tahmindir: doğrunun dikey ekseni kestiği yer, {b}. b değişince doğru eğimini koruyarak yukarı ya da aşağı kayar."
+  tahmin:
+    baslik: "Bir günün tahmini"
+    kisa: "{gun}. gün"
+    metin: "{gun}. gün {gx} derece: model {w} · {gx} + {b} = {gt} diyor, gerçekte {gy} satılmış. Kırmızı çizgi aradaki fark, {gfark}."
+  yeni:
+    baslik: "Yarın için tahmin"
+    kisa: "Yarın"
+    metin: "Yarın {yeni} derece bekleniyor. Model {yt} dondurma diyor. Model eğitimdeki günlerde görmediği sıcaklıklar için de tahmin verebilir."
+  ayar:
+    baslik: "Hangi doğru daha iyi"
+    kisa: "Ayar"
+    metin: "Doğruyu elle oynat: dikey eksendeki halka b'yi, sağ uçtaki halka w'yi değiştirir. Bazı doğrular noktalara daha yakın geçer. Ne kadar yakın olduğunu kayıp fonksiyonu ölçecek."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Doğrusal regresyon en basit öğrenen modeldir ama ev fiyatı, talep ve maliyet tahmininde bugün de kullanılır. Sinir ağlarının her nöronu da içinde bir w · x + b hesabı taşır."
+hesap:
+  - "tahmin = w · x + b"
+  - "{gun}. gün: {w} · {gx} + {b} = {gt}"
+  - "fark = gerçek − tahmin = {gy} − {gt} = {gfark}"
+girdiler:
+  w:
+    etiket: "Eğim, w"
+    ipucu: "0 ile 3 arasında. Sahnede doğrunun sağ ucundaki halkayı çekerek de değişir."
+  b:
+    etiket: "Kesişim, b"
+    ipucu: "0 ile 40 arasında. Sahnede dikey eksendeki halkayı yukarı aşağı çekerek de değişir."
+  gun:
+    etiket: "Tahmini gösterilen gün"
+    ipucu: "1 ile 8 arasında."
+  yeni:
+    etiket: "Yarının sıcaklığı"
+    ipucu: "8 ile 34 arasında. Yarın adımında sarı noktayı sağa sola çekerek de değişir."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  model: "model"
+  artis: "+{w5}"
+  b: "b"
+dene: "Doğrunun iki halkasını, günlerin noktalarını ve yarın adımında yarının noktasını sürükleyebilirsin. Sahne ve kod hemen güncellenir."
+cozumluSoru:
+  soru: "Bir model w = 1,5 ve b = 6 ile tahmin yapıyor. 24 derecelik bir günde 44 dondurma satıldı. Modelin tahmini ve farkı kaçtır?"
+  adimlar:
+    - "Tahmin = w · x + b = 1,5 · 24 + 6."
+    - "1,5 · 24 = 36, artı 6 eder 42."
+    - "Fark = gerçek − tahmin = 44 − 42 = 2."
+  cevap: "Tahmin 42 dondurma, fark 2. Model bu gün için 2 dondurma eksik tahmin etti."
+sorular:
+  - soru: "w iki katına çıkarsa doğru nasıl değişir?"
+    secenekler:
+      - "Yukarı kayar ama eğimi aynı kalır"
+      - "Dikleşir"
+      - "Değişmez"
+    dogru: 1
+    aciklama: "w eğimdir. Eğim büyüyünce sıcaklıktaki her artış tahmini daha çok artırır, doğru dikleşir."
+  - soru: "b neyi gösterir?"
+    secenekler:
+      - "x sıfırken tahmini"
+      - "Doğrunun eğimini"
+      - "Örnek sayısını"
+    dogru: 0
+    aciklama: "x = 0 iken tahmin w · 0 + b = b olur. Doğrunun dikey ekseni kestiği yerdir."
+  - soru: "Doğrusal regresyonda öğrenilen şey nedir?"
+    secenekler:
+      - "Günlerin sıcaklıkları"
+      - "w ve b"
+      - "Satış sayıları"
+    dogru: 1
+    aciklama: "Veri verilir; model veriye en uygun doğruyu, yani w ve b'yi bulur."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.1"
+    baslik: "Simple Linear Regression"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "2.2"
+    baslik: "Linear regression example"
+---

@@ -5,6 +5,7 @@ import { SAHNE as CARK_SAHNESI } from '@/components/sahneler/CarkSahnesi.tsx';
 import { olcekOf as duzlemOlcegi, SAHNE as DUZLEM_SAHNESI } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { SAHNE as GRAFIK_SAHNESI } from '@/components/sahneler/GrafikSahnesi.tsx';
 import { SAHNE as TEZGAH_SAHNESI } from '@/components/sahneler/TezgahSahnesi.tsx';
+import { geriX, geriY, olcekOf as veriOlcegi, SAHNE as VERI_SAHNESI, vx, vy } from '@/components/sahneler/VeriSahnesi.tsx';
 import type { AletYeri } from './konu.ts';
 import type { SahneVerisi } from './sahne.ts';
 
@@ -44,6 +45,11 @@ export function donusumOf(sahne: SahneVerisi): Donusum | null {
       // Arazide parçalar yüzeyde kayar: yalnızca yatay konum anlamlıdır.
       geri: (x) => ({ x: wOf(o, x), y: 0 }),
     };
+  }
+  if (sahne.tur === 'veri') {
+    const o = veriOlcegi(sahne.veri);
+    const ileri = (n: AletYeri) => ({ x: vx(o, n.x), y: vy(o, n.y ?? 0) });
+    return { ...VERI_SAHNESI, ileri, capa: ileri, geri: (x, y) => ({ x: geriX(o, x), y: geriY(o, y) }) };
   }
   // Bu sahnelerin birimi zaten sahne pikselidir: konu tutamacın yerini pikselle verir.
   const piksel = { tezgah: TEZGAH_SAHNESI, carklar: CARK_SAHNESI, grafik: GRAFIK_SAHNESI, agac: AGAC_SAHNESI } as const;

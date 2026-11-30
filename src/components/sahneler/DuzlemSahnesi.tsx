@@ -40,7 +40,7 @@ export interface Etiket {
 export const etiketGenisligi = (metin: string, boy = ETIKET_BOYU): number => metin.length * boy * 0.62;
 
 // Etiket telefon penceresinden taşacaksa öteki tarafa döner ve okun ucunun biraz altına iner.
-function sigdir(e: Etiket): Etiket {
+export function sigdir(e: Etiket): Etiket {
   const g = etiketGenisligi(e.metin, e.boy);
   const sol = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - g : e.x - g / 2;
   const sag = sol + g;
@@ -76,7 +76,7 @@ const biniyor = (a: Etiket, b: Etiket) => {
 // Kullanıcı parçaları istediği yere sürükleyebildiği için iki etiket aynı yere düşebilir, örneğin aynı yöne
 // bakan iki okun ucunda. Sonra gelen etiket, öncekilere binmeyen en yakın yere, önce yukarı ya da aşağı,
 // sonra yana kayar; pencerenin içinde kalır.
-function ayir(etiketler: readonly Etiket[]): Etiket[] {
+export function ayir(etiketler: readonly Etiket[]): Etiket[] {
   const yerlesen: Etiket[] = [];
   for (const e of etiketler) {
     const s = e.boy * 1.35;

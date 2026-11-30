@@ -1,11 +1,12 @@
 import type { AraziVerisi } from '@/components/sahneler/AraziSahnesi.tsx';
 import { araziOrnekle } from './arazi.ts';
-import type { DuzlemTanimi, LabirentSayisi, SahneTanimi } from './konu.ts';
+import type { DuzlemTanimi, LabirentSayisi, SahneTanimi, VeriTanimi } from './konu.ts';
 
 // Sahne tanımının sayfaya gönderilebilen hali: fonksiyonlar örneklenir, geri kalan olduğu gibi gider.
 export type SahneVerisi =
   | { readonly tur: 'arazi'; readonly arazi: AraziVerisi }
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
+  | { readonly tur: 'veri'; readonly veri: VeriTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
