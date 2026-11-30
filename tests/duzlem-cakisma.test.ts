@@ -1,5 +1,5 @@
 import { findOverlaps, rectPolygon, resolveStates, type Shape } from '@root101/cekirdek';
-import { icinde } from '@minima101/cizim';
+import { icinde } from '@neuron101/cizim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';

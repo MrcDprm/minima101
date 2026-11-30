@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import { cizimAlias } from './cizim-yolu.mjs';
 
 export default defineConfig({
-  site: 'https://minima101.miracdeprem.com',
+  site: 'https://neuron101.miracdeprem.com',
   integrations: [react(), mdx()],
   // Shiki satır içi stil üretir ve CSP'ye takılır; kod paneli kendi bileşenimizle çizilir.
   markdown: { syntaxHighlight: false },

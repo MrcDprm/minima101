@@ -1,5 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import { RENK } from '@minima101/cizim';
+import { RENK } from '@neuron101/cizim';
 import { sayi } from '@/lib/bicim.ts';
 
 // Matris tezgahı: sayı hücrelerinden matrisler, satır ve sütun vurguları, dolan sonuç hücreleri.
