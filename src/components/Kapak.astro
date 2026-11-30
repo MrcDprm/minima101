@@ -1,5 +1,4 @@
 ---
-import VadiKesiti from '@/components/VadiKesiti.astro';
 import Temel from '@/layouts/Temel.astro';
 import { YAZILMIS, yazildiMi } from '@/lib/katalog.ts';
 import { konuAdresi, TOPLAM_KONU, UNITELER, type Dil } from '@/lib/yol.ts';
@@ -18,9 +17,10 @@ const METIN = {
     title: 'Neuron 101: yapay zekayı en temelden adım adım öğren',
     description:
       'Matematikten transformer ve üretici modellere, yapay zekanın 130 konusu adım adım animasyonla ve yanında akan kodla.',
+    baslik: 'Yapay zekanın haritası',
     giris:
-      'Yapay zekayı en temelden, adım adım. Matematikten arama, makine öğrenmesi ve sinir ağlarına, oradan transformer ve üretici modellere giden tek bir yol.',
-    levha: 'Kayıp vadisinin kesiti: top her adımda eğimin tersine iner, dipteki bayrak en düşük kayıp.',
+      'Yapay zekayı en temelden, adım adım öğren. Matematikten aramaya, makine öğrenmesinden sinir ağlarına, oradan transformer ve üretici modellere giden tek bir yol.',
+    giris2: 'Her konu bir levha: adım adım çizilir, kodu yanında çalışır.',
     basla: 'İlk konudan başla',
     hazir: '{n} / {toplam} konu hazır',
     unite: 'Ünite',
@@ -34,9 +34,10 @@ const METIN = {
     title: 'Neuron 101: learn artificial intelligence from the ground up, step by step',
     description:
       'From mathematics to transformers and generative models, 130 topics of artificial intelligence as step-by-step animations with the code beside them.',
+    baslik: 'A map of artificial intelligence',
     giris:
-      'Artificial intelligence from the ground up, step by step. One path from mathematics through search, machine learning and neural networks to transformers and generative models.',
-    levha: 'A cross-section of the loss valley: each step the ball moves against the slope, and the flag at the bottom marks the lowest loss.',
+      'Learn artificial intelligence from the ground up, step by step. One path from mathematics through search, machine learning and neural networks to transformers and generative models.',
+    giris2: 'Every topic is a plate: drawn step by step, with its code running beside it.',
     basla: 'Start with the first topic',
     hazir: '{n} of {toplam} topics ready',
     unite: 'Unit',
@@ -107,17 +108,37 @@ function bol(a: number[], k: number): number[][] {
 }
 const sutunlar = bol(agirlik, SUTUN).map((ids) => ids.map((i) => paftalar[i]!));
 if (sutunlar.flat().length !== paftalar.length) throw new Error('Ana sayfa sütunları bütün paftaları içermiyor');
+
+// Haritanın zeminindeki eş yükselti çizgileri: birkaç tepenin iç içe, hafif dalgalı kapalı eğrileri.
+// Derleme anında sabit sayılarla üretilir, her açılışta aynıdır.
+function tepe(cx: number, cy: number, rx: number, ry: number, katman: number, faz: number): string[] {
+  const yollar: string[] = [];
+  for (let k = 1; k <= katman; k++) {
+    const f = k / katman;
+    const noktalar: string[] = [];
+    for (let a = 0; a < 28; a++) {
+      const t = (a / 28) * Math.PI * 2;
+      const dalga = 1 + 0.14 * Math.sin(3 * t + faz + k * 0.4) + 0.08 * Math.cos(5 * t - faz);
+      noktalar.push(`${(cx + Math.cos(t) * rx * f * dalga).toFixed(1)} ${(cy + Math.sin(t) * ry * f * dalga).toFixed(1)}`);
+    }
+    yollar.push(`M${noktalar.join(' L')}Z`);
+  }
+  return yollar;
+}
+const esyukselti = [...tepe(260, 300, 300, 200, 7, 0.3), ...tepe(980, 160, 330, 230, 8, 1.7), ...tepe(700, 560, 260, 150, 5, 2.6)];
 ---
 
 <Temel title={METIN.title} description={METIN.description} lang={dil} diger={{ tr: '/', en: '/en' }} tekEkran>
   <main class="pafta">
     <section class="pafta-giris">
       <div class="pafta-yazi">
-        <h1>Neuron 101</h1>
-        <p class="giris">{METIN.giris}</p>
+        <h1>{METIN.baslik}</h1>
+        <p class="giris">
+          {METIN.giris} <span class="giris-ek">{METIN.giris2}</span>
+        </p>
       </div>
       <div class="pafta-eylem">
-        {ilkAdres && <a class="basla" href={ilkAdres}>{METIN.basla} →</a>}
+        {ilkAdres && <a class="basla" href={ilkAdres}>{METIN.basla}</a>}
         <div class="pafta-ilerleme">
           <span>{doldur(METIN.hazir, { n: hazir, toplam: TOPLAM_KONU })}</span>
           <progress max={TOPLAM_KONU} value={hazir}>{hazir}</progress>
@@ -128,9 +149,6 @@ if (sutunlar.flat().length !== paftalar.length) throw new Error('Ana sayfa sütu
           <span class="isaret sirada"></span>
           {METIN.lejantSira}
         </p>
-      </div>
-      <div class="pafta-vadi">
-        <VadiKesiti aciklama={METIN.levha} />
       </div>
       <p class="telif">
         © <span data-yil>2026</span> Miraç Deprem
@@ -157,6 +175,9 @@ if (sutunlar.flat().length !== paftalar.length) throw new Error('Ana sayfa sütu
 
     <div class="pafta-dizin">
     <h2 class="gizli">{METIN.paftalar}</h2>
+    <svg class="esyukselti" viewBox="0 0 1240 600" preserveAspectRatio="none" aria-hidden="true">
+      {esyukselti.map((d) => <path d={d} />)}
+    </svg>
     {
       sutunlar.map((sutun) => (
         <div class="pafta-sutun">

@@ -10,7 +10,8 @@ interface Props {
   yol: string;
 }
 
-// Solda ünite ve konu ağacı. Geniş ekranda hep açık; 1100 pikselden dar ekranda Konular düğmesiyle soldan açılır.
+// Ünite ve konu ağacı: atlasın dizini. Her genişlikte üst şeritteki Dizin düğmesiyle soldan açılan bir paneldir;
+// levha bu sayede sayfanın genişliğini kullanır.
 // Her ünite bir details: JavaScript olmadan da açılıp kapanır.
 const { dil, yol } = Astro.props;
 const ui = UI[dil];
@@ -21,7 +22,7 @@ const yuzde = Math.round((hazir / TOPLAM_KONU) * 100);
 
 <aside class="konu-agaci" id="konu-agaci" aria-label={ui.konuAgaci} data-acik="false">
   <div class="agac-ust">
-    <span class="agac-basligi">{ui.konular}</span>
+    <span class="agac-basligi">{ui.dizin}</span>
     <button type="button" class="agac-kapat" data-agac-kapat aria-label={ui.kapat}>×</button>
   </div>
   <nav class="agac-listesi">
