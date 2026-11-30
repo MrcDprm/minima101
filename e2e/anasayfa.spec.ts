@@ -54,6 +54,11 @@ for (const adres of ['/', '/en']) {
       expect(await ekrandaMi(page, '.konu-akisi li'), 'ekran dışında kalan konular').toEqual([]);
       const dizin = await page.locator('.pafta-dizin').evaluate((e) => e.scrollWidth - e.clientWidth);
       expect(dizin).toBeLessThanOrEqual(1);
+      // Hiçbir kart ya da kartın içindeki yazı sütunundan taşmaz; taşma yalnızca son sütunda değil her sütunda yakalanır.
+      const tasanKartlar = await page.locator('.pafta-unite').evaluateAll((els) =>
+        els.filter((u) => u.getBoundingClientRect().width > u.parentElement!.getBoundingClientRect().width + 0.5 || u.scrollWidth > u.clientWidth + 1).map((u) => u.id),
+      );
+      expect(tasanKartlar, 'sütunundan taşan kartlar').toEqual([]);
       await expect(page.locator('.konu-akisi .hazir a')).toHaveCount(yazilmis);
     } else {
       // Telefonda 13 ünite kutucuğu ekranda; birine dokununca konuları alttan açılan panelde.

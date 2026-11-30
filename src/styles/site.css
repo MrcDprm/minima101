@@ -773,8 +773,10 @@ body.pafta-sayfasi .ust {
   min-height: 0;
 }
 
+/* Kart sütunun genişliğini aşamaz; uzun bir sözcük kartı yana itmez, satır kırılır */
 .pafta-sutun {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
 }
@@ -836,9 +838,11 @@ body.pafta-sayfasi .ust {
   display: inline;
 }
 
+/* Ayraçtan önce bölünmez boşluk, sonra sıradan boşluk: nokta önceki konuyla aynı satırda kalır, satır
+   ayraçtan sonra kırılabilir. Boşluk olmasa konu adları ayraçla birbirine yapışıp tek sözcük gibi kırılmaz. */
 .konu-akisi li + li::before {
-  content: '·';
-  margin: 0 5px;
+  content: '\00a0·\0020';
+  margin: 0 2px;
   color: var(--soluk);
 }
 
