@@ -1,0 +1,100 @@
+---
+baslik: "İkili çapraz entropi nedir, sınıflandırmada kayıp nasıl ölçülür"
+terim: "Binary cross-entropy, log loss"
+karsilik: "İkili çapraz entropi"
+tanim: "Doğru sınıfa verilen olasılığın eksi logaritması: model doğru sınıfa ne kadar az olasılık verirse kayıp o kadar büyür."
+zorluk: orta
+sure: 8
+adimlar:
+  model:
+    baslik: "Bir eğri, 16 gün"
+    kisa: "Model"
+    metin: "Lojistik regresyon eğrisi w = {w}, b = {b} ile çizili. Her gün için bir olasılık veriyor. Bu eğrinin ne kadar iyi olduğunu tek bir sayıyla ölçmek istiyoruz."
+  tek-bir:
+    baslik: "Bir günün kaybı"
+    kisa: "Tek gün"
+    metin: "En çok kaybettiren gün {gun}. gün: dondurma tükenmiş, ama model tükenme olasılığına yalnızca {gp} veriyor. Kayıp −ln({gp}) = {gk}."
+  tek-sifir:
+    baslik: "Bir günün kaybı"
+    kisa: "Tek gün"
+    metin: "En çok kaybettiren gün {gun}. gün: dondurma tükenmemiş, ama model tükenme olasılığına {gp} veriyor. Doğru sınıfın olasılığı 1 − {gp}; kayıp −ln(1 − {gp}) = {gk}."
+  hepsi:
+    baslik: "Bütün günler"
+    kisa: "Hepsi"
+    metin: "Her günün çizgisi, gerçek sınıfı ile modelin olasılığı arasındaki uzaklık. Çizgi uzadıkça doğru sınıfa verilen olasılık küçülür ve kayıp büyür."
+  log:
+    baslik: "Neden logaritma"
+    kisa: "Logaritma"
+    metin: "Doğru sınıfa 0,9 veren model 0,11 kaybeder, 0,5 veren 0,69, 0,01 veren 4,6. Kendinden emin ama yanlış bir tahmin çok ağır cezalandırılır; olasılık 0'a yaklaştıkça kayıp sınırsız büyür."
+  ortalama:
+    baslik: "Ortalama kayıp"
+    kisa: "Ortalama"
+    metin: "16 günün kayıplarının ortalaması ikili çapraz entropidir: {kayip}. Üstteki gösterge bu sayıyı gösteriyor. Halkaları çekip eğriyi değiştirince kayıp da değişir."
+  neden:
+    baslik: "Neden kare hata değil"
+    kisa: "Neden"
+    metin: "Olasılık ile 0 ya da 1 arasındaki farkın karesi de alınabilirdi. Ama sigmoid ile kare hata birleşince kaybın yüzeyi düzleşir ve gradyan inişi yavaşlar. Çapraz entropi, sigmoidin eğimini dengeler; gradyan sadece tahmin eksi gerçek olur."
+  eniyi:
+    baslik: "En küçük kayıp"
+    kisa: "En iyisi"
+    metin: "Mavi eğri, ortalama çapraz entropiyi gradyan inişiyle küçülterek bulunan eğri: w = {ogrW}, b = {ogrB}, kayıp {ogrKayip}. Seninkinin kaybı {kayip}."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "İkili çapraz entropi iki sınıflı her modelin, lojistik regresyonun da sinir ağlarının da eğitimde küçülttüğü kayıptır. Çok sınıflı hali softmax ile birlikte kullanılan çapraz entropidir."
+hesap:
+  - "kayıp = −[y · ln p + (1 − y) · ln(1 − p)]"
+  - "ortalama kayıp = {kayip}"
+  - "en iyi eğrinin kaybı = {ogrKayip}"
+girdiler:
+  w:
+    etiket: "Ağırlık, w"
+    ipucu: "0,05 ile 3 arasında. Sahnede eğrinin 0,75 hizasındaki halkayı ortaya yaklaştırınca eğri dikleşir."
+  b:
+    etiket: "Sabit, b"
+    ipucu: "−60 ile 10 arasında. Sahnede eğrinin ortasındaki halkayı sağa sola çekince değişir."
+uyarilar:
+  yakin: "Kaybın en iyi eğrininkine çok yakın: bu w ve b neredeyse en iyisi."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "tükenme olasılığı"
+  metre: "kayıp {kayip}"
+dene: "Eğrinin iki halkasını ve 16 günü yatayda sürükle; her günün kaybı ve ortalama kayıp hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Üç gün için gerçek sınıflar 1, 0, 1; modelin tükenme olasılıkları 0,8, 0,3, 0,6. Ortalama ikili çapraz entropi kaçtır?"
+  adimlar:
+    - "1. gün sınıf 1: kayıp −ln 0,8 ≈ 0,223."
+    - "2. gün sınıf 0: kayıp −ln(1 − 0,3) = −ln 0,7 ≈ 0,357."
+    - "3. gün sınıf 1: kayıp −ln 0,6 ≈ 0,511."
+    - "Ortalama: (0,223 + 0,357 + 0,511) / 3 ≈ 0,364."
+  cevap: "Yaklaşık 0,36."
+sorular:
+  - soru: "Gerçek sınıf 1 iken model 0,01 olasılık verirse kayıp yaklaşık kaçtır?"
+    secenekler:
+      - "0,01"
+      - "0,99"
+      - "4,6"
+    dogru: 2
+    aciklama: "−ln 0,01 ≈ 4,6. Emin ama yanlış tahmin çok ağır cezalandırılır."
+  - soru: "Kayıp ne zaman 0 olur?"
+    secenekler:
+      - "Model her güne doğru sınıf için olasılık 1 verince"
+      - "Model her güne 0,5 verince"
+      - "Hiçbir zaman"
+    dogru: 0
+    aciklama: "−ln 1 = 0. Model her günün doğru sınıfından tamamen eminse kayıp sıfırdır."
+  - soru: "Sigmoid ile birlikte çapraz entropi kullanılınca bir günün gradyanı neye eşit olur?"
+    secenekler:
+      - "Tahmin eksi gerçek"
+      - "Tahminin karesi"
+      - "Her zaman 1"
+    dogru: 0
+    aciklama: "Türev alınınca sigmoidin eğimi sadeleşir; puana göre gradyan p − y kalır."
+kaynaklar:
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.4"
+    baslik: "Example 2: binary classification"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.5"
+    baslik: "Maximum Likelihood Estimation"
+---

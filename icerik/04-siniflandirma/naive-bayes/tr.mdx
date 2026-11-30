@@ -1,0 +1,92 @@
+---
+baslik: "Naive Bayes sınıflandırıcı nedir, Bayes kuralıyla nasıl karar verir"
+terim: "Gaussian naive Bayes"
+karsilik: "Naive Bayes"
+tanim: "Her sınıfın özelliklerini ayrı ayrı bir olasılık dağılımıyla özetleyen ve Bayes kuralıyla yeni örneğin en olası sınıfını seçen yöntem. Özellikleri birbirinden bağımsız sayar."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "İki sınıf"
+    kisa: "Günler"
+    metin: "Kırmızı daireler dondurmanın tükendiği, mavi kareler tükenmediği günler. Naive Bayes her sınıfı ayrı ayrı özetleyip sonra karşılaştıracak."
+  onsel:
+    baslik: "Önsel olasılık"
+    kisa: "Önsel"
+    metin: "Hiçbir şeye bakmadan, bir günde dondurmanın tükenme olasılığı {n1} / 16 = {onsel1}. Tükenmeme olasılığı {onsel0}. Bunlar önsel olasılıklar."
+  ortalama:
+    baslik: "Her sınıfın ortası"
+    kisa: "Ortalama"
+    metin: "Tükenen günlerin ortalaması {mx1} derece ve {my1} saat güneş. Tükenmeyenlerinki {mx0} derece ve {my0} saat. Boş daire ve boş kare bu ortalamalar."
+  dagilim:
+    baslik: "Her sınıfın yayılması"
+    kisa: "Dağılım"
+    metin: "Her sınıfın her özelliği bir normal dağılımla özetlenir. İç elips bir standart sapma, dış elips iki standart sapma. Tükenen günlerde sıcaklığın standart sapması {sx1}, tükenmeyenlerde {sx0}."
+  bagimsiz:
+    baslik: "Saf varsayım"
+    kisa: "Bağımsızlık"
+    metin: "Naive, yani saf, olan şu: sınıf bilindiğinde sıcaklık ile güneşin birbirinden bağımsız olduğu varsayılır. Bu yüzden elipsler eksenlere paraleldir, eğik değildir. Varsayım çoğu zaman yanlıştır ama yöntem yine de iyi çalışır."
+  sorgu:
+    baslik: "Yeni gün için karar"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. Her sınıf için önsel çarpı sıcaklığın yoğunluğu çarpı güneşin yoğunluğu hesaplanır ve ikisi toplamı 1 olacak biçimde bölünür. Tükenme olasılığı {p1}, tükenmeme {p0}."
+  bolge:
+    baslik: "Karar bölgeleri"
+    kisa: "Bölgeler"
+    metin: "Grafiğin her noktası için aynı hesap yapılınca bölgeler ortaya çıkar. İki sınıfın yayılması farklı olduğu için sınır düz değil, eğri olabilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Naive Bayes çok hızlı eğitilir ve az veriyle de çalışır. Spam filtrelerinin ilk kuşağı kelimelerle aynı fikri kullandı: her kelimenin spamda ve normal postada görülme olasılığı ayrı ayrı sayıldı."
+hesap:
+  - "P(tükenir | x, y) ∝ P(tükenir) · p(x | tükenir) · p(y | tükenir)"
+  - "önsel: tükenir {onsel1}, tükenmez {onsel0}"
+  - "sonsal: tükenir {p1}, tükenmez {p0}"
+girdiler:
+  qx:
+    etiket: "Yeni günün sıcaklığı"
+    ipucu: "9 ile 35 arasında. Sahnede yeni günü sürükleyerek de değişir."
+  qy:
+    etiket: "Yeni günün güneşli saati"
+    ipucu: "0,5 ile 11,5 arasında. Sahnede yeni günü sürükleyerek de değişir."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "güneşli saat"
+dene: "Yeni günü ve 16 günün her birini sürükle; ortalamalar, elipsler, olasılık ve bölgeler hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Önsel olasılıklar eşit. Yeni gün için tükenen sınıfta sıcaklık yoğunluğu 0,08, güneş yoğunluğu 0,10; tükenmeyen sınıfta 0,02 ve 0,05. Tükenme olasılığı kaçtır?"
+  adimlar:
+    - "Tükenir puanı: 0,5 · 0,08 · 0,10 = 0,004."
+    - "Tükenmez puanı: 0,5 · 0,02 · 0,05 = 0,0005."
+    - "Olasılık: 0,004 / (0,004 + 0,0005) ≈ 0,89."
+  cevap: "Yaklaşık 0,89; karar tükenir."
+sorular:
+  - soru: "Naive Bayes'teki saf varsayım nedir?"
+    secenekler:
+      - "Sınıf bilindiğinde özellikler birbirinden bağımsızdır"
+      - "Bütün sınıflar eşit olasılıklıdır"
+      - "Veri normal dağılır"
+    dogru: 0
+    aciklama: "Bağımsızlık varsayımı, ortak olasılığı özelliklerin olasılıklarının çarpımı olarak yazmayı sağlar."
+  - soru: "Bir sınıfın günleri çok daha fazlaysa ne değişir?"
+    secenekler:
+      - "O sınıfın önsel olasılığı artar"
+      - "Hiçbir şey"
+      - "Elipsler küçülür"
+    dogru: 0
+    aciklama: "Önsel, sınıftaki örnek sayısının toplam örnek sayısına oranıdır."
+  - soru: "Gauss Naive Bayes'te elipsler neden eksenlere paraleldir?"
+    secenekler:
+      - "Çünkü özellikler bağımsız sayılır"
+      - "Çünkü veri az"
+      - "Çünkü sıcaklık hep büyüktür"
+    dogru: 0
+    aciklama: "Bağımsız özelliklerin ortak dağılımında eğiklik, yani kovaryans, yoktur."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.4"
+    baslik: "Naive Bayes"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "12.6"
+    baslik: "Naive Bayes Models"
+---

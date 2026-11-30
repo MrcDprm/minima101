@@ -1,0 +1,105 @@
+---
+baslik: "What a decision tree is and how data is split by asking questions"
+terim: "Decision tree"
+karsilik: "Decision tree"
+tanim: "A model that splits the data step by step with yes or no questions and gives each part its majority class. Each split uses the feature and threshold that separate the classes best."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Separating by asking questions"
+    kisa: "Days"
+    metin: "The red circles are days when the ice cream sold out, the blue squares days when it did not. A decision tree starts with a single question: is a feature below a threshold? Then it asks each part new questions."
+  kok-sicaklik:
+    baslik: "First question: temperature"
+    kisa: "Root"
+    metin: "Every threshold was tried. The best first question: is the temperature below {esik} degrees? The thick line is this split. Its quality is measured with Gini impurity; before the split Gini is {gini}, and this question lowers it the most."
+  kok-gunes:
+    baslik: "First question: sun"
+    kisa: "Root"
+    metin: "Every threshold was tried. The best first question: are the sunny hours below {esik}? The thick line is this split. Its quality is measured with Gini impurity; before the split Gini is {gini}, and this question lowers it the most."
+  saf:
+    baslik: "Nothing to split"
+    kisa: "Root"
+    metin: "All the days are at the same place or of a single class: no question separates them any better. The tree is a single leaf."
+  dallar:
+    baslik: "Deeper questions"
+    kisa: "Branches"
+    metin: "Each part is split the same way until it is pure or reaches the depth limit of {derinlik} questions. The dashed lines are these {ekBolme} extra splits. The tree has {yaprak} leaves."
+  bolge:
+    baslik: "Decision regions"
+    kisa: "Regions"
+    metin: "Each leaf is a rectangular region and gives the majority class of its days. A tree's boundaries are always parallel to the axes, in steps. A share of {dogruluk} of the training days is classified correctly."
+  sorgu-bir:
+    baslik: "New day: sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. With its answers to the questions the day goes down to a leaf; most days in that leaf sold out. The decision is sold out."
+  sorgu-sifir:
+    baslik: "New day: not sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. With its answers to the questions the day goes down to a leaf; most days in that leaf did not sell out. The decision is not sold out."
+  derinlik:
+    baslik: "Depth and memorising"
+    kisa: "Depth"
+    metin: "As depth grows, the tree can split until every training day is classified right, yet it gets new days wrong: overfitting. Change the depth between 1 and 4 in the Try tab and watch the regions break up."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "A decision tree can be read: every prediction is explained by a few yes or no questions. Since a single tree is unstable, many trees are used together in practice; random forests and gradient boosting are the next topic."
+hesap:
+  - "Gini = 1 − p₁² − p₀²"
+  - "split score = (n_left · Gini_left + n_right · Gini_right) / n"
+  - "depth {derinlik}, leaves {yaprak}, training accuracy {dogruluk}"
+girdiler:
+  derinlik:
+    etiket: "Maximum depth"
+    ipucu: "Between 1 and 4. The tree asks at most this many questions along a path."
+  qx:
+    etiket: "The new day's temperature"
+    ipucu: "Between 9 and 35. It also changes when you drag the new day in the scene."
+  qy:
+    etiket: "The new day's sunny hours"
+    ipucu: "Between 0.5 and 11.5. It also changes when you drag the new day in the scene."
+uyarilar:
+  ezber: "The tree classifies every training day right. A tree this deep may have memorised the days; it may be more wrong on new ones."
+etiketler:
+  x: "temperature, degrees"
+  y: "sunny hours"
+dene: "Pick the depth here; drag the new day and each of the 16 days in the scene. The splits and regions are rebuilt at once."
+cozumluSoru:
+  soru: "The ice cream sold out on 6 of 10 days. A split divides the days in two: 4 days on the left, all sold out; 6 days on the right, 2 sold out. What is the Gini before and after the split?"
+  adimlar:
+    - "Before: p = 0.6, Gini = 1 − 0.36 − 0.16 = 0.48."
+    - "The left is pure: Gini 0. Right: p = 2/6, Gini = 1 − 1/9 − 4/9 = 4/9 ≈ 0.444."
+    - "Weighted: (4 · 0 + 6 · 0.444) / 10 ≈ 0.267."
+  cevap: "Gini drops from 0.48 to about 0.27; a good split."
+sorular:
+  - soru: "When is Gini impurity 0?"
+    secenekler:
+      - "When all examples in a part are of the same class"
+      - "When the classes are half and half"
+      - "Never"
+    dogru: 0
+    aciklama: "When p₁ is either 0 or 1, 1 − p₁² − p₀² = 0."
+  - soru: "What do a decision tree's decision boundaries look like?"
+    secenekler:
+      - "Steps parallel to the axes"
+      - "Tilted straight lines"
+      - "Circles"
+    dogru: 0
+    aciklama: "Each question compares a single feature with a threshold, so the boundaries are parallel to the axes."
+  - soru: "What does growing the tree's depth without limit lead to?"
+    secenekler:
+      - "Underfitting"
+      - "Overfitting"
+      - "Nothing"
+    dogru: 1
+    aciklama: "The tree can open a leaf for every training example and learn the noise."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "8.1.2"
+    baslik: "Classification Trees"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.3"
+    baslik: "Learning Decision Trees"
+---

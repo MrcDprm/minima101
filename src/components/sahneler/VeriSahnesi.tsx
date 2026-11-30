@@ -62,16 +62,15 @@ export function dogruParcasi(o: VeriOlcek, w: number, b: number) {
   return { x1: vx(o, a[0]), y1: vy(o, a[1]), x2: vx(o, z[0]), y2: vy(o, z[1]) };
 }
 
-// Polinom eğrisi: katsayılar c0, c1, … ölçeklenmiş t = (x − merkez) / olcek değişkenine göredir. Eğri 160 noktada
-// örneklenir; grafik alanının dışına çıkan parçalar çizilmez, böylece çok kıvrılan bir eğri kenarlara yapışmaz.
-export function egriYolu(o: VeriOlcek, katsayi: readonly number[], merkez: number, olcek: number): string {
+// Eğri 160 noktada örneklenir; grafik alanının dışına çıkan parçalar çizilmez, böylece çok kıvrılan bir eğri
+// kenarlara yapışmaz.
+export function egriYolu(o: VeriOlcek, f: (x: number) => number): string {
   const { xMin, xMax, yMin, yMax } = o.v;
   const parcalar: string[] = [];
   let acik = false;
   for (let k = 0; k <= 160; k++) {
     const x = xMin + ((xMax - xMin) * k) / 160;
-    const t = (x - merkez) / olcek;
-    const y = katsayi.reduceRight((s, c) => s * t + c, 0);
+    const y = f(x);
     if (!Number.isFinite(y) || y < yMin || y > yMax) {
       acik = false;
       continue;
@@ -106,11 +105,45 @@ export function veriYerlesimi(
     if (metin) etiketlerOut.push({ id, metin, boy, x: p.x2 - 4, y: p.y2 - 10, hiza: 'end' });
     return [{ id, ...p, renk: renkOf(e['renk'], RENK.rota), kesik: sayiOf(e['kesik']) === 1, opak: sayiOf(e['opacity'], 1) }];
   });
+  // Eğri ya polinomdur, katsayılar c0, c1, … ölçeklenmiş t = (x − merkez) / olcek değişkenine göre; ya da
+  // sigmoid: 1 ise lojistik eğri, σ(w · x + b).
   const egriler = tur('egri-').map(([id, e]) => {
-    const n = Math.round(sayiOf(e['n']));
-    const katsayi = Array.from({ length: n }, (_, i) => sayiOf(e[`c${i}`]));
-    return { id, yol: egriYolu(o, katsayi, sayiOf(e['merkez']), sayiOf(e['olcek'], 1)), renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
+    let f: (x: number) => number;
+    if (sayiOf(e['sigmoid']) === 1) {
+      const [w, b] = [sayiOf(e['w']), sayiOf(e['b'])];
+      f = (x) => 1 / (1 + Math.exp(-(w * x + b)));
+    } else {
+      const n = Math.round(sayiOf(e['n']));
+      const katsayi = Array.from({ length: n }, (_, i) => sayiOf(e[`c${i}`]));
+      const [merkez, olcek] = [sayiOf(e['merkez']), sayiOf(e['olcek'], 1)];
+      f = (x) => katsayi.reduceRight((s, c) => s * ((x - merkez) / olcek) + c, 0);
+    }
+    return { id, yol: egriYolu(o, f), renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
   });
+  // Sınıf elipsi: bir sınıfın ortalaması çevresinde, iki eksende ayrı yarıçaplı, veri biriminde.
+  const elipsler = tur('elips-').map(([id, e]) => ({
+    id,
+    cx: kx(o, sayiOf(e['x'])),
+    cy: ky(o, sayiOf(e['y'])),
+    rx: (sayiOf(e['rx']) / (o.v.xMax - o.v.xMin)) * o.alan.genislik,
+    ry: (sayiOf(e['ry']) / (o.v.yMax - o.v.yMin)) * o.alan.yukseklik,
+    renk: renkOf(e['renk'], RENK.gol),
+    opak: sayiOf(e['opacity'], 1),
+  }));
+  // Karar bölgeleri: grafik alanı nx × ny hücreye bölünür; s yazısının her harfi bir hücrenin sınıfıdır, soldan
+  // sağa ve yukarıdan aşağıya. 1 rota kırmızısı, 0 göl mavisi, başka harf boş.
+  const zeminE = frame['zemin'];
+  const zemin = zeminE
+    ? (() => {
+        const [nx, ny] = [Math.max(1, Math.round(sayiOf(zeminE['nx'], 1))), Math.max(1, Math.round(sayiOf(zeminE['ny'], 1)))];
+        const s = yaziOf(zeminE['s']);
+        const [w, h] = [o.alan.genislik / nx, o.alan.yukseklik / ny];
+        const hucreler = [...s].flatMap((ch, k) =>
+          ch === '0' || ch === '1' ? [{ k, x: o.alan.x + (k % nx) * w, y: o.alan.y + Math.floor(k / nx) * h, w, h, renk: ch === '1' ? RENK.rota : RENK.gol }] : [],
+        );
+        return { hucreler, opak: sayiOf(zeminE['opacity'], 1) };
+      })()
+    : null;
   const parcalar = tur('parca-').map(([id, e]) => {
     const [x1, y1, x2, y2] = [kx(o, sayiOf(e['x0'])), ky(o, sayiOf(e['y0'])), kx(o, sayiOf(e['x'])), ky(o, sayiOf(e['y']))];
     const metin = metinOf(yaziOf(e['etiket']));
@@ -130,7 +163,7 @@ export function veriYerlesimi(
     const y = ky(o, sayiOf(e['y']));
     const metin = metinOf(yaziOf(e['etiket']));
     if (metin) etiketlerOut.push({ id, metin, boy, x: x + 10, y: yaziOf(e['yer']) === 'alt' ? y + boy * 1.5 : y - 10, hiza: 'start' });
-    return { id, x, y, renk: renkOf(e['renk'], RENK.murekkep), bos: sayiOf(e['bos']) === 1, opak: sayiOf(e['opacity'], 1) };
+    return { id, x, y, renk: renkOf(e['renk'], RENK.murekkep), bos: sayiOf(e['bos']) === 1, kare: yaziOf(e['sekil']) === 'kare', opak: sayiOf(e['opacity'], 1) };
   });
   for (const [id, e] of tur('yazi-')) {
     const metin = metinOf(yaziOf(e['etiket']));
@@ -155,7 +188,7 @@ export function veriYerlesimi(
     ? { oran: Math.min(1, Math.max(0, sayiOf(metreE['deger']) / Math.max(1e-9, sayiOf(metreE['ust'], 1)))), metin: metinOf(yaziOf(metreE['etiket'])), opak: sayiOf(metreE['opacity'], 1) }
     : null;
 
-  return { o, cizgiler, egriler, parcalar, kareler, noktalar, tablo, metre, etiketler: ayir(etiketlerOut.map(sigdir)) };
+  return { o, cizgiler, egriler, elipsler, zemin, parcalar, kareler, noktalar, tablo, metre, etiketler: ayir(etiketlerOut.map(sigdir)) };
 }
 
 // Eksenlerin çentik değerleri: verilen adımın katları.
@@ -260,6 +293,16 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
         </g>
       )}
 
+      {y.zemin && (
+        <g opacity={y.zemin.opak}>
+          {y.zemin.hucreler.map((h) => (
+            <rect key={h.k} x={h.x} y={h.y} width={h.w + 0.5} height={h.h + 0.5} fill={h.renk} fillOpacity={0.13} />
+          ))}
+        </g>
+      )}
+      {y.elipsler.map((e) => (
+        <ellipse key={e.id} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill="none" stroke={e.renk} strokeWidth={1.6} strokeDasharray="6 4" opacity={e.opak} />
+      ))}
       {y.kareler.map((k) => (
         <rect key={k.id} x={k.x} y={k.y} width={k.kenar} height={k.kenar} fill={k.renk} fillOpacity={0.16} stroke={k.renk} strokeWidth={1.2} opacity={k.opak} />
       ))}
@@ -282,9 +325,13 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       {y.egriler.map((c) => (
         <path key={c.id} d={c.yol} fill="none" stroke={c.renk} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={c.opak} />
       ))}
-      {y.noktalar.map((n) => (
-        <circle key={n.id} cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
-      ))}
+      {y.noktalar.map((n) =>
+        n.kare ? (
+          <rect key={n.id} x={n.x - 5.5} y={n.y - 5.5} width={11} height={11} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+        ) : (
+          <circle key={n.id} cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+        ),
+      )}
       {y.etiketler.map((e) => (
         <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className={dar ? 'duzlem-etiketi buyuk' : 'duzlem-etiketi'}>
           {e.metin}

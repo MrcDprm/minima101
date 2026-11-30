@@ -1,0 +1,100 @@
+---
+baslik: "What binary cross-entropy is and how loss is measured in classification"
+terim: "Binary cross-entropy, log loss"
+karsilik: "Binary cross-entropy"
+tanim: "The negative logarithm of the probability given to the right class: the less probability the model gives the right class, the larger the loss."
+zorluk: orta
+sure: 8
+adimlar:
+  model:
+    baslik: "One curve, 16 days"
+    kisa: "Model"
+    metin: "A logistic regression curve is drawn with w = {w}, b = {b}. It gives a probability for every day. We want to measure with one number how good this curve is."
+  tek-bir:
+    baslik: "One day's loss"
+    kisa: "One day"
+    metin: "The day with the largest loss is day {gun}: the ice cream sold out, but the model gives selling out only {gp}. The loss is −ln({gp}) = {gk}."
+  tek-sifir:
+    baslik: "One day's loss"
+    kisa: "One day"
+    metin: "The day with the largest loss is day {gun}: the ice cream did not sell out, but the model gives selling out {gp}. The right class gets 1 − {gp}; the loss is −ln(1 − {gp}) = {gk}."
+  hepsi:
+    baslik: "All the days"
+    kisa: "All"
+    metin: "Each day's line is the distance between its real class and the model's probability. The longer the line, the smaller the probability given to the right class and the larger the loss."
+  log:
+    baslik: "Why a logarithm"
+    kisa: "Logarithm"
+    metin: "A model giving the right class 0.9 loses 0.11, one giving 0.5 loses 0.69, one giving 0.01 loses 4.6. A confident but wrong prediction is punished very hard; as the probability nears 0, the loss grows without limit."
+  ortalama:
+    baslik: "The mean loss"
+    kisa: "Mean"
+    metin: "The mean of the 16 days' losses is the binary cross-entropy: {kayip}. The gauge at the top shows this number. Drag the rings to change the curve and the loss changes too."
+  neden:
+    baslik: "Why not squared error"
+    kisa: "Why"
+    metin: "We could square the gap between the probability and 0 or 1. But with a sigmoid, squared error makes the loss surface flat and gradient descent slows down. Cross-entropy balances the sigmoid's slope; the gradient is simply prediction minus truth."
+  eniyi:
+    baslik: "The smallest loss"
+    kisa: "Best"
+    metin: "The blue curve is found by making the mean cross-entropy smaller with gradient descent: w = {ogrW}, b = {ogrB}, loss {ogrKayip}. Yours has a loss of {kayip}."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Binary cross-entropy is the loss every two-class model minimises in training, logistic regression and neural networks alike. Its many-class form is the cross-entropy used with softmax."
+hesap:
+  - "loss = −[y · ln p + (1 − y) · ln(1 − p)]"
+  - "mean loss = {kayip}"
+  - "loss of the best curve = {ogrKayip}"
+girdiler:
+  w:
+    etiket: "Weight, w"
+    ipucu: "Between 0.05 and 3. In the scene, moving the ring at the 0.75 level closer to the middle makes the curve steeper."
+  b:
+    etiket: "Bias, b"
+    ipucu: "Between −60 and 10. It changes when you drag the ring in the middle of the curve left or right."
+uyarilar:
+  yakin: "Your loss is very close to the best curve's: these w and b are nearly the best."
+etiketler:
+  x: "temperature, degrees"
+  y: "chance of selling out"
+  metre: "loss {kayip}"
+dene: "Drag the curve's two rings and the 16 days left or right; each day's loss and the mean loss are recomputed at once."
+cozumluSoru:
+  soru: "For three days the real classes are 1, 0, 1 and the model's chances of selling out are 0.8, 0.3, 0.6. What is the mean binary cross-entropy?"
+  adimlar:
+    - "Day 1, class 1: loss −ln 0.8 ≈ 0.223."
+    - "Day 2, class 0: loss −ln(1 − 0.3) = −ln 0.7 ≈ 0.357."
+    - "Day 3, class 1: loss −ln 0.6 ≈ 0.511."
+    - "Mean: (0.223 + 0.357 + 0.511) / 3 ≈ 0.364."
+  cevap: "About 0.36."
+sorular:
+  - soru: "If the real class is 1 and the model gives 0.01, what is the loss roughly?"
+    secenekler:
+      - "0.01"
+      - "0.99"
+      - "4.6"
+    dogru: 2
+    aciklama: "−ln 0.01 ≈ 4.6. A confident but wrong prediction is punished very hard."
+  - soru: "When is the loss 0?"
+    secenekler:
+      - "When the model gives every day probability 1 for its right class"
+      - "When the model gives every day 0.5"
+      - "Never"
+    dogru: 0
+    aciklama: "−ln 1 = 0. If the model is fully sure of every day's right class, the loss is zero."
+  - soru: "With a sigmoid and cross-entropy, what is one day's gradient equal to?"
+    secenekler:
+      - "Prediction minus truth"
+      - "The square of the prediction"
+      - "Always 1"
+    dogru: 0
+    aciklama: "Taking the derivative, the sigmoid's slope cancels out; the gradient with respect to the score is p − y."
+kaynaklar:
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.4"
+    baslik: "Example 2: binary classification"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.5"
+    baslik: "Maximum Likelihood Estimation"
+---

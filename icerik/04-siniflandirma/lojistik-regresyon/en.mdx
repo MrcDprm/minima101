@@ -1,0 +1,104 @@
+---
+baslik: "What logistic regression is and how it predicts a probability"
+terim: "Logistic regression"
+karsilik: "Logistic regression"
+tanim: "A classification model that passes a linear score through the sigmoid function and turns it into a probability between 0 and 1: p = σ(w · x + b)."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Sold out or not"
+    kisa: "Days"
+    metin: "The ice cream seller's 16 days. The red circles are days when the ice cream sold out by evening, at the top, 1. The blue squares are days when it did not, at the bottom, 0. We now predict a class, not a number."
+  dogru:
+    baslik: "Why a straight line fails"
+    kisa: "Line"
+    metin: "A least squares line can be drawn through these 0s and 1s: prediction = {linW} · temperature + {linB}. But the line goes above 1 in one place and below 0 in another; a probability must stay between 0 and 1."
+  sigmoid:
+    baslik: "The sigmoid curve"
+    kisa: "Sigmoid"
+    metin: "First a linear score is computed: z = w · x + b. Then the sigmoid, σ(z) = 1 / (1 + e⁻ᶻ), squeezes every number between 0 and 1. The black curve is drawn with w = {w}, b = {b}."
+  olasilik:
+    baslik: "One day's probability"
+    kisa: "Probability"
+    metin: "For a {qx} degree day the score is z = {z} and the probability is p = σ(z) = {p}. This is how the model gives the chance that the ice cream sells out on that day."
+  esik:
+    baslik: "Threshold and decision"
+    kisa: "Threshold"
+    metin: "To go from probability to decision, a threshold is chosen, here {esik}. If p is at or above the threshold the model says sold out, otherwise not. Drag the red line up or down to change the threshold."
+  sinir:
+    baslik: "The decision boundary"
+    kisa: "Boundary"
+    metin: "The temperature where the probability equals the threshold is {xs} degrees. For every day to the right of this boundary the model says sold out, to the left it says not."
+  sinir-yok:
+    baslik: "The boundary is off the chart"
+    kisa: "Boundary"
+    metin: "The temperature where the probability equals the threshold is {xs} degrees, outside the chart. With these settings the model gives the same decision for every day on the chart."
+  ogrenilen:
+    baslik: "The learned curve"
+    kisa: "Learned"
+    metin: "The blue curve is the logistic regression learned from the data: w = {ogrW}, b = {ogrB}. How it is learned is told by the next topic, binary cross-entropy."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Logistic regression is still the first model tried for loan approval, disease risk and click prediction, because it gives probabilities and its weights can be read. The last layer of a neural network often does the very same sigmoid computation."
+hesap:
+  - "z = w · x + b = {w} · {qx} + ({b}) = {z}"
+  - "p = σ(z) = 1 / (1 + e⁻ᶻ) = {p}"
+  - "decision boundary: x = (ln(threshold / (1 − threshold)) − b) / w = {xs}"
+girdiler:
+  w:
+    etiket: "Weight, w"
+    ipucu: "Between 0.05 and 3. In the scene, moving the ring at the 0.75 level closer to the middle makes the curve steeper."
+  b:
+    etiket: "Bias, b"
+    ipucu: "Between −60 and 10. It changes when you drag the ring in the middle of the curve left or right."
+  esik:
+    etiket: "Decision threshold"
+    ipucu: "Between 0.1 and 0.9."
+  qx:
+    etiket: "Temperature of the day whose probability is shown"
+    ipucu: "Between 9 and 35."
+etiketler:
+  x: "temperature, degrees"
+  y: "chance of selling out"
+  dogru: "straight line"
+  p: "p = {p}"
+dene: "You can drag the rings in the middle and at the 0.75 level of the curve, the threshold line, the day whose probability is shown, and each of the 16 days left or right."
+cozumluSoru:
+  soru: "A model has w = 0.4 and b = −10. What is the chance of selling out on a 30 degree day, and what is the decision with a threshold of 0.5?"
+  adimlar:
+    - "The score is z = 0.4 · 30 − 10 = 2."
+    - "p = 1 / (1 + e⁻²) ≈ 1 / (1 + 0.135) ≈ 0.88."
+    - "0.88 is above the threshold, so the decision is sold out."
+  cevap: "The probability is about 0.88; the model says the ice cream will sell out."
+sorular:
+  - soru: "What range does the sigmoid function give values in?"
+    secenekler:
+      - "Between 0 and 1"
+      - "Between −1 and 1"
+      - "All numbers"
+    dogru: 0
+    aciklama: "σ(z) = 1 / (1 + e⁻ᶻ) is between 0 and 1 for every z, so it is read as a probability."
+  - soru: "What is the probability when z = 0?"
+    secenekler:
+      - "0"
+      - "0.5"
+      - "1"
+    dogru: 1
+    aciklama: "σ(0) = 1 / (1 + 1) = 0.5. With a threshold of 0.5 the decision boundary is where z = 0."
+  - soru: "What happens if the threshold is raised from 0.5 to 0.8?"
+    secenekler:
+      - "The model says sold out on more days"
+      - "The model says sold out on fewer days"
+      - "Nothing changes"
+    dogru: 1
+    aciklama: "Saying sold out needs a higher probability; the decision boundary moves to the right."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.3"
+    baslik: "Logistic Regression"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.4"
+    baslik: "Example 2: binary classification"
+---

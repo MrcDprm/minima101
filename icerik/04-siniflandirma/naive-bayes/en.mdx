@@ -1,0 +1,92 @@
+---
+baslik: "What a naive Bayes classifier is and how it decides with Bayes' rule"
+terim: "Gaussian naive Bayes"
+karsilik: "Naive Bayes"
+tanim: "A method that sums up each class's features one by one with a probability distribution and picks the most likely class of a new example with Bayes' rule. It treats the features as independent."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Two classes"
+    kisa: "Days"
+    metin: "The red circles are days when the ice cream sold out, the blue squares days when it did not. Naive Bayes will sum up each class on its own and then compare."
+  onsel:
+    baslik: "Prior probability"
+    kisa: "Prior"
+    metin: "Without looking at anything, the chance that a day sells out is {n1} / 16 = {onsel1}. The chance it does not is {onsel0}. These are the prior probabilities."
+  ortalama:
+    baslik: "The middle of each class"
+    kisa: "Mean"
+    metin: "The sold-out days average {mx1} degrees and {my1} hours of sun. The other days average {mx0} degrees and {my0} hours. The hollow circle and hollow square are these means."
+  dagilim:
+    baslik: "The spread of each class"
+    kisa: "Spread"
+    metin: "Each feature of each class is summed up with a normal distribution. The inner ellipse is one standard deviation, the outer two. Temperature's standard deviation is {sx1} on sold-out days and {sx0} on the others."
+  bagimsiz:
+    baslik: "The naive assumption"
+    kisa: "Independence"
+    metin: "Here is what is naive: once the class is known, temperature and sun are assumed independent of each other. That is why the ellipses are parallel to the axes, not tilted. The assumption is often wrong, yet the method still works well."
+  sorgu:
+    baslik: "A decision for the new day"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. For each class, prior times temperature density times sun density is computed, then the two are divided so they add up to 1. Chance of selling out {p1}, of not {p0}."
+  bolge:
+    baslik: "Decision regions"
+    kisa: "Regions"
+    metin: "Doing the same computation for every point of the chart reveals the regions. Since the two classes spread differently, the boundary can be curved rather than straight."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Naive Bayes trains very fast and works with little data too. The first generation of spam filters used the same idea with words: each word's chance of appearing in spam and in normal mail was counted separately."
+hesap:
+  - "P(sold out | x, y) ∝ P(sold out) · p(x | sold out) · p(y | sold out)"
+  - "prior: sold out {onsel1}, not {onsel0}"
+  - "posterior: sold out {p1}, not {p0}"
+girdiler:
+  qx:
+    etiket: "The new day's temperature"
+    ipucu: "Between 9 and 35. It also changes when you drag the new day in the scene."
+  qy:
+    etiket: "The new day's sunny hours"
+    ipucu: "Between 0.5 and 11.5. It also changes when you drag the new day in the scene."
+etiketler:
+  x: "temperature, degrees"
+  y: "sunny hours"
+dene: "Drag the new day and each of the 16 days; the means, ellipses, probability and regions are recomputed at once."
+cozumluSoru:
+  soru: "The priors are equal. For the new day, the sold-out class has temperature density 0.08 and sun density 0.10; the other class has 0.02 and 0.05. What is the chance of selling out?"
+  adimlar:
+    - "Sold-out score: 0.5 · 0.08 · 0.10 = 0.004."
+    - "Other score: 0.5 · 0.02 · 0.05 = 0.0005."
+    - "Probability: 0.004 / (0.004 + 0.0005) ≈ 0.89."
+  cevap: "About 0.89; the decision is sold out."
+sorular:
+  - soru: "What is the naive assumption in naive Bayes?"
+    secenekler:
+      - "Once the class is known, the features are independent"
+      - "All classes are equally likely"
+      - "The data is normally distributed"
+    dogru: 0
+    aciklama: "The independence assumption lets the joint probability be written as the product of the features' probabilities."
+  - soru: "What changes if one class has many more days?"
+    secenekler:
+      - "That class's prior probability rises"
+      - "Nothing"
+      - "The ellipses shrink"
+    dogru: 0
+    aciklama: "The prior is the number of examples in the class divided by the total number of examples."
+  - soru: "Why are the ellipses parallel to the axes in Gaussian naive Bayes?"
+    secenekler:
+      - "Because the features are treated as independent"
+      - "Because the data is small"
+      - "Because temperature is always large"
+    dogru: 0
+    aciklama: "The joint distribution of independent features has no tilt, that is no covariance."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.4"
+    baslik: "Naive Bayes"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "12.6"
+    baslik: "Naive Bayes Models"
+---

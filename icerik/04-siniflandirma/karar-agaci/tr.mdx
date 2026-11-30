@@ -1,0 +1,105 @@
+---
+baslik: "Karar ağacı nedir, veri soru sorarak nasıl bölünür"
+terim: "Decision tree"
+karsilik: "Karar ağacı"
+tanim: "Veriyi evet hayır sorularıyla adım adım bölen ve her parçaya çoğunluk sınıfını veren model. Her bölme, sınıfları en iyi ayıran özellik ve eşikle yapılır."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "Soru sorarak ayırmak"
+    kisa: "Günler"
+    metin: "Kırmızı daireler dondurmanın tükendiği, mavi kareler tükenmediği günler. Karar ağacı tek bir soruyla başlar: bir özellik bir eşikten küçük mü? Sonra her parçaya yeni sorular sorar."
+  kok-sicaklik:
+    baslik: "İlk soru: sıcaklık"
+    kisa: "Kök"
+    metin: "Bütün eşikler denendi. En iyi ilk soru: sıcaklık {esik} dereceden az mı? Kalın çizgi bu bölme. İyiliği Gini safsızlığıyla ölçülür; bölmeden önce Gini {gini}, bölme bunu en çok düşüren soru."
+  kok-gunes:
+    baslik: "İlk soru: güneş"
+    kisa: "Kök"
+    metin: "Bütün eşikler denendi. En iyi ilk soru: güneşli saat {esik} saatten az mı? Kalın çizgi bu bölme. İyiliği Gini safsızlığıyla ölçülür; bölmeden önce Gini {gini}, bölme bunu en çok düşüren soru."
+  saf:
+    baslik: "Bölünecek yer yok"
+    kisa: "Kök"
+    metin: "Bütün günler aynı yerde ya da tek bir sınıftan: hiçbir soru onları daha iyi ayıramıyor. Ağaç tek yapraktan oluşuyor."
+  dallar:
+    baslik: "Daha derin sorular"
+    kisa: "Dallar"
+    metin: "Her parça, saf olana ya da derinlik sınırı olan {derinlik} soruya ulaşana kadar aynı yolla bölünür. Kesik çizgiler bu {ekBolme} ek bölme. Ağacın {yaprak} yaprağı var."
+  bolge:
+    baslik: "Karar bölgeleri"
+    kisa: "Bölgeler"
+    metin: "Her yaprak bir dikdörtgen bölgedir ve oradaki günlerin çoğunluk sınıfını verir. Ağacın sınırları hep eksenlere paralel, basamak basamaktır. Eğitim günlerinin {dogruluk} kadarı doğru sınıflanıyor."
+  sorgu-bir:
+    baslik: "Yeni gün: tükenir"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. Gün sorulara verdiği cevaplarla bir yaprağa iner; o yaprakta çoğunluk tükendi. Karar tükenir."
+  sorgu-sifir:
+    baslik: "Yeni gün: tükenmez"
+    kisa: "Karar"
+    metin: "{qx} derece, {qy} saat güneş. Gün sorulara verdiği cevaplarla bir yaprağa iner; o yaprakta çoğunluk tükenmedi. Karar tükenmez."
+  derinlik:
+    baslik: "Derinlik ve ezber"
+    kisa: "Derinlik"
+    metin: "Derinlik arttıkça ağaç her eğitim gününü doğru sınıflayana kadar bölebilir ama yeni günlerde yanılır: aşırı öğrenme. Derinliği Dene sekmesinden 1 ile 4 arasında değiştir, bölgelerin nasıl parçalandığına bak."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Karar ağacı okunabilir: her tahmin birkaç evet hayır sorusuyla açıklanır. Tek ağaç oynak olduğu için pratikte çok sayıda ağaç birlikte kullanılır; rastgele orman ve gradyan artırma bir sonraki konunun konusu."
+hesap:
+  - "Gini = 1 − p₁² − p₀²"
+  - "bölme puanı = (n_sol · Gini_sol + n_sağ · Gini_sağ) / n"
+  - "derinlik {derinlik}, yaprak {yaprak}, eğitim doğruluğu {dogruluk}"
+girdiler:
+  derinlik:
+    etiket: "En çok derinlik"
+    ipucu: "1 ile 4 arasında. Ağaç bir yoldan en çok bu kadar soru sorar."
+  qx:
+    etiket: "Yeni günün sıcaklığı"
+    ipucu: "9 ile 35 arasında. Sahnede yeni günü sürükleyerek de değişir."
+  qy:
+    etiket: "Yeni günün güneşli saati"
+    ipucu: "0,5 ile 11,5 arasında. Sahnede yeni günü sürükleyerek de değişir."
+uyarilar:
+  ezber: "Ağaç bütün eğitim günlerini doğru sınıflıyor. Bu kadar derin bir ağaç günleri ezberlemiş olabilir; yeni günlerde daha çok yanılabilir."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "güneşli saat"
+dene: "Derinliği buradan seç; yeni günü ve 16 günün her birini sahnede sürükle. Bölmeler ve bölgeler hemen yeniden kurulur."
+cozumluSoru:
+  soru: "10 günün 6'sında dondurma tükenmiş. Bir bölme günleri iki parçaya ayırıyor: solda 4 gün, hepsi tükenmiş; sağda 6 gün, 2'si tükenmiş. Bölmeden önceki ve sonraki Gini kaçtır?"
+  adimlar:
+    - "Önce: p = 0,6, Gini = 1 − 0,36 − 0,16 = 0,48."
+    - "Sol saf: Gini 0. Sağ: p = 2/6, Gini = 1 − 1/9 − 4/9 = 4/9 ≈ 0,444."
+    - "Ağırlıklı: (4 · 0 + 6 · 0,444) / 10 ≈ 0,267."
+  cevap: "Gini 0,48'den yaklaşık 0,27'ye iniyor; iyi bir bölme."
+sorular:
+  - soru: "Gini safsızlığı ne zaman 0 olur?"
+    secenekler:
+      - "Bir parçadaki bütün örnekler aynı sınıftan olunca"
+      - "Sınıflar yarı yarıya olunca"
+      - "Hiçbir zaman"
+    dogru: 0
+    aciklama: "p₁ ya 0 ya 1 olunca 1 − p₁² − p₀² = 0 olur."
+  - soru: "Karar ağacının karar sınırları nasıldır?"
+    secenekler:
+      - "Eksenlere paralel basamaklar"
+      - "Eğik düz çizgiler"
+      - "Daireler"
+    dogru: 0
+    aciklama: "Her soru tek bir özelliği bir eşikle karşılaştırır; bu yüzden sınırlar eksenlere paraleldir."
+  - soru: "Ağacın derinliğini sınırsız artırmak neye yol açar?"
+    secenekler:
+      - "Eksik öğrenmeye"
+      - "Aşırı öğrenmeye"
+      - "Hiçbir şeye"
+    dogru: 1
+    aciklama: "Ağaç her eğitim örneğine bir yaprak açabilir ve gürültüyü öğrenir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "8.1.2"
+    baslik: "Classification Trees"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.3"
+    baslik: "Learning Decision Trees"
+---
