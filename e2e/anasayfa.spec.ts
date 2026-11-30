@@ -22,10 +22,15 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+// Ölçmeden önce yazı tipleri yüklenmiş olmalı; yedek yazı tipiyle ölçülen yükseklik farklı çıkar.
 const tasma = (page: Page) =>
-  page.evaluate(() => ({ y: document.documentElement.scrollHeight - window.innerHeight, x: document.documentElement.scrollWidth - window.innerWidth }));
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    return { y: document.documentElement.scrollHeight - window.innerHeight, x: document.documentElement.scrollWidth - window.innerWidth };
+  });
 
 async function ekrandaMi(page: Page, secici: string): Promise<string[]> {
+  await page.evaluate(() => document.fonts.ready);
   return page.locator(secici).evaluateAll((els) =>
     els
       .map((e, i) => ({ i, b: e.getBoundingClientRect(), t: e.textContent?.trim() ?? '' }))
@@ -38,8 +43,8 @@ for (const adres of ['/', '/en']) {
   test(`${adres} ana sayfa kaymıyor, bütün üniteler görünüyor`, async ({ page }, info) => {
     const hatalar = hatalariTopla(page);
     await page.goto(adres);
-    await page.screenshot({ path: `ekran/${info.project.name}-anasayfa${adres === '/' ? '' : '-en'}.png` });
     const t = await tasma(page);
+    await page.screenshot({ path: `ekran/${info.project.name}-anasayfa${adres === '/' ? '' : '-en'}.png` });
     expect(t.y).toBeLessThanOrEqual(0);
     expect(t.x).toBeLessThanOrEqual(0);
 
@@ -49,6 +54,11 @@ for (const adres of ['/', '/en']) {
       expect(await ekrandaMi(page, '.konu-akisi li'), 'ekran dışında kalan konular').toEqual([]);
       const dizin = await page.locator('.pafta-dizin').evaluate((e) => e.scrollWidth - e.clientWidth);
       expect(dizin).toBeLessThanOrEqual(1);
+      // Hiçbir kart ya da kartın içindeki yazı sütunundan taşmaz; taşma yalnızca son sütunda değil her sütunda yakalanır.
+      const tasanKartlar = await page.locator('.pafta-unite').evaluateAll((els) =>
+        els.filter((u) => u.getBoundingClientRect().width > u.parentElement!.getBoundingClientRect().width + 0.5 || u.scrollWidth > u.clientWidth + 1).map((u) => u.id),
+      );
+      expect(tasanKartlar, 'sütunundan taşan kartlar').toEqual([]);
       await expect(page.locator('.konu-akisi .hazir a')).toHaveCount(yazilmis);
     } else {
       // Telefonda 13 ünite kutucuğu ekranda; birine dokununca konuları alttan açılan panelde.
@@ -69,8 +79,8 @@ for (const adres of ['/', '/en']) {
 
 // Yaygın dizüstü ekranları, ör. yüzde 125 ölçekli 1920 × 1080 ekranda tarayıcının bıraktığı alan.
 // Bu boyutlarda bütün konular kaydırmadan görünür; daha alçak ya da dar ekranda kutucuklar açılır.
-const TAM_INDEKS = [[1536, 600], [1536, 630], [1536, 680], [1536, 730], [1440, 625], [1366, 625], [1366, 657], [1920, 600], [1920, 1080]];
-const KUTUCUK = [[1280, 650], [1440, 620], [1024, 768], [360, 640]];
+const TAM_INDEKS = [[1240, 720], [1280, 720], [1280, 800], [1366, 720], [1536, 600],[1536, 630], [1536, 680], [1536, 730], [1440, 625], [1366, 650], [1366, 768], [1920, 600], [1920, 1080]];
+const KUTUCUK = [[1280, 650], [1366, 640], [1440, 620], [1024, 768], [360, 640]];
 
 async function kutucuklarBinmiyor(page: Page): Promise<string[]> {
   return page.locator('.pafta-kutular a').evaluateAll((els) =>

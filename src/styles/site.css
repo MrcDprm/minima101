@@ -773,8 +773,10 @@ body.pafta-sayfasi .ust {
   min-height: 0;
 }
 
+/* Kart sütunun genişliğini aşamaz; uzun bir sözcük kartı yana itmez, satır kırılır */
 .pafta-sutun {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
 }
@@ -836,9 +838,11 @@ body.pafta-sayfasi .ust {
   display: inline;
 }
 
+/* Ayraçtan önce bölünmez boşluk, sonra sıradan boşluk: nokta önceki konuyla aynı satırda kalır, satır
+   ayraçtan sonra kırılabilir. Boşluk olmasa konu adları ayraçla birbirine yapışıp tek sözcük gibi kırılmaz. */
 .konu-akisi li + li::before {
-  content: '·';
-  margin: 0 5px;
+  content: '\00a0·\0020';
+  margin: 0 2px;
   color: var(--soluk);
 }
 
@@ -895,8 +899,9 @@ body.pafta-sayfasi .ust {
   }
 }
 
-/* Alçak geniş ekran, ör. yüzde 125 ölçekli dizüstü: giriş tek ince şeride iner, yer konulara kalır */
-@media (min-width: 1366px) and (max-height: 719px) and (min-height: 600px) {
+/* 800 pikselden alçak geniş ekran, ör. yüzde 125 ölçekli dizüstü: giriş tek ince şeride iner, yer konulara
+   kalır. Kutucuk düzeni açılan ekranlarda aşağıdaki kurallar bunu geri alır. */
+@media (min-width: 1240px) and (max-height: 799px) {
   .pafta {
     gap: 8px;
     padding: 8px 20px 10px;
@@ -962,9 +967,11 @@ body.pafta-sayfasi .ust {
 }
 
 /* Dar ya da alçak ekran: paftalar kutucuk olur, dokunulan paftanın konuları alttan açılan panelde.
-   Sınırlar iki dilde ölçülerek seçildi: bütün konular 1366 pikselden dar ekranda 720, 1536 pikselden
-   dar ekranda 625, daha geniş ekranda 600 piksel yükseklikten azına sığmaz. */
-@media (max-width: 1239px), (max-width: 1365px) and (max-height: 719px), (max-width: 1535px) and (max-height: 624px), (max-height: 599px) {
+   Sınırlar iki dilde ölçülerek, CI'daki yazı ölçüsü farkına 40 piksel kadar pay bırakılarak seçildi:
+   bütün konular 1366 pikselden dar ekranda 720, 1440 pikselden dar ekranda 650, 1536 pikselden dar ekranda
+   625, daha geniş ekranda 600 piksel yükseklikten azına sığmaz. */
+@media (max-width: 1239px), (max-width: 1365px) and (max-height: 719px), (max-width: 1439px) and (max-height: 649px),
+  (max-width: 1535px) and (max-height: 624px), (max-height: 599px) {
   .pafta {
     gap: 10px;
     padding: 10px 14px 12px;
@@ -993,6 +1000,7 @@ body.pafta-sayfasi .ust {
   }
 
   .pafta-eylem {
+    grid-auto-flow: row;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
