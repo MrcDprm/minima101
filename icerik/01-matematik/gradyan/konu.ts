@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, okAleti, type Uretim } from '@/lib/konu.ts';
 
 // İki ağırlıklı bir kayıp: yukarıdan bakınca eş yükselti çizgileri iç içe elipsler.
 export const f = (w1: number, w2: number): number => (w1 * w1) / 4 + w2 * w2;
@@ -72,6 +72,8 @@ export default konuTanimla({
     { id: 'w1', min: -4, max: 4, adim: 0.5, varsayilan: 3 },
     { id: 'w2', min: -2, max: 2, adim: 0.5, varsayilan: 1.5 },
   ],
+  // Gradyanın hesaplandığı nokta haritada gezdirilir.
+  aletler: [okAleti('p', ['nokta-p'], 'w1', 'w2')],
   uret,
   defter: {
     hesapla: (g) => {

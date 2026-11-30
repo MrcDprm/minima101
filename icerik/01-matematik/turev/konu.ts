@@ -1,5 +1,5 @@
 import type { Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, esitMi, type Alet, type Uretim } from '@/lib/konu.ts';
 
 // İnişli çıkışlı bir eğri: tepesi ve çukuru olsun ki eğimin işareti değişsin.
 export const f = (x: number): number => 4 + 2.2 * Math.sin(1.1 * x);
@@ -41,6 +41,22 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   return { timeline: { initial: { deger: deger(h0), hesap: hesap(h0) }, steps }, ...(uyari ? { uyari } : {}) };
 }
 
+// P eğri boyunca kaydırılır; Q, P'ye olan uzaklığı yani başlangıçtaki h ile birlikte kayar. Q yalnızca h
+// küçülmeye başlamadan önce tutulur, çünkü girdi başlangıçtaki h'dir.
+const turevAletleri: readonly Alet[] = [
+  { id: 'p', girdiler: ['x0'], yon: 'x', yer: (g, f) => (f['isaret-p'] ? { x: g['x0'] ?? 0 } : null), tasi: (n) => ({ x0: n.x }) },
+  {
+    id: 'q',
+    girdiler: ['h'],
+    yon: 'x',
+    yer: (g, f) => {
+      const w = f['isaret-q']?.['w'];
+      return typeof w === 'number' && esitMi(w, (g['x0'] ?? 0) + (g['h'] ?? 0)) ? { x: w } : null;
+    },
+    tasi: (n, g) => ({ h: n.x - (g['x0'] ?? 0) }),
+  },
+];
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'turev',
@@ -52,6 +68,7 @@ export default konuTanimla({
     { id: 'x0', min: 0.5, max: 5, adim: 0.5, varsayilan: 2 },
     { id: 'h', min: 0.5, max: 1.5, adim: 0.25, varsayilan: 1.5 },
   ],
+  aletler: turevAletleri,
   uret,
   defter: { hesapla: (g) => [...egimler(g['x0'] ?? 2, g['h'] ?? 1.5), turev(g['x0'] ?? 2)] },
   kod: {

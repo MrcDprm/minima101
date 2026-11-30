@@ -17,7 +17,11 @@ adimlar:
   yol:
     baslik: "Hızlı ama pahalı olabilir"
     kisa: "Yol"
-    metin: "Yol {yolUzunlugu} adım, maliyeti {maliyet}. Açgözlü arama çamura girmekten çekinmedi, çünkü buraya gelme maliyetini hiç hesaba katmıyor. Yalnızca {acilan} hücre açtı."
+    metin: "Yol {yolUzunlugu} adım, maliyeti {maliyet}. Açgözlü arama buraya gelme maliyetini hiç hesaba katmaz, bu yüzden bulduğu yol en kısa ya da en ucuz olmayabilir. {acilan} hücre açtı."
+  yolyok:
+    baslik: "Hedefe yol yok"
+    kisa: "Yol yok"
+    metin: "Duvarlar hedefi kapatıyor. Arama başlangıçtan ulaşılabilen {acilan} hücrenin hepsini açtı ve sınır boşaldı, yani hedefe giden bir yol yok. Düz yol kalemiyle bir duvarı kaldırınca arama yeniden yapılır."
   ozet:
     baslik: "Neden önemli"
     kisa: "Özet"
@@ -28,8 +32,8 @@ hesap:
   - "yol maliyeti = {maliyet}"
 girdiler:
   harita:
-    etiket: "Harita"
-    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan."
+    etiket: "Hazır harita"
+    ipucu: "1, 2 ya da 3. Birincisi dar koridorlu, ikincisi çamurlu, üçüncüsü açık bir alan. Seçince sahnede çizdiğin labirent bu haritayla değişir."
 cozumluSoru:
   soru: "Hedef (6, 11) ise (2, 5) hücresinin Manhattan uzaklığı kaçtır?"
   adimlar:

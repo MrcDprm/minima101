@@ -1,6 +1,7 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { ara, bul, HARITALAR, manhattan, type Algoritma, type Hucre } from './arama.ts';
+import { ara, bul, manhattan, type Algoritma, type Hucre } from './arama.ts';
 import type { Uretim } from './konu.ts';
+import { haritaOf } from './labirent-girdisi.ts';
 
 // Labirentte arama konularının ortak adım üreticisi: başlangıç, en çok altı açılma grubu, yol ve özet.
 // Hücrelerin içinde gösterilecek sayı konuya göre seçilir: g yol maliyeti, h hedefe uzaklık tahmini, f ikisinin toplamı.
@@ -11,10 +12,11 @@ const anahtar = (h: Hucre) => `${h[0]},${h[1]}`;
 
 export function labirentUret(algoritma: Algoritma, sayi: HucreSayisi, varsayilanHarita: number) {
   return (girdi: Readonly<Record<string, number>>): Uretim => {
-    const no = Math.min(HARITALAR.length, Math.max(1, Math.round(girdi['harita'] ?? varsayilanHarita)));
-    const harita = HARITALAR[no - 1] ?? [];
+    const harita = haritaOf(girdi, varsayilanHarita);
     const G = bul(harita, 'G');
     const sonuc = ara(harita, algoritma);
+    // Duvarlar hedefi kapattıysa arama bütün ulaşılabilir hücreleri açıp yolsuz biter.
+    const yolVar = sonuc.yol.length > 1;
     const toplam = sonuc.kayitlar.length;
     const grup = Math.min(GRUP, toplam);
     const acikHucreler: Hucre[] = [];
@@ -36,7 +38,7 @@ export function labirentUret(algoritma: Algoritma, sayi: HucreSayisi, varsayilan
       return patch;
     };
 
-    const baslangic: Record<string, Record<string, string | number>> = { harita: { no } };
+    const baslangic: Record<string, Record<string, string | number>> = { harita: { s: harita.join('|') } };
     for (const h of acikHucreler) baslangic[`c-${h[0]}-${h[1]}`] = { d: 'acik', n: sayi === 'h' ? manhattan(h, G) : -1 };
     const steps: Step[] = [{ id: 'baslangic', duration: 500, patch: baslangic }];
     for (let k = 1; k <= grup; k++) {
@@ -52,15 +54,15 @@ export function labirentUret(algoritma: Algoritma, sayi: HucreSayisi, varsayilan
         },
       });
     }
-    const yolKumesi = new Set(sonuc.yol.map(anahtar));
+    const yolKumesi = new Set(yolVar ? sonuc.yol.map(anahtar) : []);
     steps.push(
       {
-        id: 'yol',
+        id: yolVar ? 'yol' : 'yolyok',
         duration: 900,
         patch: {
           ...durum(toplam - 1, yolKumesi),
           simdi: null,
-          rota: { s: sonuc.yol.map((h) => `${h[0]},${h[1]}`).join(' ') },
+          rota: yolVar ? { s: sonuc.yol.map((h) => `${h[0]},${h[1]}`).join(' ') } : null,
           deger: { acilan: toplam, sinir: sonuc.kayitlar.at(-1)?.sinir.length ?? 0, yolUzunlugu: sonuc.yol.length - 1, maliyet: sonuc.maliyet },
         },
       },
@@ -71,8 +73,9 @@ export function labirentUret(algoritma: Algoritma, sayi: HucreSayisi, varsayilan
 }
 
 // Defterle karşılaştırma: açılan hücre sayısı, yolun adım sayısı ve maliyeti.
-export function labirentOzeti(algoritma: Algoritma, no: number): number[] {
-  const s = ara(HARITALAR[no - 1] ?? [], algoritma);
+// Yol yoksa yolun adım sayısı ve maliyeti 0'dır.
+export function labirentOzeti(algoritma: Algoritma, harita: readonly string[]): number[] {
+  const s = ara(harita, algoritma);
   return [s.kayitlar.length, s.yol.length - 1, s.maliyet];
 }
 
@@ -129,10 +132,6 @@ export function ajanYuru(harita: readonly string[], sinir = 300): { anlar: AjanA
   return { anlar, vardi: r === G[0] && c === G[1] };
 }
 
-function haritaNo(girdi: Readonly<Record<string, number>>, varsayilan: number): number {
-  return Math.min(HARITALAR.length, Math.max(1, Math.round(girdi['harita'] ?? varsayilan)));
-}
-
 function acikHucrelerOf(harita: readonly string[]): Hucre[] {
   const out: Hucre[] = [];
   harita.forEach((satir, r) => [...satir].forEach((ch, c) => ch !== '#' && out.push([r, c])));
@@ -154,8 +153,7 @@ function hucreYamasi(
 }
 
 export function ajanUret(girdi: Readonly<Record<string, number>>): Uretim {
-  const no = haritaNo(girdi, 1);
-  const harita = HARITALAR[no - 1] ?? [];
+  const harita = haritaOf(girdi, 1);
   const acik = acikHucrelerOf(harita);
   const { anlar, vardi } = ajanYuru(harita);
   const ilk = anlar[0] ?? { r: 0, c: 0, yon: 1, hamle: 0, donus: 0 };
@@ -174,7 +172,7 @@ export function ajanUret(girdi: Readonly<Record<string, number>>): Uretim {
   };
   const ilkSinir = new Set(komsu(ilk).filter(([r, c]) => (harita[r]?.[c] ?? '#') !== '#').map(anahtar));
   const steps: Step[] = [
-    { id: 'ortam', duration: 500, patch: { harita: { no }, ...hucreYamasi(acik, {}), simdi: { r: ilk.r, c: ilk.c, yon: ilk.yon } } },
+    { id: 'ortam', duration: 500, patch: { harita: { s: harita.join('|') }, ...hucreYamasi(acik, {}), simdi: { r: ilk.r, c: ilk.c, yon: ilk.yon } } },
     { id: 'algi', duration: 600, patch: hucreYamasi(acik, { sinir: ilkSinir }) },
     { id: 'kural', duration: 600, patch: anDurumu(Math.min(1, anlar.length - 1)) },
   ];
@@ -189,28 +187,28 @@ export function ajanUret(girdi: Readonly<Record<string, number>>): Uretim {
 }
 
 // Defterle karşılaştırma: algı-eylem döngüsünün tur sayısı, ileri hamle ve yerinde dönüş sayısı.
-export function ajanOzeti(no: number): number[] {
-  const { anlar } = ajanYuru(HARITALAR[no - 1] ?? []);
+export function ajanOzeti(harita: readonly string[]): number[] {
+  const { anlar } = ajanYuru(harita);
   const son = anlar.at(-1);
   return [anlar.length - 1, son?.hamle ?? 0, son?.donus ?? 0];
 }
 
 // ----- Arama problemi: durum, eylemler, geçiş, hedef testi ve yol maliyeti -----
 export function problemUret(girdi: Readonly<Record<string, number>>): Uretim {
-  const no = haritaNo(girdi, 1);
-  const harita = HARITALAR[no - 1] ?? [];
+  const harita = haritaOf(girdi, 2);
   const acik = acikHucrelerOf(harita);
   const S = bul(harita, 'S');
   const G = bul(harita, 'G');
   const eylemler = YON.map(([dr, dc]) => [S[0] + dr, S[1] + dc] as Hucre).filter(([r, c]) => (harita[r]?.[c] ?? '#') !== '#');
   const ilkEylem = eylemler[0] ?? S;
   const { yol, maliyet } = ara(harita, 'ucs');
-  const yolKumesi = new Set(yol.map(anahtar));
+  const yolVar = yol.length > 1;
+  const yolKumesi = new Set(yolVar ? yol.map(anahtar) : []);
   const deger = (d: Partial<Record<'durumSayisi' | 'eylemSayisi' | 'yolUzunlugu' | 'maliyet', number>>) => ({
     deger: { durumSayisi: acik.length, eylemSayisi: eylemler.length, yolUzunlugu: 0, maliyet: 0, ...d },
   });
   const steps: Step[] = [
-    { id: 'durum', duration: 500, patch: { harita: { no }, ...hucreYamasi(acik, {}), simdi: { r: S[0], c: S[1] }, ...deger({}) } },
+    { id: 'durum', duration: 500, patch: { harita: { s: harita.join('|') }, ...hucreYamasi(acik, {}), simdi: { r: S[0], c: S[1] }, ...deger({}) } },
     { id: 'eylem', duration: 600, patch: hucreYamasi(acik, { sinir: new Set(eylemler.map(anahtar)) }) },
     {
       id: 'gecis',
@@ -219,12 +217,12 @@ export function problemUret(girdi: Readonly<Record<string, number>>): Uretim {
     },
     { id: 'hedef', duration: 600, patch: { ...hucreYamasi(acik, {}), simdi: { r: G[0], c: G[1] }, rota: null } },
     {
-      id: 'maliyet',
+      id: yolVar ? 'maliyet' : 'yolyok',
       duration: 900,
       patch: {
         ...hucreYamasi(acik, { yol: yolKumesi }),
         simdi: null,
-        rota: { s: yol.map((h) => `${h[0]},${h[1]}`).join(' ') },
+        rota: yolVar ? { s: yol.map((h) => `${h[0]},${h[1]}`).join(' ') } : null,
         ...deger({ yolUzunlugu: yol.length - 1, maliyet }),
       },
     },
@@ -235,8 +233,7 @@ export function problemUret(girdi: Readonly<Record<string, number>>): Uretim {
 }
 
 // Defterle karşılaştırma: durum sayısı, başlangıçtaki eylem sayısı ve en ucuz yolun maliyeti.
-export function problemOzeti(no: number): number[] {
-  const h = HARITALAR[no - 1] ?? [];
+export function problemOzeti(h: readonly string[]): number[] {
   const S = bul(h, 'S');
   const eylem = YON.filter(([dr, dc]) => (h[S[0] + dr]?.[S[1] + dc] ?? '#') !== '#').length;
   return [acikHucrelerOf(h).length, eylem, ara(h, 'ucs').maliyet];

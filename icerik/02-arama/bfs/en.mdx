@@ -18,6 +18,10 @@ adimlar:
     baslik: "A path is found"
     kisa: "Path"
     metin: "The goal is reached in {yolUzunlugu} steps, the fewest possible. The cost of the path is {maliyet}. In total {acilan} cells were opened."
+  yolyok:
+    baslik: "No path to the goal"
+    kisa: "No path"
+    metin: "Walls close off the goal. The search opened all {acilan} cells reachable from the start and the frontier ran empty, so no path leads to the goal. Remove a wall with the Path pen and the search runs again."
   ozet:
     baslik: "Why it matters"
     kisa: "Summary"
@@ -28,8 +32,8 @@ hesap:
   - "path = {yolUzunlugu} steps, cost {maliyet}"
 girdiler:
   harita:
-    etiket: "Map"
-    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+    etiket: "Ready-made map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field. Picking one replaces the maze you drew in the scene."
 cozumluSoru:
   soru: "A, B and C wait in the queue in that order. Which does BFS open first?"
   adimlar:

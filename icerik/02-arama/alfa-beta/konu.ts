@@ -1,4 +1,5 @@
-import { alfaBetaOzeti, alfaBetaUret } from '@/lib/oyun-agaci.ts';
+import { yaprakAletleri } from '@/lib/alet-turleri.ts';
+import { agacGirdileri, agacOf, agacUyarla, alfaBetaOzeti, alfaBetaUret } from '@/lib/oyun-agaci.ts';
 import { konuTanimla } from '@/lib/konu.ts';
 
 export default konuTanimla({
@@ -8,9 +9,12 @@ export default konuTanimla({
   sahne: { tur: 'agac' },
   onKosul: ["arama/minimax"],
   ilgili: ["arama/minimax", "arama/a-yildiz"],
-  girdiler: [{ id: 'tohum', min: 0, max: 20, adim: 1, varsayilan: 0 }],
+  // Yapraklara tıklanıp puanları değiştirilir; hazır ağaç seçilince yapraklar o ağaçtan dolar.
+  girdiler: agacGirdileri(),
+  aletler: yaprakAletleri,
+  uyarla: agacUyarla,
   uret: alfaBetaUret,
-  defter: { hesapla: (g) => alfaBetaOzeti(Math.round(g['tohum'] ?? 0)) },
+  defter: { hesapla: (g) => alfaBetaOzeti(agacOf(g)) },
   kod: {
     sifirdan: {
       kutuphane: 'Python',

@@ -1895,6 +1895,45 @@ body.masa-sayfasi .ust .nasil-dugmesi + .dil {
   color: var(--soluk);
 }
 
+/* Labirentin kalemleri: küçük, tek satırda; seçili kalem mürekkeple dolu */
+.kalemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kalemler + .secim-ust {
+  margin-top: 6px;
+}
+
+.kalem {
+  min-height: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--cizgi);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+/* Genel düğmenin üzerine gelme kuralı daha özgül; seçili kalem fare üstündeyken de dolu kalır */
+.kalem.secili,
+.kalem.secili:hover:not(:disabled) {
+  border-color: var(--metin);
+  background: var(--metin);
+  color: var(--kagit);
+}
+
+.harita-bolgesi.dokunur {
+  cursor: pointer;
+}
+
+.labirent-sahnesi.boyanir {
+  cursor: crosshair;
+  touch-action: none;
+}
+
 .adim-dugmeleri {
   display: flex;
   gap: 10px;
@@ -2102,6 +2141,77 @@ a.dugme {
 
 .panel-govde .ipucu {
   margin: 2px 0 0;
+}
+
+.dene-ipucu {
+  margin: 0 0 10px;
+  color: var(--soluk);
+  font-size: 0.85rem;
+}
+
+/* Sahnede seçilen parçanın değerleri: solda rota çizgisi */
+.panel-govde .kendin-dene .girdi {
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+}
+
+.panel-govde .kendin-dene .girdi.secili {
+  border-left-color: var(--rota);
+}
+
+.dene-dugmeleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Tutamaç katmanı sahneyle aynı kutudadır; yalnızca halkalar tutulur, geri kalan tıklamalar sahneye geçer */
+.masa-sahne .levha > .ic {
+  position: relative;
+}
+
+.masa-sahne .tutamac-katmani {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tutamac {
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.tutamac.yon-x {
+  cursor: ew-resize;
+}
+
+.tutamac.yon-y {
+  cursor: ns-resize;
+}
+
+.tutamac.tutuluyor {
+  cursor: grabbing;
+}
+
+.tutamac-alani {
+  fill: transparent;
+}
+
+.tutamac-halkasi {
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.tutamac:hover .tutamac-halkasi,
+.tutamac:focus-visible .tutamac-halkasi,
+.tutamac.secili .tutamac-halkasi {
+  stroke-width: 2.6;
+  stroke-dasharray: none;
 }
 
 /* Sorular tek tek gelir; gezgin üstte. Bir soru, bütün seçenekler ve Kontrol et düğmesi kaydırmadan görünür. */

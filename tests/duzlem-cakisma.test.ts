@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { duzlemYerlesimi, etiketGenisligi, olcekOf, PENCERE, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { YAZILMIS } from '@/lib/katalog';
-import { varsayilanGirdi } from '@/lib/konu';
+import { uydur, varsayilanGirdi } from '@/lib/konu';
 import { konuMetniSemasi } from '@/lib/metin-semasi';
 
 function kutu(e: Etiket) {
@@ -28,6 +28,17 @@ describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, 
   const girdiler = [varsayilanGirdi(konu)];
   for (const g of konu.girdiler) {
     for (let k = 0; k <= 8; k++) girdiler.push({ ...varsayilanGirdi(konu), [g.id]: g.min + ((g.max - g.min) * k) / 8 });
+  }
+  // Sahnede iki değeri birlikte taşıyan parçalar, örneğin bir vektörün ucu, her köşeye ve araya sürüklenebilir:
+  // iki girdinin bütün eşleşmeleri de denenir.
+  for (const a of konu.aletler ?? []) {
+    const [g0, g1] = a.girdiler.map((id) => konu.girdiler.find((g) => g.id === id));
+    if (!g0 || !g1) continue;
+    for (let i = 0; i <= 4; i++) {
+      for (let j = 0; j <= 4; j++) {
+        girdiler.push({ ...varsayilanGirdi(konu), [g0.id]: uydur(g0, g0.min + ((g0.max - g0.min) * i) / 4), [g1.id]: uydur(g1, g1.min + ((g1.max - g1.min) * j) / 4) });
+      }
+    }
   }
 
   it.each([false, true])('etiketler birbirine binmez ve sahnede kalır, çizilen her şey düzlemde; telefon boyunda: %s', (dar) => {

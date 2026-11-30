@@ -1,18 +1,21 @@
 import type { Timeline } from '@root101/cekirdek';
 import { useStepPlayer } from '@root101/cekirdek/react';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import CozumluSoru from '@/components/konu/CozumluSoru.tsx';
 import KendiniSina, { type Soru } from '@/components/konu/KendiniSina.tsx';
 import Sahne, { secilebilirMi, secimBilgisi } from '@/components/sahneler/Sahne.tsx';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
-import { adimAnahtari, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
+import { donusumOf } from '@/lib/donusum.ts';
+import { adimAnahtari, girdiUygula, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
 import type { KonuMetni } from '@/lib/metin-semasi.ts';
 import { UI, type Dil } from '@/i18n/ui.ts';
 import KodPaneli from './KodPaneli.tsx';
 import AdimCizgisi from './AdimCizgisi.tsx';
+import Tutamaclar, { type Tutamac } from './Tutamaclar.tsx';
 
-// Konuların kodu ayrı parçalar halinde yüklenir; sayfa yalnızca kullanıcı girdiyi değiştirince kendi konusunu indirir.
+// Konuların kodu ayrı parçalar halinde yüklenir; sayfa açılınca yalnızca kendi konusunu indirir. Sahne ilk anda
+// sunucuda hesaplanmış adımlarla çizilir, konu gelince tutamaçlar belirir ve değerler canlı değişir.
 const konuYukleyicileri = import.meta.glob<{ default: Konu }>('../../../icerik/*/*/konu.ts');
 
 export interface OynaticiMetni {
@@ -21,6 +24,7 @@ export interface OynaticiMetni {
   readonly girdiler: KonuMetni['girdiler'];
   readonly uyarilar: KonuMetni['uyarilar'];
   readonly etiketler: KonuMetni['etiketler'];
+  readonly dene?: KonuMetni['dene'];
 }
 
 export interface Baglanti {
@@ -103,8 +107,37 @@ export default function KonuOynatici(props: Props) {
     timeline: props.timeline,
     uyari: props.uyari,
   });
+  const [konu, setKonu] = useState<Konu | null>(null);
+  const [aletSecim, setAletSecim] = useState<string | null>(null);
+  // Kalem seçiliyse sahnede dokunulan parçalar boyanır; null bilgi kalemidir, dokunulan parçanın bilgisi açılır.
+  const [kalem, setKalem] = useState<string | null>(null);
+  // Girdilerin en son hali. Sürüklerken ya da çizerken değişiklikler ekran yenilenmeden art arda gelir;
+  // her biri bir öncekinin üstüne kurulsun diye durum yerine buradan okunur.
+  const sonGirdi = useRef<Record<string, number>>(varsayilan);
+  // Değer değişince adımlar yeniden hesaplanır; oynatıcı başa dönmesin diye bulunulan adım burada saklanır.
+  const hedefAdim = useRef<number | null>(null);
+  const satirlar = useRef<Record<string, HTMLDivElement | null>>({});
 
   const { states, player, dispatch, frame, onKeyDown } = useStepPlayer(uretim.timeline);
+
+  useEffect(() => {
+    let iptal = false;
+    konuyuYukle().then((k) => {
+      if (!iptal && k) setKonu(k);
+    });
+    return () => {
+      iptal = true;
+    };
+    // Konu klasörü sayfa boyunca değişmez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Yeni adımlar gelince oynatıcı başa döner; değer elle değiştirildiyse aynı adıma geri gidilir.
+  useEffect(() => {
+    if (hedefAdim.current === null) return;
+    dispatch({ type: 'goto', step: hedefAdim.current });
+    hedefAdim.current = null;
+  }, [uretim.timeline, dispatch]);
   const adimlar = uretim.timeline.steps;
   const son = adimlar.length - 1;
   const adim = adimlar[player.step];
@@ -144,25 +177,111 @@ export default function KonuOynatici(props: Props) {
     if (panelAcik) panel.current?.focus({ preventScroll: true });
   }, [panelAcik]);
 
-  async function yenidenUret(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const yeni: Record<string, number> = {};
-    for (const g of girdiler) {
-      const v = Number((taslak[g.id] ?? '').replace(',', '.'));
-      if (!Number.isFinite(v) || v < g.min || v > g.max) {
-        setHata(doldur(ui.girdiHatasi, { etiket: metin.girdiler[g.id]?.etiket ?? g.id, min: g.min, max: g.max }, dil));
-        return;
-      }
-      yeni[g.id] = v;
-    }
+  async function konuyuYukle(): Promise<Konu | null> {
     const yukle = konuYukleyicileri[`../../../icerik/${konuKlasoru}/konu.ts`];
-    if (!yukle) return;
-    const konu = (await yukle()).default;
+    return yukle ? (await yukle()).default : null;
+  }
+
+  // Değişen girdileri sınırlara uydurur, adımları yeniden hesaplar ve aynı adımda kalır. Sürükleme, kaydırıcı,
+  // yazı kutusu ve ok tuşları hep buradan geçer; sınırın dışına çıkan değer sınırda durur.
+  async function uygula(degisen: Readonly<Record<string, number>>) {
+    const k = konu ?? (await konuyuYukle());
+    if (!k) return;
+    const eski = sonGirdi.current;
+    const uydurulan = girdiUygula(girdiler, eski, degisen);
+    const yeni = k.uyarla ? girdiUygula(girdiler, eski, k.uyarla(eski, uydurulan)) : uydurulan;
+    if (girdiler.every((g) => yeni[g.id] === eski[g.id])) return;
+    sonGirdi.current = yeni;
     setHata(null);
     setGirdi(yeni);
-    setSecim(null);
-    setUretim(konu.uret(yeni));
+    setTaslak(Object.fromEntries(girdiler.map((g) => [g.id, String(yeni[g.id])])));
+    if (sahne.tur === 'labirent') setSecim(null);
+    hedefAdim.current = player.step;
+    setUretim(k.uret(yeni));
   }
+
+  // Yazı kutusundaki değer, kutudan çıkınca ya da Enter'a basınca uygulanır; sınırın dışındaysa uyarı çıkar.
+  function yaziyiUygula(g: Girdi) {
+    const v = Number((taslak[g.id] ?? '').replace(',', '.'));
+    if ((taslak[g.id] ?? '').trim() === '' || !Number.isFinite(v) || v < g.min || v > g.max) {
+      setHata(doldur(ui.girdiHatasi, { etiket: metin.girdiler[g.id]?.etiket ?? g.id, min: g.min, max: g.max }, dil));
+      return;
+    }
+    void uygula({ [g.id]: v });
+  }
+
+  const aletler = konu?.aletler ?? [];
+  const donusum = donusumOf(sahne);
+  const aletAdi = (girdiIdleri: readonly string[]) => girdiIdleri.map((id) => metin.girdiler[id]?.etiket ?? id).join(', ');
+  const tutamaclar: Tutamac[] = donusum
+    ? aletler.flatMap((a) => {
+        const yer = a.yer(girdi, frame);
+        if (!yer) return [];
+        const p = donusum.ileri(yer);
+        const c = donusum.capa(yer);
+        if (![p.x, p.y, c.x, c.y].every(Number.isFinite)) return [];
+        const t: Tutamac = { id: a.id, ad: aletAdi(a.girdiler), x: p.x, y: p.y, cx: c.x, cy: c.y, yon: a.yon };
+        if (yer.genislik === undefined || yer.yukseklik === undefined) return [t];
+        // Kutunun boyu sahne biriminden piksele: köşesinin yeri ile merkezinin farkı.
+        const k = donusum.ileri({ x: yer.x + yer.genislik / 2, y: (yer.y ?? 0) + yer.yukseklik / 2 });
+        return [{ ...t, genislik: Math.abs(k.x - p.x) * 2, yukseklik: Math.abs(k.y - p.y) * 2 }];
+      })
+    : [];
+  const seciliGirdiler = new Set(aletler.find((a) => a.id === aletSecim)?.girdiler ?? []);
+
+  // Sürüklenmeyen parça seçilince değeri yazılmaya hazır gelir: telefonda panel açılır, yazı kutusuna odaklanılır.
+  const odaklanacak = useRef<string | null>(null);
+  function aletiSec(id: string) {
+    setAletSecim(id);
+    setSekme('dene');
+    const a = aletler.find((x) => x.id === id);
+    if (a?.yon === 'yok') {
+      setPanelAcik(true);
+      odaklanacak.current = a.girdiler[0] ?? null;
+    }
+  }
+
+  useEffect(() => {
+    if (!odaklanacak.current || sekme !== 'dene') return;
+    const kutu = document.getElementById(`${kimlik}-${odaklanacak.current}`) as HTMLInputElement | null;
+    odaklanacak.current = null;
+    kutu?.focus();
+    kutu?.select();
+  });
+
+  function aletiTasi(id: string, n: { x: number; y: number }) {
+    const a = aletler.find((x) => x.id === id);
+    if (a) void uygula(a.tasi(n, sonGirdi.current, frame));
+  }
+
+  const kalemler = konu?.kalemler ?? [];
+  // Tek kalemi olan konuda kalem seçilmez, hep o kalem kullanılır.
+  const etkinKalem = kalemler.length === 1 ? (kalemler[0] ?? null) : kalem;
+  function boya(hedef: string) {
+    if (konu?.boya && etkinKalem) void uygula(konu.boya(hedef, etkinKalem, sonGirdi.current));
+  }
+
+  // Ok tuşları girdileri birer adım değiştirir: iki girdili parçada sağ ve sol birinciyi, yukarı ve aşağı ikinciyi.
+  function aletiKaydir(id: string, dx: number, dy: number) {
+    const a = aletler.find((x) => x.id === id);
+    if (!a) return;
+    const degisen: Record<string, number> = {};
+    const [g0, g1] = a.girdiler.map((gid) => girdiler.find((g) => g.id === gid));
+    const simdi = sonGirdi.current;
+    if (a.yon === 'xy' && g1) {
+      if (g0 && dx) degisen[g0.id] = (simdi[g0.id] ?? 0) + dx * g0.adim;
+      if (g1 && dy) degisen[g1.id] = (simdi[g1.id] ?? 0) + dy * g1.adim;
+    } else if (g0) degisen[g0.id] = (simdi[g0.id] ?? 0) + (a.yon === 'x' ? dx || dy : dy || dx) * g0.adim;
+    void uygula(degisen);
+  }
+
+  // Sahnede seçilen parçanın satırı panelde görünür alana gelir.
+  useEffect(() => {
+    if (!aletSecim || sekme !== 'dene') return;
+    const ilk = aletler.find((a) => a.id === aletSecim)?.girdiler[0];
+    if (ilk) satirlar.current[ilk]?.scrollIntoView({ block: 'nearest' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aletSecim, sekme]);
 
   const sekmeAdi: Record<Sekme, string> = {
     kod: ui.kod,
@@ -225,7 +344,20 @@ export default function KonuOynatici(props: Props) {
                 dar={dar}
                 secim={secim}
                 onSec={secilebilir ? setSecim : undefined}
+                kalem={etkinKalem}
+                onBoya={boya}
               />
+              {donusum && tutamaclar.length > 0 && (
+                <Tutamaclar
+                  donusum={donusum}
+                  tutamaclar={tutamaclar}
+                  secili={aletSecim}
+                  dar={dar}
+                  onSec={aletiSec}
+                  onSurukle={aletiTasi}
+                  onTus={aletiKaydir}
+                />
+              )}
             </div>
             {/* Çerçeve çentikleri: haritanın kenarındaki ölçü işaretleri */}
             <span className="centik centik-ust" aria-hidden="true" />
@@ -260,7 +392,25 @@ export default function KonuOynatici(props: Props) {
           )}
           {secilebilir && (
             <div className="secim-kutusu" aria-live="polite">
-              {secimBilgi ? (
+              {kalemler.length > 1 && (
+                <div className="kalemler" role="group" aria-label={ui.kalem}>
+                  {[null, ...kalemler].map((k) => (
+                    <button
+                      key={k ?? 'bilgi'}
+                      type="button"
+                      className={kalem === k ? 'kalem secili' : 'kalem'}
+                      aria-pressed={kalem === k}
+                      onClick={() => {
+                        setKalem(k);
+                        setSecim(null);
+                      }}
+                    >
+                      {ui.kalemler[(k ?? 'bilgi') as keyof typeof ui.kalemler] ?? k}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {secimBilgi && !kalem ? (
                 <>
                   <div className="secim-ust">
                     <span className="secim-etiketi">{ui.secim}</span>
@@ -276,7 +426,7 @@ export default function KonuOynatici(props: Props) {
                   </ul>
                 </>
               ) : (
-                <p className="secim-ipucu">{ui.secimIpucu}</p>
+                kalemler.length < 2 && <p className="secim-ipucu">{ui.secimIpucu}</p>
               )}
             </div>
           )}
@@ -350,13 +500,20 @@ export default function KonuOynatici(props: Props) {
                 </p>
               ))}
             {sekme === 'dene' && (
-              <form className="kendin-dene" onSubmit={yenidenUret} noValidate>
-                {girdiler.map((g) => {
+              <div className="kendin-dene">
+                <p className="dene-ipucu">{metin.dene ?? (kalemler.length > 1 ? ui.kalemIpucu : aletler.length > 0 ? ui.aletIpucu : ui.deneIpucu)}</p>
+                {girdiler.filter((g) => !g.gizli).map((g) => {
                   const m = metin.girdiler[g.id];
                   const deger = taslak[g.id] ?? '';
-                  const sayi = Number(deger.replace(',', '.'));
+                  const alet = aletler.find((a) => a.girdiler.includes(g.id));
                   return (
-                    <div key={g.id} className="girdi">
+                    <div
+                      key={g.id}
+                      className={seciliGirdiler.has(g.id) ? 'girdi secili' : 'girdi'}
+                      ref={(el) => {
+                        satirlar.current[g.id] = el;
+                      }}
+                    >
                       <label htmlFor={`${kimlik}-${g.id}`}>{m?.etiket ?? g.id}</label>
                       <div className="girdi-satiri">
                         <input
@@ -364,13 +521,11 @@ export default function KonuOynatici(props: Props) {
                           min={g.min}
                           max={g.max}
                           step={g.adim}
-                          value={Number.isFinite(sayi) ? Math.min(g.max, Math.max(g.min, sayi)) : g.varsayilan}
+                          value={girdi[g.id] ?? g.varsayilan}
                           aria-hidden="true"
                           tabIndex={-1}
-                          onChange={(e) => {
-                            setTaslak({ ...taslak, [g.id]: e.target.value });
-                            setHata(null);
-                          }}
+                          onChange={(e) => void uygula({ [g.id]: Number(e.target.value) })}
+                          onPointerDown={() => setAletSecim(alet?.id ?? null)}
                         />
                         <input
                           id={`${kimlik}-${g.id}`}
@@ -379,9 +534,18 @@ export default function KonuOynatici(props: Props) {
                           value={deger}
                           aria-describedby={`${kimlik}-${g.id}-ipucu`}
                           aria-invalid={hata !== null}
+                          onFocus={() => setAletSecim(alet?.id ?? null)}
                           onChange={(e) => {
                             setTaslak({ ...taslak, [g.id]: e.target.value });
                             setHata(null);
+                          }}
+                          onBlur={() => yaziyiUygula(g)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') yaziyiUygula(g);
+                            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                              e.preventDefault();
+                              void uygula({ [g.id]: (sonGirdi.current[g.id] ?? g.varsayilan) + (e.key === 'ArrowUp' ? g.adim : -g.adim) });
+                            }
                           }}
                         />
                       </div>
@@ -396,8 +560,27 @@ export default function KonuOynatici(props: Props) {
                     {hata}
                   </p>
                 )}
-                <button type="submit">{ui.yeniden}</button>
-              </form>
+                <div className="dene-dugmeleri">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dispatch({ type: 'goto', step: 0 });
+                      dispatch({ type: 'play' });
+                    }}
+                  >
+                    {ui.yeniden}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAletSecim(null);
+                      void uygula(Object.fromEntries(girdiler.map((g) => [g.id, g.varsayilan])));
+                    }}
+                  >
+                    {ui.varsayilan}
+                  </button>
+                </div>
+              </div>
             )}
             {sekme === 'cozum' && (
               <CozumluSoru soru={props.cozumluSoru.soru} adimlar={props.cozumluSoru.adimlar} cevap={props.cozumluSoru.cevap} dil={dil} />

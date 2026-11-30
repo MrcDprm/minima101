@@ -26,6 +26,10 @@ adimlar:
     baslik: "Path cost"
     kisa: "Cost"
     metin: "Every step has a price: a plain cell costs 1, mud costs 3. The cost of a path is the sum of its steps. The cheapest path is {yolUzunlugu} steps and {maliyet} units."
+  yolyok:
+    baslik: "No path to the goal"
+    kisa: "No path"
+    metin: "Walls close off the goal, so no sequence of actions leads to it. Such a problem has no solution, and a good search algorithm must be able to say so too."
   uzay:
     baslik: "State space"
     kisa: "Space"
@@ -40,8 +44,8 @@ hesap:
   - "cheapest path = {yolUzunlugu} steps, {maliyet} units"
 girdiler:
   harita:
-    etiket: "Map"
-    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+    etiket: "Ready-made map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field. Picking one replaces the maze you drew in the scene."
 cozumluSoru:
   soru: "In a 3 × 3 grid with no walls, how many actions are possible from the middle cell and from a corner cell?"
   adimlar:

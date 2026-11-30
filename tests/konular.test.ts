@@ -40,13 +40,19 @@ describe.each(YAZILMIS.map((y) => [y.yol, y] as const))('%s', (_, { klasor, yol,
 
   it('varsayılan girdiler sınırların içinde', () => {
     expect(girdiHatasi(konu, varsayilanGirdi(konu))).toBeNull();
-    for (const g of konu.girdiler) expect(metin.girdiler[g.id], `girdi metni yok: ${g.id}`).toBeDefined();
+    // Gizli girdiler, örneğin labirent hücreleri, panelde görünmez; metinleri yoktur.
+    for (const g of konu.girdiler) if (!g.gizli) expect(metin.girdiler[g.id], `girdi metni yok: ${g.id}`).toBeDefined();
+    const v = konu.uret(varsayilanGirdi(konu)).timeline.steps.length;
+    expect(v).toBeGreaterThanOrEqual(6);
+    expect(v).toBeLessThanOrEqual(12);
   });
 
   it('uç girdilerde de her adımın metni var, yerleri doluyor ve sayılar sonlu', () => {
     for (const girdi of ucGirdiler(konu)) {
       const { timeline, uyari } = konu.uret(girdi);
-      expect(timeline.steps.length).toBeGreaterThanOrEqual(6);
+      // Konu varsayılan girdide 6 ile 12 adımdır. Kullanıcının kurduğu uç durumda, örneğin başlangıcı duvarla
+      // kapalı bir labirentte, anlatılacak daha az şey olabilir; yine de başlangıç, sonuç ve özet vardır.
+      expect(timeline.steps.length).toBeGreaterThanOrEqual(3);
       expect(timeline.steps.length).toBeLessThanOrEqual(12);
       if (uyari) expect(metin.uyarilar[uyari], `uyarı metni yok: ${uyari}`).toBeDefined();
       const durumlar = resolveStates(timeline);

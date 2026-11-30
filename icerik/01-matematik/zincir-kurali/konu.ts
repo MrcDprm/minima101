@@ -1,5 +1,5 @@
 import type { StatePatch, Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { esitMi, konuTanimla, type Alet, type Uretim } from '@/lib/konu.ts';
 
 // Üç çark: x, u ve y. Çarkların hız oranı yarıçaplarının oranıdır: du/dx = rx / ru, dy/du = ru / ry.
 export const RU = 40;
@@ -55,6 +55,27 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   return { timeline: { initial: { deger: { a, b, ab: a * b } }, steps } };
 }
 
+// x ve y çarklarının tepesi yukarı ya da aşağı çekilerek çark büyütülüp küçültülür. Çarkların merkezi aynı
+// yükseklikte olduğu için yarıçap, tepenin merkezden uzaklığıdır: a = rx / ru, b = ru / ry.
+const carkAletleri: readonly Alet[] = (
+  [
+    ['x', 'a', (r: number) => r / RU],
+    ['y', 'b', (r: number) => RU / r],
+  ] as const
+).map(([cark, girdi, oran]) => ({
+  id: cark,
+  girdiler: [girdi],
+  yon: 'y' as const,
+  yer: (g, frame) => {
+    const e = frame[`cark-${cark}`];
+    const y = yerlesim(g['a'] ?? 2, g['b'] ?? 1.5);
+    const r = cark === 'x' ? y.rx : y.ry;
+    if (!e || typeof e['r'] !== 'number' || typeof e['cx'] !== 'number' || !esitMi(e['r'], r)) return null;
+    return { x: e['cx'], y: CY - r };
+  },
+  tasi: (n) => ({ [girdi]: oran(Math.max(1, CY - n.y)) }),
+}));
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'zincir-kurali',
@@ -66,6 +87,7 @@ export default konuTanimla({
     { id: 'a', min: 0.5, max: 2.5, adim: 0.5, varsayilan: 2 },
     { id: 'b', min: 0.5, max: 2, adim: 0.5, varsayilan: 1.5 },
   ],
+  aletler: carkAletleri,
   uret,
   defter: {
     hesapla: (g) => {

@@ -1,0 +1,55 @@
+import { px, py, birim, topMerkezi, wOf, xOf, yOf } from '@neuron101/cizim';
+import { fonksiyonOf, olcekOf as araziOlcegi, SAHNE as ARAZI_SAHNESI, TOP_YARICAP } from '@/components/sahneler/AraziSahnesi.tsx';
+import { SAHNE as AGAC_SAHNESI } from '@/components/sahneler/AgacSahnesi.tsx';
+import { SAHNE as CARK_SAHNESI } from '@/components/sahneler/CarkSahnesi.tsx';
+import { olcekOf as duzlemOlcegi, SAHNE as DUZLEM_SAHNESI } from '@/components/sahneler/DuzlemSahnesi.tsx';
+import { SAHNE as GRAFIK_SAHNESI } from '@/components/sahneler/GrafikSahnesi.tsx';
+import { SAHNE as TEZGAH_SAHNESI } from '@/components/sahneler/TezgahSahnesi.tsx';
+import type { AletYeri } from './konu.ts';
+import type { SahneVerisi } from './sahne.ts';
+
+// Sahne birimi ile sahne pikseli arasındaki çeviri. Tutamaçlar sahnenin üstündeki aynı boyutlu bir katmanda
+// çizilir; ileri tutamacın yerini, geri sürüklenen noktanın sahnedeki karşılığını verir.
+export interface Donusum {
+  readonly genislik: number;
+  readonly yukseklik: number;
+  readonly ileri: (yer: AletYeri) => { x: number; y: number };
+  // Sürüklemenin çapası: tutamacın sahne birimindeki asıl yeri. Arazide top yüzeyden yukarıda çizilir ama
+  // çapası yüzeydeki noktadır; sürükleme çapaya göre hesaplanır, böylece tutup bırakmak değeri değiştirmez.
+  readonly capa: (yer: AletYeri) => { x: number; y: number };
+  readonly geri: (x: number, y: number) => { x: number; y: number };
+}
+
+const turev = (f: (w: number) => number, w: number) => (f(w + 1e-3) - f(w - 1e-3)) / 2e-3;
+
+// Elle değiştirilebilen parçası olabilen sahneler; diğerlerinde null döner.
+export function donusumOf(sahne: SahneVerisi): Donusum | null {
+  if (sahne.tur === 'duzlem') {
+    const o = duzlemOlcegi(sahne.duzlem);
+    const b = birim(o);
+    return {
+      ...DUZLEM_SAHNESI,
+      ileri: (n) => ({ x: px(o, n.x), y: py(o, n.y ?? 0) }),
+      capa: (n) => ({ x: px(o, n.x), y: py(o, n.y ?? 0) }),
+      geri: (x, y) => ({ x: o.xMin + (x - o.alan.x) / b, y: o.yMin + (o.alan.y + o.alan.yukseklik - y) / b }),
+    };
+  }
+  if (sahne.tur === 'arazi') {
+    const o = araziOlcegi(sahne.arazi);
+    const f = fonksiyonOf(sahne.arazi);
+    return {
+      ...ARAZI_SAHNESI,
+      ileri: (n) => (n.top ? topMerkezi(o, f, n.x, TOP_YARICAP, turev(f, n.x)) : { x: xOf(o, n.x), y: yOf(o, n.y ?? f(n.x)) }),
+      capa: (n) => ({ x: xOf(o, n.x), y: yOf(o, n.y ?? f(n.x)) }),
+      // Arazide parçalar yüzeyde kayar: yalnızca yatay konum anlamlıdır.
+      geri: (x) => ({ x: wOf(o, x), y: 0 }),
+    };
+  }
+  // Bu sahnelerin birimi zaten sahne pikselidir: konu tutamacın yerini pikselle verir.
+  const piksel = { tezgah: TEZGAH_SAHNESI, carklar: CARK_SAHNESI, grafik: GRAFIK_SAHNESI, agac: AGAC_SAHNESI } as const;
+  if (sahne.tur === 'tezgah' || sahne.tur === 'carklar' || sahne.tur === 'grafik' || sahne.tur === 'agac') {
+    const ayni = (n: AletYeri) => ({ x: n.x, y: n.y ?? 0 });
+    return { ...piksel[sahne.tur], ileri: ayni, capa: ayni, geri: (x, y) => ({ x, y }) };
+  }
+  return null;
+}

@@ -9,7 +9,7 @@ adimlar:
   agac:
     baslik: "The same tree, hidden leaves"
     kisa: "Tree"
-    metin: "The tree from the minimax topic. This time the scores of the leaves are hidden: looking at a leaf means playing that game to the end, and it is expensive. The goal is to open as few leaves as possible."
+    metin: "A game tree like the one in the minimax topic. This time the scores of the leaves are hidden: looking at a leaf means playing that game to the end, and it is expensive. The goal is to open as few leaves as possible."
   pencere:
     baslik: "Alpha and beta"
     kisa: "α and β"
@@ -25,7 +25,7 @@ adimlar:
   kok:
     baslik: "The same result with less work"
     kisa: "Result"
-    metin: "The root is worth {kok}, the same as minimax. But only {okunan} of the nine leaves were opened. The red edge is the chosen move."
+    metin: "The root is worth {kok}, the same as minimax. {okunan} of the nine leaves were opened; any pruned leaf was never looked at. The red edge is the chosen move."
   ozet:
     baslik: "Why it matters"
     kisa: "Summary"
@@ -35,8 +35,35 @@ hesap:
   - "leaves read = {okunan} / 9"
 girdiler:
   tohum:
-    etiket: "Seed"
-    ipucu: "0 is the example tree from the book. Every seed from 1 to 20 gives the leaves other scores between 1 and 20."
+    etiket: "Ready-made tree"
+    ipucu: "0 is the example tree from the book, every number from 1 to 20 is another tree. Picking one replaces the leaf scores with that tree."
+  y0:
+    etiket: "First leaf of the first branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y1:
+    etiket: "Second leaf of the first branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y2:
+    etiket: "Third leaf of the first branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y3:
+    etiket: "First leaf of the second branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y4:
+    etiket: "Second leaf of the second branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y5:
+    etiket: "Third leaf of the second branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y6:
+    etiket: "First leaf of the third branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y7:
+    etiket: "Second leaf of the third branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
+  y8:
+    etiket: "Third leaf of the third branch"
+    ipucu: "A score between 0 and 20. You can also click the leaf in the scene to change it."
 etiketler:
   max: "MAX"
   min: "MIN"

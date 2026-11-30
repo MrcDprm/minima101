@@ -21,6 +21,9 @@ interface Props {
   readonly dar?: boolean;
   readonly secim?: string | null;
   readonly onSec?: ((id: string | null) => void) | undefined;
+  // Seçili kalem ve kalemle dokunulan parça; yalnızca kalemi olan konularda.
+  readonly kalem?: string | null;
+  readonly onBoya?: ((id: string) => void) | undefined;
 }
 
 // Seçilebilir parçası olan sahneler için seçimin bilgisi; diğer sahnelerde seçim yoktur.
@@ -33,12 +36,12 @@ export function secimBilgisi(sahne: SahneVerisi, frame: SceneState, secim: strin
 export const secilebilirMi = (sahne: SahneVerisi): boolean => sahne.tur === 'labirent';
 
 // Konunun sahne türüne göre doğru çizimi seçer.
-export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, secim = null, onSec }: Props) {
+export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, secim = null, onSec, kalem = null, onBoya }: Props) {
   if (sahne.tur === 'arazi') return <AraziSahnesi arazi={sahne.arazi} frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
   if (sahne.tur === 'tezgah') return <TezgahSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dil={dil} />;
-  if (sahne.tur === 'labirent') return <LabirentSahnesi frame={frame} baslik={baslik} dar={dar} secim={secim} onSec={onSec} />;
+  if (sahne.tur === 'labirent') return <LabirentSahnesi frame={frame} baslik={baslik} dar={dar} secim={secim} onSec={onSec} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'agac') return <AgacSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
-  if (sahne.tur === 'harita') return <HaritaSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
+  if (sahne.tur === 'harita') return <HaritaSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'carklar') return <CarkSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'grafik') return <GrafikSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   return <DuzlemSahnesi duzlem={sahne.duzlem} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;

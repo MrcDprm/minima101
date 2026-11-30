@@ -17,7 +17,11 @@ adimlar:
   yol:
     baslik: "The cheapest path"
     kisa: "Path"
-    metin: "The path costs {maliyet} and is {yolUzunlugu} steps long. Taking a few extra steps to avoid the mud is cheaper. {acilan} cells were opened."
+    metin: "The path costs {maliyet} and is {yolUzunlugu} steps long. If there is mud, a longer path around it can be cheaper than one through it; uniform cost finds this by looking at the cost. {acilan} cells were opened."
+  yolyok:
+    baslik: "No path to the goal"
+    kisa: "No path"
+    metin: "Walls close off the goal. The search opened all {acilan} cells reachable from the start and the frontier ran empty, so no path leads to the goal. Remove a wall with the Path pen and the search runs again."
   ozet:
     baslik: "Why it matters"
     kisa: "Summary"
@@ -28,8 +32,8 @@ hesap:
   - "path cost = {maliyet}, {yolUzunlugu} steps"
 girdiler:
   harita:
-    etiket: "Map"
-    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field."
+    etiket: "Ready-made map"
+    ipucu: "1, 2 or 3. The first has narrow corridors, the second has mud, the third is an open field. Picking one replaces the maze you drew in the scene."
 cozumluSoru:
   soru: "Three cells with g = 4, g = 6 and g = 5 are on the frontier. Which does uniform cost open?"
   adimlar:

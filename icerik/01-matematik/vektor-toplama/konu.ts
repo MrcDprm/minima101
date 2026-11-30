@@ -1,5 +1,5 @@
 import type { Step } from '@root101/cekirdek';
-import { konuTanimla, type Uretim } from '@/lib/konu.ts';
+import { konuTanimla, okAleti, esitMi, type Alet, type Uretim } from '@/lib/konu.ts';
 
 export const A = [3, 1] as const;
 
@@ -28,6 +28,20 @@ export function uret(girdi: Readonly<Record<string, number>>): Uretim {
   };
 }
 
+// k, ölçeklenmiş a'nın ucundan tutulur: bırakılan noktanın a doğrultusundaki izdüşümü yeni k olur.
+const kAleti: Alet = {
+  id: 'k',
+  girdiler: ['k'],
+  yon: 'xy',
+  yer: (g, frame) => {
+    const e = frame['ok-a'];
+    const k = g['k'] ?? 0;
+    if (!e || e['etiket'] !== 'ka' || typeof e['x'] !== 'number' || typeof e['y'] !== 'number') return null;
+    return esitMi(e['x'], k * A[0]) && esitMi(e['y'], k * A[1]) ? { x: e['x'], y: e['y'] } : null;
+  },
+  tasi: (p) => ({ k: (p.x * A[0] + p.y * A[1]) / (A[0] ** 2 + A[1] ** 2) }),
+};
+
 export default konuTanimla({
   unite: 'matematik',
   slug: 'vektor-toplama',
@@ -40,6 +54,8 @@ export default konuTanimla({
     { id: 'by', min: -2, max: 3, adim: 0.5, varsayilan: 2.5 },
     { id: 'k', min: -1, max: 2.5, adim: 0.5, varsayilan: 1.5 },
   ],
+  // b'nin ucu, ok kaydırılınca da tutulur; k, ölçeklenen a'nın ucu a doğrultusunda çekilerek değişir.
+  aletler: [okAleti('b', ['ok-b'], 'bx', 'by'), kAleti],
   uret,
   defter: {
     hesapla: (g) => {
