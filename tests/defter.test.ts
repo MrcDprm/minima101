@@ -9,6 +9,14 @@ import { YAZILMIS } from '@/lib/katalog';
 const PYTHON = process.env['PYTHON'] ?? 'python';
 const kok = fileURLToPath(new URL('..', import.meta.url));
 const TOLERANS = 1e-9;
+// CI makinesinde NumPy, PyTorch gibi kütüphaneler kurulu değildir; çalıştırıcı kütüphane hücrelerini atlar.
+// Yerelde kurulu olsalar bile engellenir: kütüphane etiketi unutulmuş bir hücre burada da CI'daki gibi düşer.
+const KUTUPHANESIZ = [
+  'import runpy, sys',
+  "for m in ('numpy', 'torch', 'sklearn', 'pandas', 'networkx'): sys.modules[m] = None",
+  'sys.argv = sys.argv[1:]',
+  "runpy.run_path(sys.argv[0], run_name='__main__')",
+].join('\n');
 
 function yakin(a: unknown, b: unknown, yol = ''): string[] {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= TOLERANS * Math.max(1, Math.abs(b)) ? [] : [`${yol}: ${a} ve ${b}`];
@@ -27,7 +35,7 @@ describe.each(YAZILMIS.map((y) => [y.yol, y] as const))('%s defteri', (_, { klas
   });
 
   it('beklenen sayılar sitedeki hesapla aynı', () => {
-    const sonuc = spawnSync(PYTHON, ['-I', `${kok}scripts/defter_calistir.py`, defter], { encoding: 'utf8' });
+    const sonuc = spawnSync(PYTHON, ['-I', '-c', KUTUPHANESIZ, `${kok}scripts/defter_calistir.py`, defter], { encoding: 'utf8' });
     expect(sonuc.error, `${PYTHON} çalıştırılamadı`).toBeUndefined();
     expect(sonuc.status, sonuc.stderr).toBe(0);
     const ornekler = JSON.parse(sonuc.stdout) as { girdi: Record<string, number>; sonuc: unknown }[];
