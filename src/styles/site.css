@@ -895,9 +895,76 @@ body.pafta-sayfasi .ust {
   }
 }
 
+/* Alçak geniş ekran, ör. yüzde 125 ölçekli dizüstü: giriş tek ince şeride iner, yer konulara kalır */
+@media (min-width: 1366px) and (max-height: 719px) and (min-height: 600px) {
+  .pafta {
+    gap: 8px;
+    padding: 8px 20px 10px;
+  }
+
+  .pafta-giris {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'yazi eylem'
+      'yazi telif';
+    column-gap: 24px;
+    align-items: center;
+  }
+
+  .pafta-giris h1 {
+    font-size: 1.3rem;
+  }
+
+  .pafta-giris .giris {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .pafta-vadi,
+  .lejant {
+    display: none;
+  }
+
+  .pafta-eylem {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .basla {
+    min-height: 32px;
+  }
+
+  .pafta-giris .telif {
+    margin: 0;
+  }
+}
+
+/* Geniş ve orta yükseklikte ekranda sütunlar geniş, satırlar az kırılır; artan yer yazıya verilir */
+@media (min-width: 1536px) and (min-height: 680px) and (max-height: 859px) {
+  .pafta-sutun {
+    gap: 10px;
+  }
+
+  .pafta-unite {
+    padding: 8px 12px 9px;
+  }
+
+  .pafta-ust h3 {
+    font-size: 0.94rem;
+  }
+
+  .konu-akisi {
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+}
+
 /* Dar ya da alçak ekran: paftalar kutucuk olur, dokunulan paftanın konuları alttan açılan panelde.
-   Bütün konular 1240 × 720 pikselden küçük bir ekrana sığmaz; sınır ölçülerek seçildi. */
-@media (max-width: 1239px), (max-height: 719px) {
+   Sınırlar iki dilde ölçülerek seçildi: bütün konular 1366 pikselden dar ekranda 720, 1536 pikselden
+   dar ekranda 625, daha geniş ekranda 600 piksel yükseklikten azına sığmaz. */
+@media (max-width: 1239px), (max-width: 1365px) and (max-height: 719px), (max-width: 1535px) and (max-height: 624px), (max-height: 599px) {
   .pafta {
     gap: 10px;
     padding: 10px 14px 12px;
@@ -947,25 +1014,47 @@ body.pafta-sayfasi .ust {
 
   .pafta-kutular ol {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 3px)), 1fr));
     gap: 5px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Numara ile hazır sayısı solda üst üste durur; ünite adı kalan genişliğin tamamını alır ve
+     uzun bir sözcük sayının üstüne taşmaz. */
+  /* Kutucuk telefonda küçük kalır, geniş ekranda boş yeri doldurmak için büyür */
   .pafta-kutular a {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'no ad'
+      'sayi ad';
     align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    padding: 3px 9px;
+    column-gap: 9px;
+    row-gap: 2px;
+    min-height: clamp(44px, 3vw + 26px, 64px);
+    padding: 4px 9px;
     border: 1px solid var(--cizgi);
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: clamp(0.8rem, 0.7rem + 0.3vw, 0.95rem);
     line-height: 1.15;
     text-decoration: none;
+  }
+
+  .pafta-kutular .pafta-no {
+    grid-area: no;
+  }
+
+  .pafta-kutular .pafta-adi {
+    grid-area: ad;
+    overflow-wrap: anywhere;
+  }
+
+  .pafta-kutular .pafta-sayi {
+    grid-area: sayi;
+    justify-self: center;
+    font-size: 0.6rem;
   }
 
   .pafta-kutular a:hover {
