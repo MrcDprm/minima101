@@ -1,0 +1,87 @@
+---
+baslik: "ROC eğrisi nedir, AUC bir sınıflandırıcı hakkında ne söyler"
+terim: "ROC curve, AUC"
+karsilik: "ROC eğrisi"
+tanim: "Eşik en yüksekten en düşüğe inerken doğru pozitif oranını yanlış pozitif oranına karşı çizen eğri. Altındaki alan, AUC, modeli tek bir eşikten bağımsız özetler."
+zorluk: orta
+sure: 7
+adimlar:
+  eksen:
+    baslik: "İki oran"
+    kisa: "Eksen"
+    metin: "Yatay eksen yanlış pozitif oranı: tükenmeyen günlerin ne kadarına tükenir dendi. Dikey eksen doğru pozitif oranı, yani duyarlılık. Kesik köşegen, yazı tura atan bir modelin yeri."
+  nokta:
+    baslik: "Bir eşik, bir nokta"
+    kisa: "Nokta"
+    metin: "Eşik {esik} iken yanlış pozitif oranı {ypo}, doğru pozitif oranı {dpo}. Karışıklık matrisinden çıkan bu iki sayı ROC düzleminde tek bir noktadır."
+  egri:
+    baslik: "Bütün eşikler"
+    kisa: "Eğri"
+    metin: "Eşik en yüksekten en düşüğe inerken nokta (0, 0)'dan (1, 1)'e yürür. Bu yol ROC eğrisidir. Eğri köşegenden ne kadar yukarıdaysa model sınıfları o kadar iyi ayırır."
+  kose:
+    baslik: "Kusursuz köşe"
+    kisa: "Köşe"
+    metin: "Sol üst köşe, (0, 1), kusursuz bir modelin yeri: hiç yanlış alarm yok, bütün tükenen günler yakalandı. Sarı noktayı eğri boyunca sürükleyip bu köşeye en yakın eşiği bulmayı dene."
+  auc:
+    baslik: "Eğrinin altındaki alan"
+    kisa: "AUC"
+    metin: "AUC = {auc}. Rastgele seçilmiş bir tükenen gün ile bir tükenmeyen gün alınırsa, modelin tükenen güne daha yüksek olasılık verme olasılığı budur. 1 kusursuz, 0,5 yazı tura."
+  secim:
+    baslik: "Eşik seçimi"
+    kisa: "Seçim"
+    metin: "ROC eğrisi bütün eşikleri bir arada gösterir; hangisinin seçileceği hataların bedeline bağlıdır. Yanlış negatif pahalıysa sağa, yüksek duyarlılığa; yanlış pozitif pahalıysa sola, düşük yanlış alarma gidilir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "AUC, sınıflar dengesiz olduğunda bile modelleri karşılaştırmanın en yaygın yoludur; tıbbi testler, kredi riski ve dolandırıcılık tespitinde raporlanır. Eşik seçimini sonraya bırakır."
+hesap:
+  - "yanlış pozitif oranı = YP / (YP + DN) = {ypo}"
+  - "doğru pozitif oranı = DP / (DP + YN) = {dpo}"
+  - "AUC = {auc}"
+girdiler:
+  esik:
+    etiket: "Karar eşiği"
+    ipucu: "0,05 ile 0,95 arasında. Sahnede sarı noktayı eğri boyunca sürükleyerek de değişir."
+etiketler:
+  x: "yanlış pozitif oranı"
+  y: "doğru pozitif oranı"
+  rastgele: "yazı tura"
+  esik: "eşik {esik}"
+  kusursuz: "kusursuz"
+dene: "Sarı noktayı ROC eğrisi boyunca sürükle; nokta, bırakıldığı yere en yakın eşiğe oturur."
+cozumluSoru:
+  soru: "Bir modelde eşik 0,7 iken DP = 30, YN = 10, YP = 5, DN = 55. ROC noktası nedir?"
+  adimlar:
+    - "Doğru pozitif oranı = 30 / (30 + 10) = 0,75."
+    - "Yanlış pozitif oranı = 5 / (5 + 55) ≈ 0,083."
+  cevap: "Nokta yaklaşık (0,08, 0,75): köşegenin epey üstünde."
+sorular:
+  - soru: "AUC = 0,5 ne demektir?"
+    secenekler:
+      - "Model yazı tura atmaktan iyi değil"
+      - "Model kusursuz"
+      - "Model her zaman yanlış"
+    dogru: 0
+    aciklama: "Köşegenin altındaki alan 0,5'tir; rastgele sıralamanın değeridir."
+  - soru: "Eşik düşürülünce ROC noktası nereye kayar?"
+    secenekler:
+      - "Sağa ve yukarı"
+      - "Sola ve aşağı"
+      - "Hep aynı yerde kalır"
+    dogru: 0
+    aciklama: "Daha çok örneğe pozitif denir: iki oran da artar ya da aynı kalır."
+  - soru: "AUC'nin doğruluğa göre bir üstünlüğü nedir?"
+    secenekler:
+      - "Tek bir eşiğe bağlı değildir"
+      - "Her zaman daha büyüktür"
+      - "Hesaplaması daha kolaydır"
+    dogru: 0
+    aciklama: "AUC bütün eşikleri özetler; doğruluk tek bir eşikte ölçülür."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.2"
+    baslik: "Linear Discriminant Analysis for p > 1"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "11.1"
+    baslik: "Performance Metrics"
+---

@@ -1,0 +1,107 @@
+---
+baslik: "What ensemble methods are and how bagging and random forests work"
+terim: "Ensemble methods, bagging, random forest"
+karsilik: "Ensemble methods"
+tanim: "Methods that train many models separately and combine their decisions by voting. They reduce the instability of a single model."
+zorluk: orta
+sure: 8
+adimlar:
+  gunler:
+    baslik: "The same 16 days"
+    kisa: "Days"
+    metin: "The red circles are days when the ice cream sold out, the blue squares days when it did not. As in the decision tree topic, but this time we build many trees instead of one."
+  tek:
+    baslik: "A single deep tree"
+    kisa: "One tree"
+    metin: "The regions of a single tree of depth {derinlik}. It classifies a share of {tekDog} of the training days right, yet moving one day a little can change the regions a lot. A single tree is unstable."
+  orneklem:
+    baslik: "A bootstrap sample"
+    kisa: "Sample"
+    metin: "16 draws are made from the 16 days with replacement: the same day can come several times. This sample has {essiz} different days; {eksik} days were never drawn and look faded."
+  ilk-agac:
+    baslik: "A tree from the sample"
+    kisa: "First tree"
+    metin: "The regions of the tree built on this sample. Since every sample differs, every tree comes out a little different; each one overfits different days."
+  orman:
+    baslik: "The vote of {agac} trees"
+    kisa: "Forest"
+    metin: "{agac} trees were built from {agac} samples. For every point of the chart the trees vote and the majority wins. The ensemble's training accuracy is {ormanDog}. The errors the trees make on their own cancel out in the vote."
+  sorgu-bir:
+    baslik: "New day: sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. {oy} of the {agac} trees say sold out; the decision is sold out."
+  sorgu-sifir:
+    baslik: "New day: not sold out"
+    kisa: "Decision"
+    metin: "{qx} degrees, {qy} hours of sun. Only {oy} of the {agac} trees say sold out; the decision is not sold out."
+  artirma:
+    baslik: "Random forests and boosting"
+    kisa: "Boosting"
+    metin: "A random forest adds one step to bagging: at each split only a random part of the features is looked at, so the trees are less alike. Gradient boosting builds the trees in sequence instead; each new tree tries to fix the errors of the ones before."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "On tabular data, random forests and gradient boosting, such as XGBoost and LightGBM, are among the methods that win most often today. The wisdom of crowds: many models that make independent errors are more reliable than one."
+hesap:
+  - "sample: {essiz} different days, {eksik} days left out"
+  - "training accuracy: one tree {tekDog}, ensemble {ormanDog}"
+  - "new day: {oy} of {agac} trees say sold out"
+girdiler:
+  agac:
+    etiket: "Number of trees"
+    ipucu: "Between 1 and 25. An odd number avoids ties."
+  derinlik:
+    etiket: "Maximum depth of each tree"
+    ipucu: "Between 1 and 4."
+  tohum:
+    etiket: "Sampling seed"
+    ipucu: "Between 0 and 20. Each seed draws different samples."
+  qx:
+    etiket: "The new day's temperature"
+    ipucu: "Between 9 and 35. It also changes when you drag the new day in the scene."
+  qy:
+    etiket: "The new day's sunny hours"
+    ipucu: "Between 0.5 and 11.5. It also changes when you drag the new day in the scene."
+uyarilar:
+  cift: "The number of trees is even: the votes can tie. In a tie the decision is sold out."
+etiketler:
+  x: "temperature, degrees"
+  y: "sunny hours"
+dene: "Change the number of trees, the depth and the seed here; drag the new day and the 16 days in the scene. The regions are rebuilt at once."
+cozumluSoru:
+  soru: "Five trees say, in turn, sold out, not, sold out, sold out, not for a new day. What is the ensemble's decision? If each tree is right 70 percent of the time and their errors are independent, how often is the majority of five right at least?"
+  adimlar:
+    - "Sold out 3 votes, not 2 votes: the decision is sold out."
+    - "For the majority to be right, at least 3 trees must be right."
+    - "Probability that 3, 4 or 5 trees are right: 10 · 0.7³ · 0.3² + 5 · 0.7⁴ · 0.3 + 0.7⁵ ≈ 0.309 + 0.360 + 0.168."
+  cevap: "The decision is sold out. The majority is right about 84 percent of the time; better than a single tree."
+sorular:
+  - soru: "How many times can a day appear in a bootstrap sample?"
+    secenekler:
+      - "Only once"
+      - "Never or several times"
+      - "Always twice"
+    dogru: 1
+    aciklama: "The draws are made with replacement; some days come several times, some never."
+  - soru: "Why are ensemble methods more stable than a single tree?"
+    secenekler:
+      - "Each tree is deeper"
+      - "The trees' different errors cancel out in the vote"
+      - "The data grows"
+    dogru: 1
+    aciklama: "As long as the errors are independent, a majority vote is wrong less often than a single model."
+  - soru: "What sets gradient boosting apart from bagging?"
+    secenekler:
+      - "The trees are built in sequence, each focusing on the errors of the ones before"
+      - "It uses a single tree"
+      - "It draws no samples but builds trees in parallel"
+    dogru: 0
+    aciklama: "In bagging the trees are built unaware of each other; in boosting each tree corrects the previous one."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "8.2.2"
+    baslik: "Random Forests"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "7.11"
+    baslik: "Bagging and Other Ensemble Methods"
+---

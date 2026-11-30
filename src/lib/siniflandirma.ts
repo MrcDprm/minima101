@@ -1,4 +1,5 @@
 import { esitMi, type Alet, type Girdi, type VeriTanimi } from './konu.ts';
+import { tohumluUretec } from './rastgele.ts';
 
 // 4. ünitenin ortak örneği: dondurmacının 16 günü. x o günün sıcaklığı, derece; y güneşli saat sayısı; sınıf 1 ise
 // dondurma akşama kadar tükendi, 0 ise tükenmedi. Noktalar sahnede sürüklenir; sınıfları sabittir.
@@ -276,3 +277,124 @@ export function icDugumler(k: Dugum): Dugum[] {
 }
 
 export const yaprakSayisi = (k: Dugum): number => (k.yaprak || !k.sol || !k.sag ? 1 : yaprakSayisi(k.sol) + yaprakSayisi(k.sag));
+
+// ----- Topluluk: torbalama -----
+// Her ağaç, günlerden yerine koyarak çekilmiş 16 günlük bir örneklemle kurulur; aynı gün birkaç kez gelebilir,
+// bazı günler hiç gelmez. Örneklemler tohumlu üreteçten çekilir, defter aynı sayıları üretir. Tahmin, ağaçların
+// oylarıdır; oylar eşitse tükenir denir.
+export function orneklemler(tohum: number, agacSayisi: number): number[][] {
+  const u = tohumluUretec(Math.round(tohum));
+  return Array.from({ length: agacSayisi }, () => Array.from({ length: M }, () => u.tamsayi(0, M - 1)));
+}
+
+export function orman(d: Gunler, tohum: number, agacSayisi: number, derinlik: number) {
+  const agaclar = orneklemler(tohum, agacSayisi).map((idx) => ({ idx, kok: agacKur(d, derinlik, undefined, idx) }));
+  const oy = (x: number, y: number) => agaclar.filter((a) => agacSinif(a.kok, x, y) === 1).length;
+  const sinif = (x: number, y: number) => (2 * oy(x, y) >= agaclar.length ? 1 : 0);
+  return { agaclar, oy, sinif };
+}
+
+// ----- SVM -----
+// Yumuşak marjlı doğrusal SVM, Pegasos yöntemiyle: özellikler u = (x − 22) / 6, v = (y − 6) / 3 diye ölçeklenir,
+// sabit terim üçüncü bir özellik olarak eklenir. Amaç λ/2 · |w|² + ortalama menteşe kaybı; λ = 1 / (n · C).
+// Her adımda adım boyu 1 / (λ · t). Sınıflar −1 ve +1.
+export const SVM = { adim: 4000, xm: 22, xs: 6, ym: 6, ys: 3 } as const;
+const svmOzellik = (x: number, y: number) => [(x - SVM.xm) / SVM.xs, (y - SVM.ym) / SVM.ys, 1] as const;
+
+export function svmUydur(d: Gunler, C: number): { w1: number; w2: number; b: number } {
+  const n = d.x.length;
+  const lambda = 1 / (n * C);
+  let w = [0, 0, 0];
+  for (let t = 1; t <= SVM.adim; t++) {
+    const eta = 1 / (lambda * t);
+    const g = w.map((v) => lambda * v);
+    d.x.forEach((a, i) => {
+      const z = svmOzellik(a, d.y[i] ?? 0);
+      const yi = d.s[i] === 1 ? 1 : -1;
+      if (yi * (w[0]! * z[0] + w[1]! * z[1] + w[2]! * z[2]) < 1) for (let k = 0; k < 3; k++) g[k]! -= (yi * z[k]!) / n;
+    });
+    w = w.map((v, k) => v - eta * g[k]!);
+  }
+  return { w1: w[0]!, w2: w[1]!, b: w[2]! };
+}
+
+export const svmPuan = (m: { w1: number; w2: number; b: number }, x: number, y: number) => {
+  const z = svmOzellik(x, y);
+  return m.w1 * z[0] + m.w2 * z[1] + m.b * z[2];
+};
+
+// Puanı k olan noktalar ham birimde bir doğrudur: k = 0 karar sınırı, ±1 marj çizgileri. Doğru neredeyse
+// dikeyse eğim yerine tek bir sıcaklık döner.
+export function svmCizgisi(m: { w1: number; w2: number; b: number }, k: number): { w: number; b: number } | { x: number } {
+  if (Math.abs(m.w2) < 1e-6) return { x: SVM.xm + (SVM.xs * (k - m.b)) / (m.w1 || 1e-6) };
+  return { w: -(m.w1 * SVM.ys) / (SVM.xs * m.w2), b: SVM.ym + (SVM.ys * (k - m.b + (m.w1 * SVM.xm) / SVM.xs)) / m.w2 };
+}
+
+// ----- Kernel hilesi -----
+// Tek özellikli bir veri: çok soğuk ve çok sıcak günlerde dondurma tükenmiyor, ılık günlerde tükeniyor. Tek bir
+// sıcaklık eşiği bu iki sınıfı ayıramaz; z = (x − m)² ile ikinci bir eksen eklenince yatay bir çizgi ayırır.
+export const ILIK = {
+  x: [10, 13, 16, 19, 21, 23, 25, 27, 29, 32, 35, 38],
+  s: [0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+} as const;
+export const kxId = (i: number) => `kx${i}`;
+
+// z ekseninde en az hatayla ayıran eşik: sıralı z değerlerinin ortaları denenir, eşitlikte küçük olan. Eşiğin
+// altı tükenir, üstü tükenmez sayılır.
+export function zEsigi(z: readonly number[], s: readonly number[]): { esik: number; hata: number } {
+  const sirali = [...new Set(z)].sort((a, b) => a - b);
+  const adaylar = [sirali[0]! - 1, ...sirali.slice(0, -1).map((v, k) => (v + sirali[k + 1]!) / 2), sirali[sirali.length - 1]! + 1];
+  let en = { esik: adaylar[0]!, hata: Infinity };
+  for (const e of adaylar) {
+    const hata = z.filter((v, i) => (v < e ? 1 : 0) !== s[i]).length;
+    if (hata < en.hata) en = { esik: e, hata };
+  }
+  return en;
+}
+
+// ----- Karışıklık matrisi ve ROC -----
+export interface Karisiklik {
+  readonly dp: number;
+  readonly yp: number;
+  readonly yn: number;
+  readonly dn: number;
+}
+
+export function karisiklik(p: readonly number[], s: readonly number[], esik: number): Karisiklik {
+  let [dp, yp, yn, dn] = [0, 0, 0, 0];
+  p.forEach((q, i) => {
+    const tahmin = q >= esik ? 1 : 0;
+    if (tahmin === 1 && s[i] === 1) dp++;
+    else if (tahmin === 1) yp++;
+    else if (s[i] === 1) yn++;
+    else dn++;
+  });
+  return { dp, yp, yn, dn };
+}
+
+// Payda 0 ise ölçüt tanımsızdır; 0 döner, konu bunu ayrıca uyarır.
+export const oran = (a: number, b: number) => (b === 0 ? 0 : a / b);
+
+export function olcutler(k: Karisiklik) {
+  const n = k.dp + k.yp + k.yn + k.dn;
+  const kesinlik = oran(k.dp, k.dp + k.yp);
+  const duyarlilik = oran(k.dp, k.dp + k.yn);
+  const f1 = oran(2 * kesinlik * duyarlilik, kesinlik + duyarlilik);
+  return { dogruluk: oran(k.dp + k.dn, n), kesinlik, duyarlilik, f1, ypo: oran(k.yp, k.yp + k.dn) };
+}
+
+// ROC: eşik en büyükten en küçüğe inerken yanlış pozitif ve doğru pozitif oranları. Eşikler, olasılıkların
+// kendileri ile 1'in üstüdür; ilk nokta (0, 0), son nokta (1, 1). Alan yamuklarla toplanır.
+export function roc(p: readonly number[], s: readonly number[]) {
+  const esikler = [Infinity, ...[...new Set(p)].sort((a, b) => b - a)];
+  const noktalar = esikler.map((e) => {
+    const k = karisiklik(p, s, e);
+    return { esik: e, ypo: oran(k.yp, k.yp + k.dn), dpo: oran(k.dp, k.dp + k.yn) };
+  });
+  let alan = 0;
+  for (let i = 1; i < noktalar.length; i++) {
+    const [a, b] = [noktalar[i - 1]!, noktalar[i]!];
+    alan += ((b.ypo - a.ypo) * (a.dpo + b.dpo)) / 2;
+  }
+  return { noktalar, alan };
+}

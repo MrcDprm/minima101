@@ -1,0 +1,87 @@
+---
+baslik: "What an ROC curve is and what AUC says about a classifier"
+terim: "ROC curve, AUC"
+karsilik: "ROC curve"
+tanim: "The curve that plots the true positive rate against the false positive rate as the threshold falls from highest to lowest. The area under it, AUC, sums up the model independent of any single threshold."
+zorluk: orta
+sure: 7
+adimlar:
+  eksen:
+    baslik: "Two rates"
+    kisa: "Axes"
+    metin: "The horizontal axis is the false positive rate: of the days that did not sell out, how many were called sold out. The vertical axis is the true positive rate, that is recall. The dashed diagonal is where a coin-flipping model sits."
+  nokta:
+    baslik: "One threshold, one point"
+    kisa: "Point"
+    metin: "At threshold {esik} the false positive rate is {ypo} and the true positive rate {dpo}. These two numbers from the confusion matrix are a single point in the ROC plane."
+  egri:
+    baslik: "Every threshold"
+    kisa: "Curve"
+    metin: "As the threshold falls from highest to lowest, the point walks from (0, 0) to (1, 1). This path is the ROC curve. The higher the curve sits above the diagonal, the better the model separates the classes."
+  kose:
+    baslik: "The perfect corner"
+    kisa: "Corner"
+    metin: "The top left corner, (0, 1), is where a perfect model sits: no false alarms, every sold-out day caught. Drag the yellow dot along the curve and try to find the threshold closest to this corner."
+  auc:
+    baslik: "The area under the curve"
+    kisa: "AUC"
+    metin: "AUC = {auc}. If one sold-out day and one other day are picked at random, this is the chance that the model gives the sold-out day the higher probability. 1 is perfect, 0.5 is a coin flip."
+  secim:
+    baslik: "Choosing a threshold"
+    kisa: "Choice"
+    metin: "The ROC curve shows every threshold at once; which one to pick depends on the cost of the errors. If false negatives are costly, go right, toward high recall; if false positives are costly, go left, toward few false alarms."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "AUC is the most common way to compare models even when classes are unbalanced; it is reported for medical tests, credit risk and fraud detection. It leaves the choice of threshold for later."
+hesap:
+  - "false positive rate = FP / (FP + TN) = {ypo}"
+  - "true positive rate = TP / (TP + FN) = {dpo}"
+  - "AUC = {auc}"
+girdiler:
+  esik:
+    etiket: "Decision threshold"
+    ipucu: "Between 0.05 and 0.95. It also changes when you drag the yellow dot along the curve in the scene."
+etiketler:
+  x: "false positive rate"
+  y: "true positive rate"
+  rastgele: "coin flip"
+  esik: "threshold {esik}"
+  kusursuz: "perfect"
+dene: "Drag the yellow dot along the ROC curve; the dot settles on the threshold nearest to where you drop it."
+cozumluSoru:
+  soru: "At threshold 0.7 a model has TP = 30, FN = 10, FP = 5, TN = 55. What is its ROC point?"
+  adimlar:
+    - "True positive rate = 30 / (30 + 10) = 0.75."
+    - "False positive rate = 5 / (5 + 55) ≈ 0.083."
+  cevap: "The point is about (0.08, 0.75): well above the diagonal."
+sorular:
+  - soru: "What does AUC = 0.5 mean?"
+    secenekler:
+      - "The model is no better than a coin flip"
+      - "The model is perfect"
+      - "The model is always wrong"
+    dogru: 0
+    aciklama: "The area under the diagonal is 0.5; it is the value of a random ranking."
+  - soru: "Where does the ROC point move when the threshold is lowered?"
+    secenekler:
+      - "Right and up"
+      - "Left and down"
+      - "It stays in place"
+    dogru: 0
+    aciklama: "More examples are called positive: both rates rise or stay the same."
+  - soru: "What is one advantage of AUC over accuracy?"
+    secenekler:
+      - "It does not depend on a single threshold"
+      - "It is always larger"
+      - "It is easier to compute"
+    dogru: 0
+    aciklama: "AUC sums up every threshold; accuracy is measured at one."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.2"
+    baslik: "Linear Discriminant Analysis for p > 1"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "11.1"
+    baslik: "Performance Metrics"
+---

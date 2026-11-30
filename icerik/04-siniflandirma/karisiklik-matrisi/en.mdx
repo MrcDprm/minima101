@@ -1,0 +1,106 @@
+---
+baslik: "What a confusion matrix is and how precision, recall and F1 are computed"
+terim: "Confusion matrix, precision, recall, F1"
+karsilik: "Confusion matrix and metrics"
+tanim: "A table of four numbers comparing a classifier's predictions with the real classes: true positives, false positives, false negatives and true negatives. All the metrics are computed from these four numbers."
+zorluk: orta
+sure: 8
+adimlar:
+  model:
+    baslik: "The model and the days"
+    kisa: "Model"
+    metin: "The curve learned by logistic regression and the 16 days. The red circles at the top are days when the ice cream really sold out, the blue squares at the bottom days when it did not."
+  esik:
+    baslik: "The threshold"
+    kisa: "Threshold"
+    metin: "The threshold is {esik}: a day with at least this probability counts as sold out. In temperature this means right of {xs} degrees. Drag the vertical line to change the threshold."
+  dp:
+    baslik: "True positives"
+    kisa: "TP"
+    metin: "Top right: said to sell out, and it did. {dp} days."
+  yp:
+    baslik: "False positives"
+    kisa: "FP"
+    metin: "Bottom right: said to sell out, but it did not. The seller prepared too much for nothing. {yp} days."
+  yn:
+    baslik: "False negatives"
+    kisa: "FN"
+    metin: "Top left: said not to sell out, but it did. Customers went home empty-handed. {yn} days."
+  dn:
+    baslik: "True negatives"
+    kisa: "TN"
+    metin: "Bottom left: said not to sell out, and it did not. {dn} days. These four numbers are the confusion matrix."
+  dogruluk:
+    baslik: "Accuracy"
+    kisa: "Accuracy"
+    metin: "Accuracy is the share of right predictions: (TP + TN) / all = {dogruluk}. It misleads when classes are unbalanced: on data that is 95 percent healthy, a model calling everyone healthy is 95 percent accurate but useless."
+  kesinlik:
+    baslik: "Precision and recall"
+    kisa: "Precision"
+    metin: "Precision is how many of the days called sold out really sold out: TP / (TP + FP) = {kesinlik}. Recall is how many of the sold-out days were caught: TP / (TP + FN) = {duyarlilik}."
+  f1:
+    baslik: "F1 and the trade-off"
+    kisa: "F1"
+    metin: "F1 is the harmonic mean of precision and recall: {f1}. Lowering the threshold raises recall and lowers precision; raising it does the opposite. Which matters more depends on the job."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "In cancer screening, missing a patient is costly, so recall matters. In a spam filter, sending an important email to spam is costly, so precision matters. The confusion matrix lets us talk about this choice with numbers."
+hesap:
+  - "accuracy = (TP + TN) / n = {dogruluk}"
+  - "precision = TP / (TP + FP) = {kesinlik}"
+  - "recall = TP / (TP + FN) = {duyarlilik}"
+  - "F1 = 2 · precision · recall / (precision + recall) = {f1}"
+girdiler:
+  esik:
+    etiket: "Decision threshold"
+    ipucu: "Between 0.05 and 0.95. It also changes when you drag the vertical threshold line left or right in the scene."
+uyarilar:
+  ters: "With these days the model lowers the chance of selling out as the temperature rises. The corner names assume the right side is called sold out; here they are swapped."
+  tanimsiz: "At this threshold no day is called sold out: precision is undefined, 0 is shown."
+etiketler:
+  x: "temperature, degrees"
+  y: "chance of selling out"
+  dp: "TP {dp}"
+  yp: "FP {yp}"
+  yn: "FN {yn}"
+  dn: "TN {dn}"
+dene: "Drag the threshold line and the 16 days left or right; the four numbers and the metrics are recomputed at once."
+cozumluSoru:
+  soru: "A model has TP = 40, FP = 10, FN = 20, TN = 130. What are its accuracy, precision, recall and F1?"
+  adimlar:
+    - "Accuracy = (40 + 130) / 200 = 0.85."
+    - "Precision = 40 / (40 + 10) = 0.80."
+    - "Recall = 40 / (40 + 20) ≈ 0.67."
+    - "F1 = 2 · 0.80 · 0.67 / (0.80 + 0.67) ≈ 0.73."
+  cevap: "Accuracy 0.85, precision 0.80, recall about 0.67, F1 about 0.73."
+sorular:
+  - soru: "Which cell does calling a really positive example negative go into?"
+    secenekler:
+      - "False positive"
+      - "False negative"
+      - "True negative"
+    dogru: 1
+    aciklama: "The prediction is negative and wrong: a false negative."
+  - soru: "What usually happens when the threshold is lowered?"
+    secenekler:
+      - "Recall rises, precision falls"
+      - "Both rise"
+      - "Precision rises, recall falls"
+    dogru: 0
+    aciklama: "More examples are called positive: more real positives are caught, but false alarms grow too."
+  - soru: "Why does accuracy mislead when classes are very unbalanced?"
+    secenekler:
+      - "Even a model always naming the majority class scores high"
+      - "It cannot be computed"
+      - "It always comes out 0.5"
+    dogru: 0
+    aciklama: "Accuracy looks high even if the minority class is never caught; recall and F1 reveal it."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "11.1"
+    baslik: "Performance Metrics"
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.2"
+    baslik: "Linear Discriminant Analysis for p > 1"
+---

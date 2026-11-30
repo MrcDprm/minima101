@@ -1,0 +1,106 @@
+---
+baslik: "Karışıklık matrisi nedir, kesinlik, duyarlılık ve F1 nasıl hesaplanır"
+terim: "Confusion matrix, precision, recall, F1"
+karsilik: "Karışıklık matrisi ve ölçütler"
+tanim: "Bir sınıflandırıcının tahminlerini gerçek sınıflarla karşılaştıran dört sayılık tablo: doğru pozitif, yanlış pozitif, yanlış negatif ve doğru negatif. Ölçütlerin hepsi bu dört sayıdan hesaplanır."
+zorluk: orta
+sure: 8
+adimlar:
+  model:
+    baslik: "Model ve günler"
+    kisa: "Model"
+    metin: "Lojistik regresyonun öğrendiği eğri ve 16 gün. Üstteki kırmızı daireler dondurmanın gerçekten tükendiği günler, alttaki mavi kareler tükenmediği günler."
+  esik:
+    baslik: "Eşik"
+    kisa: "Eşik"
+    metin: "Eşik {esik}: olasılığı bu kadar ya da fazla olan gün tükenir sayılır. Sıcaklıkta bu {xs} derecenin sağı demek. Dikey çizgiyi sürükleyerek eşiği değiştirebilirsin."
+  dp:
+    baslik: "Doğru pozitif"
+    kisa: "DP"
+    metin: "Sağ üst: tükenir dendi ve gerçekten tükendi. {dp} gün."
+  yp:
+    baslik: "Yanlış pozitif"
+    kisa: "YP"
+    metin: "Sağ alt: tükenir dendi ama tükenmedi. Dondurmacı boşuna fazla hazırlamış. {yp} gün."
+  yn:
+    baslik: "Yanlış negatif"
+    kisa: "YN"
+    metin: "Sol üst: tükenmez dendi ama tükendi. Müşteri eli boş dönmüş. {yn} gün."
+  dn:
+    baslik: "Doğru negatif"
+    kisa: "DN"
+    metin: "Sol alt: tükenmez dendi ve gerçekten tükenmedi. {dn} gün. Bu dört sayı karışıklık matrisidir."
+  dogruluk:
+    baslik: "Doğruluk"
+    kisa: "Doğruluk"
+    metin: "Doğruluk, doğru tahminlerin oranı: (DP + DN) / hepsi = {dogruluk}. Sınıflar dengesizse yanıltır: yüzde 95'i sağlıklı bir veride herkese sağlıklı diyen model yüzde 95 doğrudur ama işe yaramaz."
+  kesinlik:
+    baslik: "Kesinlik ve duyarlılık"
+    kisa: "Kesinlik"
+    metin: "Kesinlik, tükenir denen günlerin ne kadarının gerçekten tükendiği: DP / (DP + YP) = {kesinlik}. Duyarlılık, tükenen günlerin ne kadarının yakalandığı: DP / (DP + YN) = {duyarlilik}."
+  f1:
+    baslik: "F1 ve ödünleşim"
+    kisa: "F1"
+    metin: "F1, kesinlik ile duyarlılığın harmonik ortalaması: {f1}. Eşiği düşürünce duyarlılık artar, kesinlik düşer; yükseltince tersi olur. Hangisinin önemli olduğu işe bağlıdır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Kanser taramasında hastayı kaçırmak pahalıdır, duyarlılık önemlidir. Spam filtresinde önemli bir e-postayı spama atmak pahalıdır, kesinlik önemlidir. Karışıklık matrisi bu kararı sayılarla konuşmayı sağlar."
+hesap:
+  - "doğruluk = (DP + DN) / n = {dogruluk}"
+  - "kesinlik = DP / (DP + YP) = {kesinlik}"
+  - "duyarlılık = DP / (DP + YN) = {duyarlilik}"
+  - "F1 = 2 · kesinlik · duyarlılık / (kesinlik + duyarlılık) = {f1}"
+girdiler:
+  esik:
+    etiket: "Karar eşiği"
+    ipucu: "0,05 ile 0,95 arasında. Sahnede dikey eşik çizgisini sağa sola çekerek de değişir."
+uyarilar:
+  ters: "Bu günlerle model sıcaklık arttıkça tükenme olasılığını düşürüyor. Köşelerdeki adlar sağ tarafın tükenir dendiğini varsayıyor; bu durumda yerleri ters."
+  tanimsiz: "Bu eşikte hiçbir gün için tükenir denmiyor: kesinlik tanımsız, 0 yazıldı."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "tükenme olasılığı"
+  dp: "DP {dp}"
+  yp: "YP {yp}"
+  yn: "YN {yn}"
+  dn: "DN {dn}"
+dene: "Eşik çizgisini ve 16 günü yatayda sürükle; dört sayı ve ölçütler hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Bir modelde DP = 40, YP = 10, YN = 20, DN = 130. Doğruluk, kesinlik, duyarlılık ve F1 kaçtır?"
+  adimlar:
+    - "Doğruluk = (40 + 130) / 200 = 0,85."
+    - "Kesinlik = 40 / (40 + 10) = 0,80."
+    - "Duyarlılık = 40 / (40 + 20) ≈ 0,67."
+    - "F1 = 2 · 0,80 · 0,67 / (0,80 + 0,67) ≈ 0,73."
+  cevap: "Doğruluk 0,85, kesinlik 0,80, duyarlılık yaklaşık 0,67, F1 yaklaşık 0,73."
+sorular:
+  - soru: "Gerçekte pozitif olan bir örneğe negatif demek hangi hücreye girer?"
+    secenekler:
+      - "Yanlış pozitif"
+      - "Yanlış negatif"
+      - "Doğru negatif"
+    dogru: 1
+    aciklama: "Tahmin negatif ve yanlış: yanlış negatif."
+  - soru: "Eşik düşürülünce genelde ne olur?"
+    secenekler:
+      - "Duyarlılık artar, kesinlik düşer"
+      - "İkisi de artar"
+      - "Kesinlik artar, duyarlılık düşer"
+    dogru: 0
+    aciklama: "Daha çok örneğe pozitif denir: daha çok gerçek pozitif yakalanır ama yanlış alarmlar da artar."
+  - soru: "Sınıflar çok dengesizken doğruluk neden yanıltır?"
+    secenekler:
+      - "Hep çoğunluk sınıfını söyleyen model bile yüksek doğruluk alır"
+      - "Hesaplanamaz"
+      - "Her zaman 0,5 çıkar"
+    dogru: 0
+    aciklama: "Azınlık sınıfı hiç yakalanmasa da doğruluk yüksek görünür; duyarlılık ve F1 bunu ortaya çıkarır."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "11.1"
+    baslik: "Performance Metrics"
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "4.4.2"
+    baslik: "Linear Discriminant Analysis for p > 1"
+---
