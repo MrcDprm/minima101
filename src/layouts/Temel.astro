@@ -3,6 +3,7 @@ import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
 import '@fontsource-variable/martian-mono';
 import '@/styles/site.css';
+import { UI } from '@/i18n/ui.ts';
 
 interface Props {
   title: string;
@@ -14,14 +15,16 @@ interface Props {
   masa?: boolean;
   // Ana sayfa da tek ekrandır: bütün üniteler ve konular kaydırmadan görünür, © satırı sayfanın içindedir.
   tekEkran?: boolean;
+  // Konu sayfasında üst şeritte yazan konum: ünite ve konu adı.
+  konum?: { unite: string; konu: string };
 }
 
-const { title, description, lang = 'tr', diger, masa = false, tekEkran = false } = Astro.props;
+const { title, description, lang = 'tr', diger, masa = false, tekEkran = false, konum } = Astro.props;
+const ui = UI[lang];
 const site = Astro.site ?? new URL('https://neuron101.miracdeprem.com');
 const tam = (yol: string) => new URL(yol, site).href;
 const oteki = lang === 'tr' ? 'en' : 'tr';
 const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
-const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
 ---
 
 <!doctype html>
@@ -51,11 +54,34 @@ const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
       {
         masa && (
           <button type="button" class="konular-dugmesi" aria-controls="konu-agaci" aria-expanded="false" data-agac-ac>
-            {KONULAR[lang]}
+            <span class="dizin-simge" aria-hidden="true" />
+            {ui.dizin}
           </button>
         )
       }
-      <a href={lang === 'tr' ? '/' : '/en'} class="marka">Neuron 101</a>
+      <a href={lang === 'tr' ? '/' : '/en'} class="marka">
+        {/* Kayıp vadisinin kesiti ve dipteki top: sitenin işareti */}
+        <svg class="marka-simge" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M1.5 5 C6 5 7 15.5 10 15.5 C13 15.5 14 5 18.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <circle cx="10" cy="12.6" r="2.6" fill="#b5452f" />
+        </svg>
+        Neuron 101
+      </a>
+      {
+        konum && (
+          <p class="konum">
+            {konum.unite} / <b>{konum.konu}</b>
+          </p>
+        )
+      }
+      {
+        masa && (
+          <button type="button" class="nasil-dugmesi" data-tanitim-ac aria-label={ui.nasil}>
+            <span class="nasil-uzun" aria-hidden="true">{ui.nasil}</span>
+            <span class="nasil-kisa" aria-hidden="true">?</span>
+          </button>
+        )
+      }
       <a href={diger[oteki]} hreflang={oteki} lang={oteki} class="dil">{DIL_ADI[oteki]}</a>
     </header>
     <slot />
@@ -64,7 +90,7 @@ const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
       // Alt bilgideki yıl sayfanın açıldığı yıldan gelir; konu sayfasında bu satır konu ağacının altındadır.
       for (const yil of document.querySelectorAll('[data-yil]')) yil.textContent = String(new Date().getFullYear());
 
-      // Dar ekranda konu ağacı soldan açılan bir paneldir. Esc, perde ya da kapat düğmesi kapatır.
+      // Konu ağacı her genişlikte Dizin düğmesiyle soldan açılan bir paneldir. Esc, perde ya da kapat düğmesi kapatır.
       const agac = document.getElementById('konu-agaci');
       const ac = document.querySelector<HTMLButtonElement>('[data-agac-ac]');
       const perde = document.querySelector<HTMLElement>('.agac-perdesi');

@@ -26,10 +26,13 @@ function hatalariTopla(page: Page): string[] {
   return hatalar;
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+// İlk giriş tanıtımı ekranı kapatır; düzen testleri sayfayı tanıtımı görmüş biri gibi açar. Tanıtımın kendisi
+// aşağıda ayrı bir testte denenir.
+test.beforeEach(async ({ page }, info) => {
+  await page.addInitScript((tanitimGoruldu) => {
     document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`));
-  });
+    if (tanitimGoruldu) localStorage.setItem('neuron101.tanitim', '1');
+  }, !info.title.startsWith('tanıtım'));
 });
 
 async function ac(page: Page, adres: string) {
@@ -135,16 +138,75 @@ test('labirentte seçilen hücrenin bilgisi adım kartında açılır', async ({
   expect((await kaymaz(page)).y).toBeLessThanOrEqual(0);
 });
 
-test('dar ekranda konu ağacı Konular düğmesiyle açılır ve kapanır', async ({ page }, info) => {
-  test.skip(info.project.name !== 'telefon', 'geniş ekranda ağaç hep açık');
+test('konu ağacı Dizin düğmesiyle açılır ve kapanır', async ({ page }) => {
   await ac(page, '/arama/bfs/');
   const agac = page.locator('#konu-agaci');
   await expect(agac).toBeHidden();
-  await page.getByRole('button', { name: 'Konular' }).click();
+  await page.getByRole('button', { name: 'Dizin' }).click();
   await expect(agac).toBeVisible();
   await expect(agac.locator('a[aria-current="page"]')).toHaveText('BFS');
   await page.keyboard.press('Escape');
   await expect(agac).toBeHidden();
+});
+
+test('ara genişliklerde sekmeler, kod ve durak adları metin sayfasına sığar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'masaustu', 'boyutlar elle veriliyor');
+  for (const adres of ['/ornekten-ogrenmek/gradyan-inisi/', '/arama/kisit-saglama/']) {
+    for (const [width, height] of [[800, 700], [1000, 700], [1100, 720], [1200, 720], [1279, 720]]) {
+      await page.setViewportSize({ width, height });
+      await ac(page, adres);
+      const yer = `${adres} ${width}x${height}`;
+      const r = await page.evaluate(() => {
+        const sag = document.querySelector('.sag')!;
+        const ic = sag.getBoundingClientRect().right - parseFloat(getComputedStyle(sag).paddingRight);
+        const satir = document.querySelector('.sekme-satiri')!;
+        // Görünen durak adları: ikisi üst üste binmez, hiçbiri kırpılmaz.
+        const adlar = [...document.querySelectorAll<HTMLElement>('.adim-ad')].filter((e) => getComputedStyle(e).display !== 'none');
+        const kutular = adlar.map((e) => e.getBoundingClientRect());
+        return {
+          sekmeKaymasi: satir.scrollWidth - satir.clientWidth,
+          kodTasmasi: Math.round(document.querySelector('.kod-ust')!.getBoundingClientRect().right - ic),
+          binen: kutular.filter((b, i) => i > 0 && b.left < kutular[i - 1]!.right - 0.5).length,
+          kirpik: adlar.filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        };
+      });
+      expect(r.sekmeKaymasi, `${yer} sekmeler`).toBeLessThanOrEqual(1);
+      expect(r.kodTasmasi, `${yer} kod başlığı`).toBeLessThanOrEqual(0);
+      expect(r.binen, `${yer} binen durak adları`).toBe(0);
+      expect(r.kirpik, `${yer} kırpılan durak adları`).toBe(0);
+      expect((await kaymaz(page)).x, `${yer} yatay kayma`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('tanıtım ilk gelişte açılır, dört durağı gezer ve bir daha açılmaz', async ({ page }) => {
+  const hatalar = hatalariTopla(page);
+  await ac(page, '/ornekten-ogrenmek/gradyan-inisi/');
+  const kart = page.locator('.tanitim-karti');
+  await expect(kart).toBeVisible();
+  const vp = page.viewportSize()!;
+  // Her durakta aydınlanan parça ve kart ekranda; kart aydınlanan parçanın üstüne binmez.
+  for (let i = 0; i < 4; i++) {
+    await expect(page.locator('.tanitim-sayac')).toContainText(`${i + 1} / 4`);
+    await page.waitForTimeout(300);
+    const k = (await kart.boundingBox())!;
+    const isik = (await page.locator('.tanitim-isik').boundingBox())!;
+    expect(k.x >= 0 && k.y >= 0 && k.x + k.width <= vp.width + 1 && k.y + k.height <= vp.height + 1, `durak ${i + 1} kart ekranda`).toBe(true);
+    const ust = k.x < isik.x + isik.width && isik.x < k.x + k.width && k.y < isik.y + isik.height && isik.y < k.y + k.height;
+    const ekraniKaplar = isik.width * isik.height > vp.width * vp.height * 0.45;
+    if (!ekraniKaplar) expect(ust, `durak ${i + 1} kart aydınlanan parçaya binmiyor`).toBe(false);
+    await page.locator('[data-tanitim-ileri]').click();
+  }
+  await expect(kart).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(800);
+  await expect(kart).toBeHidden();
+  // Nasıl kullanılır düğmesi tanıtımı yeniden açar, Esc kapatır.
+  await page.locator('[data-tanitim-ac]').click();
+  await expect(kart).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(kart).toBeHidden();
+  expect(hatalar).toEqual([]);
 });
 
 test('İngilizce konu sayfası da kaymıyor', async ({ page }) => {

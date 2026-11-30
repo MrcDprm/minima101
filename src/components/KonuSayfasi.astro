@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import KonuAgaci from '@/components/KonuAgaci.astro';
 import KonuOynatici from '@/components/oynatici/KonuOynatici.tsx';
 import Sahne from '@/components/sahneler/Sahne.tsx';
+import Tanitim from '@/components/Tanitim.astro';
 import Temel from '@/layouts/Temel.astro';
 import { UI } from '@/i18n/ui.ts';
 import { doldur } from '@/lib/bicim.ts';
@@ -46,6 +47,7 @@ const sonraki = sira < YOL.length - 1 ? baglanti(YOL[sira + 1] ?? '') : null;
 
 // Orta sütunun künyesi: ünite ve konu sırası, başlık, Türkçe sayfada İngilizce terim, tanım ve kısa bilgiler.
 const ust = {
+  levha: yer.levha,
   sira: doldur(ui.konuSirasi, { u: yer.unite.no, k: yer.sira, toplam: yer.unite.konular.length }),
   baslik: m.karsilik,
   terim: dil === 'tr' ? m.terim : undefined,
@@ -67,6 +69,7 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
   lang={dil}
   diger={{ tr: konuAdresi(y.yol, 'tr') ?? '/', en: konuAdresi(y.yol, 'en') ?? '/en' }}
   masa
+  konum={{ unite: dil === 'tr' ? yer.unite.ad : yer.unite.adEn, konu: m.karsilik }}
 >
   <main class="konu-sayfasi">
     <KonuAgaci dil={dil} yol={y.yol} />
@@ -92,6 +95,7 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
       onceki={onceki}
       sonraki={sonraki}
     />
+    <Tanitim dil={dil} />
 
     <noscript>
       <div class="statik">

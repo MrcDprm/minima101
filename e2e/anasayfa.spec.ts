@@ -44,7 +44,9 @@ for (const adres of ['/', '/en']) {
     const hatalar = hatalariTopla(page);
     await page.goto(adres);
     const t = await tasma(page);
-    await page.screenshot({ path: `ekran/${info.project.name}-anasayfa${adres === '/' ? '' : '-en'}.png` });
+    // Bu görüntü README için alınır, bir denetim değildir. Paralel çalışmada Chromium ara sıra görüntüyü
+    // alamıyor; o zaman test düşmez, denetimler aşağıda sürer.
+    await page.screenshot({ path: `ekran/${info.project.name}-anasayfa${adres === '/' ? '' : '-en'}.png` }).catch(() => undefined);
     expect(t.y).toBeLessThanOrEqual(0);
     expect(t.x).toBeLessThanOrEqual(0);
 

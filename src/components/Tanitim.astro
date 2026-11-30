@@ -1,0 +1,134 @@
+---
+import { UI, type Dil } from '@/i18n/ui.ts';
+
+interface Props {
+  dil: Dil;
+}
+
+// İlk kez gelen biri için dört duraklık tanıtım: levha, adım rotası, adım metni, sekmeler. Ekran kararır, sıradaki
+// parça aydınlanır ve açıklama kartı onun yanında durur. Bir kez gösterilir; üst şeritteki Nasıl kullanılır
+// düğmesi yeniden açar. Görüldü bilgisi yalnızca bu tarayıcıda tutulur.
+const { dil } = Astro.props;
+const t = UI[dil].tanitim;
+---
+
+<div class="tanitim" data-tanitim data-duraklar={JSON.stringify(t.duraklar)} data-sayac={t.sayac} data-ileri={t.ileri} data-bitir={t.bitir} hidden>
+  <div class="tanitim-isik" aria-hidden="true"></div>
+  <section class="tanitim-karti" role="dialog" aria-modal="true" aria-labelledby="tanitim-baslik" aria-describedby="tanitim-metin" tabindex="-1">
+    <p class="tanitim-sayac"></p>
+    <h2 id="tanitim-baslik"></h2>
+    <p id="tanitim-metin"></p>
+    <div class="tanitim-dugmeleri">
+      <button type="button" class="tanitim-atla" data-tanitim-atla>{t.atla}</button>
+      <button type="button" class="tanitim-ileri" data-tanitim-ileri>{t.ileri}</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const ANAHTAR = 'neuron101.tanitim';
+  // Her durağın aydınlattığı parça, tanıtım metinleriyle aynı sırada.
+  const HEDEFLER = ['.masa-sahne', '.rota-satiri', '.adim-karti', '.sekme-karti'];
+  const BOSLUK = 14;
+
+  const kok = document.querySelector<HTMLElement>('[data-tanitim]');
+  const isik = kok?.querySelector<HTMLElement>('.tanitim-isik');
+  const kart = kok?.querySelector<HTMLElement>('.tanitim-karti');
+  const sayac = kok?.querySelector<HTMLElement>('.tanitim-sayac');
+  const baslik = kok?.querySelector<HTMLElement>('#tanitim-baslik');
+  const metin = kok?.querySelector<HTMLElement>('#tanitim-metin');
+  const ileri = kok?.querySelector<HTMLButtonElement>('[data-tanitim-ileri]');
+  const atla = kok?.querySelector<HTMLButtonElement>('[data-tanitim-atla]');
+  const duraklar: { baslik: string; metin: string }[] = JSON.parse(kok?.dataset['duraklar'] ?? '[]');
+  let sira = 0;
+  let onceki: HTMLElement | null = null;
+
+  const goruldu = () => {
+    try {
+      return localStorage.getItem(ANAHTAR) === '1';
+    } catch {
+      return true;
+    }
+  };
+  const isaretle = () => {
+    try {
+      localStorage.setItem(ANAHTAR, '1');
+    } catch {
+      // Tarayıcı depolamaya izin vermiyorsa tanıtım bir dahaki gelişte yine açılır; başka bir etkisi yok.
+    }
+  };
+
+  // Kart, aydınlanan parçanın sağına, soluna, altına ya da üstüne, ekrana sığan ilk yere konur.
+  function yerlestir() {
+    const hedef = document.querySelector<HTMLElement>(HEDEFLER[sira] ?? '');
+    if (!hedef || !isik || !kart) return;
+    const r = hedef.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const ust = Math.max(4, r.top - 6);
+    const sol = Math.max(4, r.left - 6);
+    isik.style.setProperty('top', `${ust}px`);
+    isik.style.setProperty('left', `${sol}px`);
+    isik.style.setProperty('width', `${Math.min(vw - 4, r.right + 6) - sol}px`);
+    isik.style.setProperty('height', `${Math.min(vh - 4, r.bottom + 6) - ust}px`);
+
+    const g = kart.offsetWidth;
+    const y = kart.offsetHeight;
+    const sigdir = (v: number, en: number, sinir: number) => Math.min(Math.max(12, v), sinir - en - 12);
+    const adaylar = [
+      { x: r.right + BOSLUK, y: sigdir(r.top, y, vh), uygun: r.right + BOSLUK + g <= vw - 12 },
+      { x: r.left - BOSLUK - g, y: sigdir(r.top, y, vh), uygun: r.left - BOSLUK - g >= 12 },
+      { x: sigdir(r.left, g, vw), y: r.bottom + BOSLUK, uygun: r.bottom + BOSLUK + y <= vh - 12 },
+      { x: sigdir(r.left, g, vw), y: r.top - BOSLUK - y, uygun: r.top - BOSLUK - y >= 12 },
+    ];
+    const secilen = adaylar.find((a) => a.uygun) ?? { x: (vw - g) / 2, y: vh - y - 12 };
+    kart.style.setProperty('left', `${secilen.x}px`);
+    kart.style.setProperty('top', `${secilen.y}px`);
+  }
+
+  function goster(i: number) {
+    sira = i;
+    const d = duraklar[i];
+    if (!d || !sayac || !baslik || !metin || !ileri) return;
+    sayac.textContent = (kok?.dataset['sayac'] ?? '').replace('{n}', String(i + 1)).replace('{toplam}', String(duraklar.length));
+    baslik.textContent = d.baslik;
+    metin.textContent = d.metin;
+    ileri.textContent = (i === duraklar.length - 1 ? kok?.dataset['bitir'] : kok?.dataset['ileri']) ?? '';
+    yerlestir();
+    kart?.focus({ preventScroll: true });
+  }
+
+  function ac() {
+    if (!kok) return;
+    onceki = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    kok.hidden = false;
+    goster(0);
+  }
+
+  function kapat() {
+    if (!kok || kok.hidden) return;
+    kok.hidden = true;
+    isaretle();
+    (onceki ?? document.querySelector<HTMLElement>('.masa'))?.focus({ preventScroll: true });
+  }
+
+  ileri?.addEventListener('click', () => (sira < duraklar.length - 1 ? goster(sira + 1) : kapat()));
+  atla?.addEventListener('click', kapat);
+  for (const d of document.querySelectorAll('[data-tanitim-ac]')) d.addEventListener('click', ac);
+  window.addEventListener('resize', () => {
+    if (kok && !kok.hidden) yerlestir();
+  });
+  // Tanıtım açıkken klavye kartın içinde kalır: Esc kapatır, Tab iki düğme arasında döner.
+  kok?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      kapat();
+    } else if (e.key === 'Tab' && atla && ileri) {
+      e.preventDefault();
+      (document.activeElement === ileri ? atla : ileri).focus();
+    }
+  });
+
+  // Sahne çizilsin diye ilk açılış biraz beklenir.
+  if (kok && !goruldu()) window.setTimeout(ac, 500);
+</script>

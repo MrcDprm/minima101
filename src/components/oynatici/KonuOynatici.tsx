@@ -29,8 +29,10 @@ export interface Baglanti {
   readonly var: boolean;
 }
 
-// Orta sütunun üstündeki künye: ünite ve konu sırası, başlık, terim, tanım ve kısa bilgiler.
+// Levha sayfasının üstündeki künye: levha numarası, başlık, terim ve kısa bilgiler. Ünite ve konu sırası
+// ekranda üst şeritteki konumda yazar, burada ekran okuyucu için durur.
 export interface KonuUstu {
+  readonly levha: number;
   readonly sira: string;
   readonly baslik: string;
   readonly terim?: string | undefined;
@@ -77,10 +79,9 @@ function useDar(ref: { current: HTMLElement | null }): boolean {
   return dar;
 }
 
-// Bir konunun çalışma masası: tek ekrana yayılır, sayfa kaymaz. Sahne, adım metni ve kontroller hep görünür;
-// kod, hesap, kendin dene, sorular ve kaynaklar aynı paneli sekmelerle paylaşır.
-// Bir konunun çalışma masası. Ortada künye, sahne ve numaralı adım çizgisi; sağda üstte adım kartı, altta sekme kartı.
-// Sayfa hiçbir ekranda kaymaz. Telefonda sahne üstte, adım kartı altında durur; sekmeler alttan açılan bir paneldir.
+// Bir konunun çalışma masası, açık bir atlas gibi: solda levha sayfası, yani künye, levha ve adım rotası; sağda
+// metin sayfası, yani adım metni ve sekmeler. Sayfa hiçbir ekranda kaymaz. Telefonda levha üstte, adım metni
+// altında durur; sekmeler alttan açılan bir paneldir.
 export default function KonuOynatici(props: Props) {
   const { ust, konuKlasoru, dil, sahneBasligi, sahne, girdiler, kod, metin, colab } = props;
   const ui = UI[dil];
@@ -188,21 +189,27 @@ export default function KonuOynatici(props: Props) {
     <section className="masa" tabIndex={0} onKeyDown={tusaBas} aria-label={sahneBasligi} aria-keyshortcuts="ArrowLeft ArrowRight Space">
       <div className="orta">
         <header className="konu-ust">
-          <p className="konu-sirasi">{ust.sira}</p>
-          <h1>
-            {ust.baslik}
+          <p className="levha-no">
+            <span>{ui.levhaKisa}</span>
+            <b>{ust.levha}</b>
+          </p>
+          <div className="konu-adi">
+            <p className="gizli">{ust.sira}</p>
+            <h1>{ust.baslik}</h1>
             {ust.terim && (
-              <span className="terim" lang="en">
+              <p className="terim" lang="en">
                 {ust.terim}
-              </span>
+              </p>
             )}
-          </h1>
-          <p className="tanim">{ust.tanim}</p>
-          <ul className="kunye">
-            {ust.kunye.map((k) => (
-              <li key={k}>{k}</li>
+          </div>
+          <p className="kunye">
+            {ust.kunye.map((k, i) => (
+              <span key={k}>
+                {k}
+                {i < ust.kunye.length - 1 ? ', ' : ''}
+              </span>
             ))}
-          </ul>
+          </p>
         </header>
 
         <div className="masa-sahne" ref={sahneKutusu}>
@@ -220,19 +227,28 @@ export default function KonuOynatici(props: Props) {
                 onSec={secilebilir ? setSecim : undefined}
               />
             </div>
-            <button type="button" className="oynat" onClick={() => dispatch({ type: 'toggle' })} aria-pressed={player.playing}>
-              {player.playing ? ui.durdur : ui.oynat}
-            </button>
+            {/* Çerçeve çentikleri: haritanın kenarındaki ölçü işaretleri */}
+            <span className="centik centik-ust" aria-hidden="true" />
+            <span className="centik centik-sol" aria-hidden="true" />
           </div>
         </div>
 
-        <AdimCizgisi player={player} dispatch={dispatch} basliklar={basliklar} kisalar={kisalar} ui={ui} />
+        <div className="rota-satiri">
+          <button type="button" className="oynat" onClick={() => dispatch({ type: 'toggle' })} aria-pressed={player.playing}>
+            <span className={player.playing ? 'oynat-simge durdur' : 'oynat-simge'} aria-hidden="true" />
+            {player.playing ? ui.durdur : ui.oynat}
+          </button>
+          <AdimCizgisi player={player} dispatch={dispatch} basliklar={basliklar} kisalar={kisalar} ui={ui} />
+        </div>
         <span className="gizli">{ui.klavye}</span>
       </div>
 
       <div className="sag">
         <section className="adim-karti" aria-labelledby={`${kimlik}-adim`}>
-          <p className="adim-sayaci">{doldur(ui.adimSayaci, { n: player.step + 1, toplam: adimlar.length })}</p>
+          <p className="adim-sayaci">
+            {doldur(ui.adimSayaci, { n: player.step + 1, toplam: adimlar.length })}
+            <span className="adim-kisa"> {kisalar[player.step]}</span>
+          </p>
           <h2 id={`${kimlik}-adim`}>{baslik}</h2>
           <p className="aciklama" aria-live="polite">
             {aciklama}
@@ -265,8 +281,8 @@ export default function KonuOynatici(props: Props) {
             </div>
           )}
           <div className="adim-dugmeleri">
-            <button type="button" onClick={() => dispatch({ type: 'prev' })} disabled={player.step === 0}>
-              ← {ui.geri}
+            <button type="button" className="geri" onClick={() => dispatch({ type: 'prev' })} disabled={player.step === 0}>
+              {ui.geri}
             </button>
             {player.step < son ? (
               <button
@@ -275,15 +291,18 @@ export default function KonuOynatici(props: Props) {
                 onClick={() => dispatch({ type: 'next' })}
                 aria-label={`${ui.siradaki}: ${basliklar[player.step + 1] ?? ''}`}
               >
-                {ui.siradaki}: {kisalar[player.step + 1]} →
+                <span>{ui.siradaki}</span>
+                <small>{kisalar[player.step + 1]}</small>
               </button>
             ) : sonrakiKonu?.var ? (
               <a className="ileri dugme" href={sonrakiKonu.adres}>
-                {ui.siradakiKonu}: {sonrakiKonu.ad} →
+                <span>{ui.siradakiKonu}</span>
+                <small>{sonrakiKonu.ad}</small>
               </a>
             ) : (
               <button type="button" className="ileri" disabled>
-                {sonrakiKonu ? `${ui.siradakiKonu}: ${sonrakiKonu.ad}, ${ui.yakinda}` : ui.sonAdim}
+                <span>{sonrakiKonu ? ui.siradakiKonu : ui.sonAdim}</span>
+                {sonrakiKonu && <small>{`${sonrakiKonu.ad}, ${ui.yakinda}`}</small>}
               </button>
             )}
           </div>
