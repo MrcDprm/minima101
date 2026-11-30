@@ -62,6 +62,26 @@ export function dogruParcasi(o: VeriOlcek, w: number, b: number) {
   return { x1: vx(o, a[0]), y1: vy(o, a[1]), x2: vx(o, z[0]), y2: vy(o, z[1]) };
 }
 
+// Polinom eğrisi: katsayılar c0, c1, … ölçeklenmiş t = (x − merkez) / olcek değişkenine göredir. Eğri 160 noktada
+// örneklenir; grafik alanının dışına çıkan parçalar çizilmez, böylece çok kıvrılan bir eğri kenarlara yapışmaz.
+export function egriYolu(o: VeriOlcek, katsayi: readonly number[], merkez: number, olcek: number): string {
+  const { xMin, xMax, yMin, yMax } = o.v;
+  const parcalar: string[] = [];
+  let acik = false;
+  for (let k = 0; k <= 160; k++) {
+    const x = xMin + ((xMax - xMin) * k) / 160;
+    const t = (x - merkez) / olcek;
+    const y = katsayi.reduceRight((s, c) => s * t + c, 0);
+    if (!Number.isFinite(y) || y < yMin || y > yMax) {
+      acik = false;
+      continue;
+    }
+    parcalar.push(`${acik ? 'L' : 'M'}${vx(o, x).toFixed(1)} ${vy(o, y).toFixed(1)}`);
+    acik = true;
+  }
+  return parcalar.join(' ');
+}
+
 // Bir karedeki her şeyin sahnedeki yeri. Sahne de çakışma testi de bunu kullanır.
 export function veriYerlesimi(
   v: VeriTanimi,
@@ -85,6 +105,11 @@ export function veriYerlesimi(
     // Etiket doğrunun sağ ucunun biraz üstünde, sola yaslı.
     if (metin) etiketlerOut.push({ id, metin, boy, x: p.x2 - 4, y: p.y2 - 10, hiza: 'end' });
     return [{ id, ...p, renk: renkOf(e['renk'], RENK.rota), kesik: sayiOf(e['kesik']) === 1, opak: sayiOf(e['opacity'], 1) }];
+  });
+  const egriler = tur('egri-').map(([id, e]) => {
+    const n = Math.round(sayiOf(e['n']));
+    const katsayi = Array.from({ length: n }, (_, i) => sayiOf(e[`c${i}`]));
+    return { id, yol: egriYolu(o, katsayi, sayiOf(e['merkez']), sayiOf(e['olcek'], 1)), renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
   });
   const parcalar = tur('parca-').map(([id, e]) => {
     const [x1, y1, x2, y2] = [kx(o, sayiOf(e['x0'])), ky(o, sayiOf(e['y0'])), kx(o, sayiOf(e['x'])), ky(o, sayiOf(e['y']))];
@@ -130,7 +155,7 @@ export function veriYerlesimi(
     ? { oran: Math.min(1, Math.max(0, sayiOf(metreE['deger']) / Math.max(1e-9, sayiOf(metreE['ust'], 1)))), metin: metinOf(yaziOf(metreE['etiket'])), opak: sayiOf(metreE['opacity'], 1) }
     : null;
 
-  return { o, cizgiler, parcalar, kareler, noktalar, tablo, metre, etiketler: ayir(etiketlerOut.map(sigdir)) };
+  return { o, cizgiler, egriler, parcalar, kareler, noktalar, tablo, metre, etiketler: ayir(etiketlerOut.map(sigdir)) };
 }
 
 // Eksenlerin çentik değerleri: verilen adımın katları.
@@ -253,6 +278,9 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       ))}
       {y.cizgiler.map((c) => (
         <line key={c.id} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} stroke={c.renk} strokeWidth={3} strokeLinecap="round" strokeDasharray={c.kesik ? '8 6' : undefined} opacity={c.opak} />
+      ))}
+      {y.egriler.map((c) => (
+        <path key={c.id} d={c.yol} fill="none" stroke={c.renk} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={c.opak} />
       ))}
       {y.noktalar.map((n) => (
         <circle key={n.id} cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />

@@ -1,0 +1,117 @@
+---
+baslik: "Çok değişkenli regresyon nedir, birden fazla özellik nasıl kullanılır"
+terim: "Multiple linear regression"
+karsilik: "Çok değişkenli regresyon"
+tanim: "Etiketi birden fazla özelliğin ağırlıklı toplamıyla tahmin eden doğrusal model: tahmin = w₁ · x₁ + w₂ · x₂ + … + b."
+zorluk: orta
+sure: 8
+adimlar:
+  tek:
+    baslik: "Tek özellikli doğru"
+    kisa: "Tek"
+    metin: "Şimdiye kadar yalnızca sıcaklığa baktık. En küçük kareler doğrusu satış = {tekW} · sıcaklık + {tekB}, kaybı {mse1}."
+  haftasonu:
+    baslik: "Hafta sonları"
+    kisa: "Hafta sonu"
+    metin: "Sarı noktalar hafta sonu günleri. Tek özellikli doğru bu farkı göremez, çünkü yalnızca sıcaklığa bakıyor. Hangi günün hafta sonu olduğunu Dene sekmesinden değiştirebilirsin."
+  ozellik:
+    baslik: "İkinci özellik"
+    kisa: "Özellik"
+    metin: "Her güne ikinci bir özellik ekliyoruz: hafta sonuysa 1, değilse 0. Artık her gün iki sayılık bir özellik vektörü ve model tahmin = w₁ · sıcaklık + w₂ · haftasonu + b."
+  iki-dogru:
+    baslik: "İki paralel doğru"
+    kisa: "İki doğru"
+    metin: "Haftasonu 0 ya da 1 olabildiği için model iki paralel doğru çizer: siyah hafta içi, sarı hafta sonu. İkisinin eğimi aynı, w₁ = {w1}."
+  fark:
+    baslik: "w₂, iki doğrunun farkı"
+    kisa: "Fark"
+    metin: "İki doğru arasındaki dikey uzaklık w₂ = {w2}: aynı sıcaklıkta hafta sonu tahmini hafta içinden bu kadar farklı."
+  kayip:
+    baslik: "Kayıp ne oldu"
+    kisa: "Kayıp"
+    metin: "İki özellikli modelin kaybı {mse}, tek özellikli doğrununki {mse1} idi. Yeni bir özellik eğitim kaybını artırmaz; gerçekten işe yarayıp yaramadığını görmek için modelin görmediği günler gerekir."
+  genel:
+    baslik: "Daha çok özellik"
+    kisa: "Genel"
+    metin: "Özellikler bir X matrisinin sütunları olur, en başta da birlerden oluşan bir sütun bulunur. Ağırlıklar (Xᵀ X) β = Xᵀ y normal denklemiyle tek adımda bulunur; yüzlerce özellik olsa da hesap aynıdır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Gerçek tahminler tek bir özelliğe bakmaz: ev fiyatı metrekareye, odaya ve semte bağlıdır. Sinir ağının bir nöronu da tam olarak budur: girdilerin ağırlıklı toplamı artı b."
+hesap:
+  - "tahmin = w₁ · sıcaklık + w₂ · haftasonu + b"
+  - "w₁ = {w1}, w₂ = {w2}, b = {b}"
+  - "kayıp: tek özellik {mse1}, iki özellik {mse}"
+girdiler:
+  h0:
+    etiket: "1. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h1:
+    etiket: "2. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h2:
+    etiket: "3. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h3:
+    etiket: "4. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h4:
+    etiket: "5. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h5:
+    etiket: "6. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h6:
+    etiket: "7. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+  h7:
+    etiket: "8. gün hafta sonu mu"
+    ipucu: "0 hafta içi, 1 hafta sonu."
+uyarilar:
+  tekil: "Bütün günler aynı türde ya da aynı sıcaklıkta: iki özelliğin etkisi birbirinden ayrılamaz, w₁ ve w₂ güvenilir değil."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  tek: "tek özellik"
+  ici: "hafta içi"
+  sonu: "hafta sonu"
+  w2: "w₂ = {w2}"
+  metre: "kayıp {mse}"
+dene: "Noktaları sürükleyebilir, burada her günün hafta sonu olup olmadığını değiştirebilirsin. İki doğru ve kayıp hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Model tahmin = 1,5 · sıcaklık + 4 · haftasonu + 5. 24 derecelik bir cumartesi ve 24 derecelik bir salı için tahmin kaçtır?"
+  adimlar:
+    - "Cumartesi hafta sonu, haftasonu = 1: 1,5 · 24 + 4 · 1 + 5."
+    - "1,5 · 24 = 36, artı 4, artı 5 eder 45."
+    - "Salı için haftasonu = 0: 36 + 0 + 5 = 41."
+  cevap: "Cumartesi 45, salı 41. Fark w₂ = 4: aynı sıcaklıkta hafta sonu 4 dondurma fazla."
+sorular:
+  - soru: "Modelde w₂ negatif çıkarsa ne demektir?"
+    secenekler:
+      - "Hafta sonu, aynı sıcaklıkta daha az satılıyor"
+      - "Model bozuk"
+      - "Sıcaklığın etkisi yok"
+    dogru: 0
+    aciklama: "w₂, öteki özellikler aynıyken haftasonu 1 olunca tahminin ne kadar değiştiğidir."
+  - soru: "Eğitim verisine yeni bir özellik eklemek en küçük kareler kaybını ne yapar?"
+    secenekler:
+      - "Artırabilir"
+      - "Artırmaz"
+      - "Her zaman sıfırlar"
+    dogru: 1
+    aciklama: "Model yeni özelliğin ağırlığını 0 seçerek eski modele dönebilir; bu yüzden eğitim kaybı en fazla aynı kalır."
+  - soru: "X matrisinin başındaki birlerden oluşan sütun ne işe yarar?"
+    secenekler:
+      - "b'yi, yani kesişimi öğrenmeye"
+      - "Örnekleri saymaya"
+      - "Özellikleri ölçeklemeye"
+    dogru: 0
+    aciklama: "O sütunun ağırlığı her tahmine aynen eklenir; bu b'dir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "3.2"
+    baslik: "Multiple Linear Regression"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.1.4"
+    baslik: "Example: Linear Regression"
+---

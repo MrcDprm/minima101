@@ -1,0 +1,93 @@
+---
+baslik: "Aşırı öğrenme ve eksik öğrenme nedir, model karmaşıklığı nasıl seçilir"
+terim: "Overfitting and underfitting"
+karsilik: "Aşırı ve eksik öğrenme"
+tanim: "Eksik öğrenen model veriyi açıklayamayacak kadar basittir; aşırı öğrenen model eğitim örneklerini ezberler ve yeni örneklerde yanılır."
+zorluk: orta
+sure: 8
+adimlar:
+  veri:
+    baslik: "Eğitim ve doğrulama"
+    kisa: "Veri"
+    metin: "Siyah noktalar sekiz eğitim günü, mavi noktalar üç doğrulama günü. Model eğitim günlerinden öğrenecek, doğrulama günlerinde sınanacak. Model bir polinom; derecesi ne kadar esnek olduğunu belirler."
+  eksik:
+    baslik: "Fazla basit: 0. derece"
+    kisa: "Eksik"
+    metin: "0. derece polinom yatay bir çizgi, sarı: her gün için aynı tahmin. Eğitim kaybı {e0}, doğrulama kaybı {v0}. Model sıcaklığın etkisini hiç göremiyor; buna eksik öğrenme denir."
+  uygun:
+    baslik: "1. derece: doğru"
+    kisa: "Doğru"
+    metin: "1. derece polinom bir doğru, kırmızı. Eğitim kaybı {e1}, doğrulama kaybı {v1}."
+  asiri:
+    baslik: "Fazla esnek: 7. derece"
+    kisa: "Aşırı"
+    metin: "7. derece polinom, siyah, sekiz eğitim gününe olabildiğince yaklaşmak için kıvrılıyor: eğitim kaybı {e7}. Doğrulama kaybı ise {v7}. Eğitim kaybı küçülürken doğrulama kaybı büyüyorsa model günleri ezberlemiştir."
+  karsilastir:
+    baslik: "İki kayıp, iki yön"
+    kisa: "Karşılaştır"
+    metin: "Derece büyüdükçe eğitim kaybı küçülür ya da aynı kalır, çünkü eğri daha esnektir. Doğrulama kaybı ise önce küçülür, sonra büyüyebilir. Asıl bakılacak sayı doğrulama kaybıdır."
+  senin:
+    baslik: "Senin seçtiğin derece"
+    kisa: "Senin"
+    metin: "Senin seçtiğin derece {d}: eğitim kaybı {egitim}, doğrulama kaybı {dogrulama}. Dereceyi Dene sekmesinden değiştir ya da noktaları sürükle."
+  secim:
+    baslik: "Dereceyi seçmek"
+    kisa: "Seçim"
+    metin: "0'dan 7'ye bütün dereceler içinde doğrulama kaybı en küçük olan {enIyi}. derece, kaybı {enIyiV}. Model karmaşıklığı böyle seçilir; test verisine ancak en sonda bakılır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Her model bu dengeyle uğraşır: fazla basit model desenleri kaçırır, fazla esnek model gürültüyü öğrenir. Daha çok veri, düzenlileştirme, dropout ve erken durdurma aşırı öğrenmeye karşı kullanılan yollardır."
+hesap:
+  - "0. derece: eğitim {e0}, doğrulama {v0}"
+  - "1. derece: eğitim {e1}, doğrulama {v1}"
+  - "7. derece: eğitim {e7}, doğrulama {v7}"
+  - "seçilen {d}. derece: eğitim {egitim}, doğrulama {dogrulama}"
+girdiler:
+  d:
+    etiket: "Polinomun derecesi"
+    ipucu: "0 ile 7 arasında. 0 yatay bir çizgi, 1 doğru, 7 sekiz eğitim gününün hepsine yaklaşabilen bir eğri."
+uyarilar:
+  asiri: "Bu derece eğitim günlerinin sayısına çok yakın: eğri günlerin arasında kıvrılıyor ve yeni günlerde güvenilmez."
+  eksik: "0. derece her gün için aynı tahmini verir; sıcaklığı hiç kullanmaz."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+dene: "Dereceyi buradan seç; eğitim ve doğrulama noktalarını sahnede sürükleyebilirsin. Eğri ve iki kayıp hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Üç modelin kayıpları: 1. derece eğitim 9, doğrulama 10; 3. derece eğitim 5, doğrulama 6; 6. derece eğitim 0,5, doğrulama 30. Hangisi seçilir, hangisi aşırı öğreniyor?"
+  adimlar:
+    - "Seçim doğrulama kaybına göre yapılır: 10, 6 ve 30."
+    - "En küçük doğrulama kaybı 3. derecede, 6."
+    - "6. derecenin eğitim kaybı çok küçük ama doğrulama kaybı çok büyük: ezber."
+  cevap: "3. derece seçilir. 6. derece aşırı öğreniyor."
+sorular:
+  - soru: "Eğitim kaybı çok küçük, doğrulama kaybı büyükse ne vardır?"
+    secenekler:
+      - "Eksik öğrenme"
+      - "Aşırı öğrenme"
+      - "Her şey yolunda"
+    dogru: 1
+    aciklama: "Model eğitim örneklerine fazla uymuş, yeni örneklere genelleyemiyor."
+  - soru: "Hem eğitim hem doğrulama kaybı büyükse ne vardır?"
+    secenekler:
+      - "Eksik öğrenme"
+      - "Aşırı öğrenme"
+      - "Sızıntı"
+    dogru: 0
+    aciklama: "Model veriyi eğitimde bile açıklayamıyor; daha esnek bir model ya da daha iyi özellikler gerekir."
+  - soru: "Aşırı öğrenmeye karşı hangisi işe yaramaz?"
+    secenekler:
+      - "Daha çok eğitim verisi"
+      - "Düzenlileştirme"
+      - "Derece büyütmek"
+    dogru: 2
+    aciklama: "Dereceyi büyütmek modeli daha esnek yapar; aşırı öğrenmeyi artırır."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.2"
+    baslik: "Capacity, Overfitting and Underfitting"
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.2.2"
+    baslik: "The Bias-Variance Trade-Off"
+---

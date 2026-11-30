@@ -1,0 +1,88 @@
+---
+baslik: "Eğitim, doğrulama ve test verisi neden ayrılır"
+terim: "Training, validation and test sets"
+karsilik: "Eğitim, doğrulama ve test"
+tanim: "Veriyi üçe bölmek: model eğitim verisiyle öğrenir, ayarları doğrulama verisiyle seçilir, son başarısı yalnızca bir kez test verisiyle ölçülür."
+zorluk: orta
+sure: 7
+adimlar:
+  tum:
+    baslik: "On dört gün"
+    kisa: "Veri"
+    metin: "Dondurmacının elinde artık on dört gün var. Hepsini öğrenmede kullanırsak modelin yeni günlerde ne kadar yanılacağını ölçecek gün kalmaz."
+  bol:
+    baslik: "Veriyi bölmek"
+    kisa: "Böl"
+    metin: "Sekiz gün eğitim için, siyah. Üç gün doğrulama için, mavi. Üç gün test için, sarı. Bölme öğrenmeden önce yapılır ve sonra değiştirilmez."
+  egit:
+    baslik: "Yalnızca eğitim verisiyle öğren"
+    kisa: "Eğit"
+    metin: "En küçük kareler doğrusu yalnızca sekiz eğitim gününden hesaplanıyor: satış = {w} · sıcaklık + {b}. Mavi ve sarı günler hesaba hiç girmiyor."
+  egitim:
+    baslik: "Eğitim hatası"
+    kisa: "Eğitim"
+    metin: "Eğitim günlerinde kayıp {egitim}. Model bu günleri gördüğü için bu sayı iyimserdir: sınava çalışılan soruların kendisiyle girmek gibi."
+  dogrulama:
+    baslik: "Doğrulama hatası"
+    kisa: "Doğrulama"
+    metin: "Doğrulama günlerinde kayıp {dogrulama}. Model bu günleri görmedi. Birkaç modeli ya da ayarı karşılaştırırken bu sayıya bakılır ve en iyisi seçilir."
+  test:
+    baslik: "Test hatası"
+    kisa: "Test"
+    metin: "Test günlerinde kayıp {test}. Bu, modelin yeni günlerdeki başarısının tahminidir. Test verisine bütün seçimler bittikten sonra, bir kez bakılır."
+  sizinti:
+    baslik: "Sızıntı"
+    kisa: "Sızıntı"
+    metin: "Test hatasına bakıp modeli değiştirmek, testi de eğitimin parçası yapar ve sayı yine iyimser olur. Buna sızıntı denir. Bir test gününü sürükle: doğru kıpırdamaz, yalnızca test hatası değişir."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Bir modelin değeri görmediği veride ne yaptığıdır. Yarışmalarda gizli test kümesi, şirketlerde canlıya almadan önce ayrılmış veri bu yüzden vardır. Veri azsa çapraz doğrulama aynı fikri daha verimli kullanır."
+hesap:
+  - "eğitim kaybı = {egitim}"
+  - "doğrulama kaybı = {dogrulama}"
+  - "test kaybı = {test}"
+uyarilar:
+  fark: "Test kaybı eğitim kaybının iki katından fazla: model gördüğü günlere göre ayarlanmış, yeni günlerde daha çok yanılıyor."
+etiketler:
+  x: "sıcaklık, derece"
+  y: "satılan dondurma"
+  model: "eğitimle öğrenilen"
+dene: "On dört günün hepsini sürükleyebilirsin. Siyah bir günü çekince doğru değişir; mavi ya da sarı bir günü çekince doğru yerinde kalır, yalnızca o kümenin hatası değişir."
+cozumluSoru:
+  soru: "1000 günlük veri yüzde 70 eğitim, yüzde 15 doğrulama, yüzde 15 test olarak bölünecek. Kaç gün nereye gider ve polinomun derecesi hangi kümeyle seçilir?"
+  adimlar:
+    - "Eğitim 1000 · 0,70 = 700 gün."
+    - "Doğrulama ve test 1000 · 0,15 = 150'şer gün."
+    - "Derece bir ayardır; ayarlar doğrulama kümesine bakılarak seçilir."
+  cevap: "700, 150 ve 150 gün. Derece doğrulama kümesiyle seçilir, test kümesi en sonda bir kez kullanılır."
+sorular:
+  - soru: "Eğitim hatası neden modelin gerçek başarısını gösteremez?"
+    secenekler:
+      - "Çünkü model o örnekleri görmüştür"
+      - "Çünkü eğitim verisi azdır"
+      - "Çünkü hesaplanması zordur"
+    dogru: 0
+    aciklama: "Model eğitim örneklerine göre ayarlandığı için orada hatası küçük çıkar; yeni örneklerde daha büyük olabilir."
+  - soru: "Birkaç model arasından seçim hangi kümeye bakılarak yapılır?"
+    secenekler:
+      - "Eğitim"
+      - "Doğrulama"
+      - "Test"
+    dogru: 1
+    aciklama: "Doğrulama kümesi seçim için vardır; test kümesi seçim bittikten sonra son ölçüm içindir."
+  - soru: "Test sonucuna bakıp modeli tekrar tekrar değiştirmek neye yol açar?"
+    secenekler:
+      - "Daha güvenilir bir test sonucuna"
+      - "İyimser bir test sonucuna, yani sızıntıya"
+      - "Hiçbir şeye"
+    dogru: 1
+    aciklama: "Test verisi seçime karıştıkça model ona da uyar; test sonucu artık yeni veriyi temsil etmez."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "5.1.1"
+    baslik: "The Validation Set Approach"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.3"
+    baslik: "Hyperparameters and Validation Sets"
+---

@@ -1,0 +1,93 @@
+---
+baslik: "What overfitting and underfitting are and how model complexity is chosen"
+terim: "Overfitting and underfitting"
+karsilik: "Overfitting and underfitting"
+tanim: "An underfitting model is too simple to explain the data; an overfitting model memorises the training examples and is wrong on new ones."
+zorluk: orta
+sure: 8
+adimlar:
+  veri:
+    baslik: "Training and validation"
+    kisa: "Data"
+    metin: "The black dots are eight training days, the blue dots three validation days. The model learns from the training days and is checked on the validation days. The model is a polynomial; its degree sets how flexible it is."
+  eksik:
+    baslik: "Too simple: degree 0"
+    kisa: "Under"
+    metin: "A degree 0 polynomial is a flat line, in yellow: the same prediction for every day. Training loss {e0}, validation loss {v0}. The model cannot see the effect of temperature at all; this is called underfitting."
+  uygun:
+    baslik: "Degree 1: a line"
+    kisa: "Line"
+    metin: "A degree 1 polynomial is a line, in red. Training loss {e1}, validation loss {v1}."
+  asiri:
+    baslik: "Too flexible: degree 7"
+    kisa: "Over"
+    metin: "The degree 7 polynomial, in black, bends to get as close as possible to the eight training days: training loss {e7}. The validation loss is {v7}. If the training loss falls while the validation loss rises, the model has memorised the days."
+  karsilastir:
+    baslik: "Two losses, two directions"
+    kisa: "Compare"
+    metin: "As the degree grows, the training loss falls or stays the same, because the curve is more flexible. The validation loss first falls and then may rise. The number that matters is the validation loss."
+  senin:
+    baslik: "The degree you chose"
+    kisa: "Yours"
+    metin: "Your degree is {d}: training loss {egitim}, validation loss {dogrulama}. Change the degree in the Try tab or drag the dots."
+  secim:
+    baslik: "Choosing the degree"
+    kisa: "Choose"
+    metin: "Among all degrees from 0 to 7, degree {enIyi} has the smallest validation loss, {enIyiV}. This is how model complexity is chosen; the test data is looked at only at the very end."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Every model deals with this balance: too simple misses the patterns, too flexible learns the noise. More data, regularisation, dropout and early stopping are the ways used against overfitting."
+hesap:
+  - "degree 0: training {e0}, validation {v0}"
+  - "degree 1: training {e1}, validation {v1}"
+  - "degree 7: training {e7}, validation {v7}"
+  - "chosen degree {d}: training {egitim}, validation {dogrulama}"
+girdiler:
+  d:
+    etiket: "Degree of the polynomial"
+    ipucu: "Between 0 and 7. 0 is a flat line, 1 a line, 7 a curve that can get close to all eight training days."
+uyarilar:
+  asiri: "This degree is very close to the number of training days: the curve bends between the days and is not reliable on new days."
+  eksik: "Degree 0 gives the same prediction for every day; it does not use temperature at all."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+dene: "Pick the degree here; you can drag the training and validation dots in the scene. The curve and both losses are recomputed at once."
+cozumluSoru:
+  soru: "Three models have these losses: degree 1 training 9, validation 10; degree 3 training 5, validation 6; degree 6 training 0.5, validation 30. Which is chosen, and which one overfits?"
+  adimlar:
+    - "The choice goes by the validation loss: 10, 6 and 30."
+    - "The smallest validation loss is degree 3, at 6."
+    - "Degree 6 has a tiny training loss but a very large validation loss: memorisation."
+  cevap: "Degree 3 is chosen. Degree 6 overfits."
+sorular:
+  - soru: "What is going on if the training loss is tiny and the validation loss is large?"
+    secenekler:
+      - "Underfitting"
+      - "Overfitting"
+      - "Everything is fine"
+    dogru: 1
+    aciklama: "The model fits the training examples too closely and cannot generalise to new ones."
+  - soru: "What is going on if both the training and the validation loss are large?"
+    secenekler:
+      - "Underfitting"
+      - "Overfitting"
+      - "Leakage"
+    dogru: 0
+    aciklama: "The model cannot explain the data even in training; a more flexible model or better features are needed."
+  - soru: "Which of these does not help against overfitting?"
+    secenekler:
+      - "More training data"
+      - "Regularisation"
+      - "Raising the degree"
+    dogru: 2
+    aciklama: "Raising the degree makes the model more flexible; it increases overfitting."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.2"
+    baslik: "Capacity, Overfitting and Underfitting"
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "2.2.2"
+    baslik: "The Bias-Variance Trade-Off"
+---

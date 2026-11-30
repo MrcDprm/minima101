@@ -1,0 +1,88 @@
+---
+baslik: "Why data is split into training, validation and test sets"
+terim: "Training, validation and test sets"
+karsilik: "Training, validation and test"
+tanim: "Splitting the data in three: the model learns from the training set, its settings are chosen with the validation set, and its final performance is measured only once with the test set."
+zorluk: orta
+sure: 7
+adimlar:
+  tum:
+    baslik: "Fourteen days"
+    kisa: "Data"
+    metin: "The ice cream seller now has fourteen days. If we use all of them for learning, no days are left to measure how wrong the model will be on new days."
+  bol:
+    baslik: "Splitting the data"
+    kisa: "Split"
+    metin: "Eight days for training, in black. Three days for validation, in blue. Three days for testing, in yellow. The split is made before learning and is not changed later."
+  egit:
+    baslik: "Learn from the training set only"
+    kisa: "Train"
+    metin: "The least squares line is computed from the eight training days only: sales = {w} · temperature + {b}. The blue and yellow days do not enter the computation at all."
+  egitim:
+    baslik: "Training error"
+    kisa: "Training"
+    metin: "On the training days the loss is {egitim}. The model has seen these days, so this number is optimistic: like taking an exam with the very questions you studied."
+  dogrulama:
+    baslik: "Validation error"
+    kisa: "Validation"
+    metin: "On the validation days the loss is {dogrulama}. The model has not seen these days. When comparing several models or settings, we look at this number and pick the best."
+  test:
+    baslik: "Test error"
+    kisa: "Test"
+    metin: "On the test days the loss is {test}. This is the estimate of how the model does on new days. The test set is looked at once, after all choices are made."
+  sizinti:
+    baslik: "Leakage"
+    kisa: "Leakage"
+    metin: "Changing the model after looking at the test error makes the test part of training, and the number becomes optimistic again. This is called leakage. Drag a test day: the line does not move, only the test error changes."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "A model is worth what it does on data it has not seen. That is why competitions keep a hidden test set and companies hold back data before going live. With little data, cross-validation uses the same idea more efficiently."
+hesap:
+  - "training loss = {egitim}"
+  - "validation loss = {dogrulama}"
+  - "test loss = {test}"
+uyarilar:
+  fark: "The test loss is more than twice the training loss: the model is tuned to the days it saw and is more wrong on new days."
+etiketler:
+  x: "temperature, degrees"
+  y: "ice creams sold"
+  model: "learned from training"
+dene: "You can drag all fourteen days. Pull a black day and the line changes; pull a blue or yellow day and the line stays, only that set's error changes."
+cozumluSoru:
+  soru: "Data for 1000 days will be split 70 percent training, 15 percent validation and 15 percent test. How many days go where, and which set picks the polynomial's degree?"
+  adimlar:
+    - "Training gets 1000 · 0.70 = 700 days."
+    - "Validation and test get 1000 · 0.15 = 150 days each."
+    - "The degree is a setting; settings are chosen by looking at the validation set."
+  cevap: "700, 150 and 150 days. The degree is chosen with the validation set; the test set is used once at the end."
+sorular:
+  - soru: "Why can the training error not show the model's real performance?"
+    secenekler:
+      - "Because the model has seen those examples"
+      - "Because training data is small"
+      - "Because it is hard to compute"
+    dogru: 0
+    aciklama: "The model is tuned to the training examples, so its error there is small; on new examples it can be larger."
+  - soru: "Which set is used to choose among several models?"
+    secenekler:
+      - "Training"
+      - "Validation"
+      - "Test"
+    dogru: 1
+    aciklama: "The validation set exists for choosing; the test set is for the final measurement after the choice."
+  - soru: "What does changing the model again and again after looking at the test result lead to?"
+    secenekler:
+      - "A more reliable test result"
+      - "An optimistic test result, that is leakage"
+      - "Nothing"
+    dogru: 1
+    aciklama: "As the test data takes part in the choice, the model fits it too; the test result no longer represents new data."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "5.1.1"
+    baslik: "The Validation Set Approach"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.3"
+    baslik: "Hyperparameters and Validation Sets"
+---
