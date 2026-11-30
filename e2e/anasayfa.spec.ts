@@ -134,3 +134,16 @@ test('hazır bir konuya tıklanınca konu sayfası açılır', async ({ page }, 
   await page.locator('#u-1 .hazir a').first().click();
   await expect(page).toHaveURL(/\/matematik\/vektor\/?$/);
 });
+
+// Her sayfanın altında © yıl ve kişisel siteye yeni sekmede giden ad; ekranın içinde kalır.
+for (const adres of ['/', '/matematik/vektor/']) {
+  test(`${adres} alt bilgide yıl ve kişisel site bağlantısı var`, async ({ page }) => {
+    await page.goto(adres);
+    const alt = page.locator('footer.alt-bilgi');
+    await expect(alt).toHaveText(`© ${new Date().getFullYear()} Miraç Deprem`);
+    const ad = alt.getByRole('link', { name: 'Miraç Deprem' });
+    await expect(ad).toHaveAttribute('href', 'https://www.miracdeprem.com');
+    await expect(ad).toHaveAttribute('target', '_blank');
+    expect(await ekrandaMi(page, 'footer.alt-bilgi')).toEqual([]);
+  });
+}
