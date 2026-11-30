@@ -1,10 +1,10 @@
 [English](README.md) | Türkçe
 
-# Minima 101
+# Neuron 101
 
 Yapay zekayı en temelden adım adım animasyonla anlatan açık kaynak bir site. Matematikten başlayıp arama, makine öğrenmesi, sinir ağları, görüntü işleme, evrişimli ağlar, transformer ve üretici modellere kadar tek bir yol izler. Her konu bir sayfa: mekanizmayı adım adım izlersin, yanında o adımın kodu akar, sonra kendin denersin. Ana dil Türkçe, İngilizce de var.
 
-Proje geliştirme aşamasında. Site 13 ünitenin tamamı bitince açılır.
+Proje geliştirme aşamasında. Biten üniteler [neuron101.miracdeprem.com](https://neuron101.miracdeprem.com) adresinde yayında, yeni konular yazıldıkça eklenir.
 
 ## Özellikler
 

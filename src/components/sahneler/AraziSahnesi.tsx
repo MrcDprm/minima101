@@ -1,5 +1,5 @@
 import type { SceneState } from '@root101/cekirdek';
-import { egimOku, gorunur, KATMAN_KAYMASI, kesitYolu, RENK, topMerkezi, xOf, yOf, type Olcek } from '@minima101/cizim';
+import { egimOku, gorunur, KATMAN_KAYMASI, kesitYolu, RENK, topMerkezi, xOf, yOf, type Olcek } from '@neuron101/cizim';
 import { useMemo } from 'react';
 
 // Konudan gelen, sayfaya gönderilebilen arazi tanımı: fonksiyonun kendisi değil, eşit aralıklı örnekleri.

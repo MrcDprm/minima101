@@ -12,10 +12,12 @@ interface Props {
   diger: { tr: string; en: string };
   // Konu sayfaları tek ekranlık çalışma masasıdır: sayfa kaymaz, her şey ekran yüksekliğine sığar.
   masa?: boolean;
+  // Ana sayfa da tek ekrandır: bütün üniteler ve konular kaydırmadan görünür, © satırı sayfanın içindedir.
+  tekEkran?: boolean;
 }
 
-const { title, description, lang = 'tr', diger, masa = false } = Astro.props;
-const site = Astro.site ?? new URL('https://minima101.miracdeprem.com');
+const { title, description, lang = 'tr', diger, masa = false, tekEkran = false } = Astro.props;
+const site = Astro.site ?? new URL('https://neuron101.miracdeprem.com');
 const tam = (yol: string) => new URL(yol, site).href;
 const oteki = lang === 'tr' ? 'en' : 'tr';
 const DIL_ADI = { tr: 'Türkçe', en: 'English' } as const;
@@ -34,7 +36,7 @@ const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
     <link rel="alternate" hreflang="en" href={tam(diger.en)} />
     <link rel="alternate" hreflang="x-default" href={tam(diger.tr)} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Minima 101" />
+    <meta property="og:site_name" content="Neuron 101" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={tam(diger[lang])} />
@@ -44,7 +46,7 @@ const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
     <meta name="theme-color" content="#eaeee6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e2622" media="(prefers-color-scheme: dark)" />
   </head>
-  <body class={masa ? 'masa-sayfasi' : undefined}>
+  <body class={masa ? 'masa-sayfasi' : tekEkran ? 'pafta-sayfasi' : undefined}>
     <header class="ust">
       {
         masa && (
@@ -53,11 +55,11 @@ const KONULAR = { tr: 'Konular', en: 'Topics' } as const;
           </button>
         )
       }
-      <a href={lang === 'tr' ? '/' : '/en'} class="marka">Minima 101</a>
+      <a href={lang === 'tr' ? '/' : '/en'} class="marka">Neuron 101</a>
       <a href={diger[oteki]} hreflang={oteki} lang={oteki} class="dil">{DIL_ADI[oteki]}</a>
     </header>
     <slot />
-    {!masa && <footer class="alt-bilgi">© <span data-yil>2026</span> Miraç Deprem</footer>}
+    {!masa && !tekEkran && <footer class="alt-bilgi">© <span data-yil>2026</span> Miraç Deprem</footer>}
     <script>
       // Alt bilgideki yıl sayfanın açıldığı yıldan gelir; konu sayfasında bu satır konu ağacının altındadır.
       for (const yil of document.querySelectorAll('[data-yil]')) yil.textContent = String(new Date().getFullYear());

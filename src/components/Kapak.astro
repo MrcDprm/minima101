@@ -1,82 +1,205 @@
 ---
 import VadiKesiti from '@/components/VadiKesiti.astro';
 import Temel from '@/layouts/Temel.astro';
-import { yazildiMi } from '@/lib/katalog.ts';
+import { YAZILMIS, yazildiMi } from '@/lib/katalog.ts';
 import { konuAdresi, TOPLAM_KONU, UNITELER, type Dil } from '@/lib/yol.ts';
 
 interface Props {
   dil: Dil;
 }
 
+// Ana sayfa bir atlasın pafta indeksidir: her ünite bir pafta, içinde konuları. Geniş ekranda bütün paftalar
+// ve 130 konu tek ekranda, kaydırmadan görünür. Dar ekranda paftalar kutucuk olur; birine dokununca konuları
+// alttan açılan bir panelde çıkar. Panel :target ile açılır, JavaScript gerekmez.
 const { dil } = Astro.props;
 
 const METIN = {
   tr: {
-    title: 'Minima 101: yapay zekayı en temelden adım adım öğren',
+    title: 'Neuron 101: yapay zekayı en temelden adım adım öğren',
     description:
       'Matematikten transformer ve üretici modellere, yapay zekanın 130 konusu adım adım animasyonla ve yanında akan kodla.',
     giris:
-      'Yapay zekayı en temelden, adım adım. Matematikten başlayıp arama, makine öğrenmesi, sinir ağları ve görüntü işlemeden transformer ve üretici modellere kadar tek bir yol.',
+      'Yapay zekayı en temelden, adım adım. Matematikten arama, makine öğrenmesi ve sinir ağlarına, oradan transformer ve üretici modellere giden tek bir yol.',
     levha: 'Kayıp vadisinin kesiti: top her adımda eğimin tersine iner, dipteki bayrak en düşük kayıp.',
-    icindekiler: 'İçindekiler',
-    konu: 'konu',
-    ozet: `${UNITELER.length} ünite, ${TOPLAM_KONU} konu. Site yapım aşamasında.`,
+    basla: 'İlk konudan başla',
+    hazir: '{n} / {toplam} konu hazır',
+    unite: 'Ünite',
+    paftalar: 'Üniteler ve konular',
+    lejantHazir: 'Hazır, açmak için tıkla',
+    lejantSira: 'Sırada',
+    kapat: 'Kapat',
+    yazilmadi: ', henüz hazır değil',
   },
   en: {
-    title: 'Minima 101: learn artificial intelligence from the ground up, step by step',
+    title: 'Neuron 101: learn artificial intelligence from the ground up, step by step',
     description:
       'From mathematics to transformers and generative models, 130 topics of artificial intelligence as step-by-step animations with the code beside them.',
     giris:
-      'Artificial intelligence from the ground up, step by step. One path that starts with mathematics and goes through search, machine learning, neural networks and image processing to transformers and generative models.',
+      'Artificial intelligence from the ground up, step by step. One path from mathematics through search, machine learning and neural networks to transformers and generative models.',
     levha: 'A cross-section of the loss valley: each step the ball moves against the slope, and the flag at the bottom marks the lowest loss.',
-    icindekiler: 'Contents',
-    konu: 'topics',
-    ozet: `${UNITELER.length} units, ${TOPLAM_KONU} topics. The site is under construction.`,
+    basla: 'Start with the first topic',
+    hazir: '{n} of {toplam} topics ready',
+    unite: 'Unit',
+    paftalar: 'Units and topics',
+    lejantHazir: 'Ready, click to open',
+    lejantSira: 'Coming next',
+    kapat: 'Close',
+    yazilmadi: ', not ready yet',
   },
 }[dil];
+
+const hazir = YAZILMIS.length;
+const ilk = YAZILMIS[0];
+const ilkAdres = ilk ? konuAdresi(ilk.yol, dil) : null;
+const iki = (n: number) => String(n).padStart(2, '0');
+const doldur = (s: string, d: Record<string, number>) => s.replace(/\{(\w+)\}/g, (_, a: string) => String(d[a] ?? ''));
+
+// Levha numarası, yani konunun yoldaki sırası, ünitenin ilk konusundan devam eder.
+let sayac = 0;
+const paftalar = UNITELER.map((u) => {
+  const konular = u.konular.map((k) => {
+    sayac++;
+    const yol = `${u.slug}/${k.slug}`;
+    return { levha: sayac, ad: dil === 'tr' ? k.ad : k.adEn, adres: konuAdresi(yol, dil), var: yazildiMi(yol) };
+  });
+  return { no: u.no, ad: dil === 'tr' ? u.ad : u.adEn, konular, hazir: konular.filter((k) => k.var).length };
+});
+
+// Paftalar beş sütuna, yol sırası bozulmadan ve en uzun sütun olabildiğince kısa kalacak biçimde bölünür.
+// Tarayıcının kendi sütun dengelemesi bir sütunu yarı boş bırakıp son paftayı ekran dışına itebiliyordu.
+// Bir paftanın yüksekliği satır sayısıyla tahmin edilir: başlık ve konuların yan yana akan yazısı.
+const SUTUN = 5;
+const SATIR_KARAKTER = 36;
+const agirlik = paftalar.map((p) => {
+  const baslik = p.ad.length > 22 ? 2 : 1;
+  // Hazır konular kalın yazılır ve biraz daha yer tutar.
+  const yazi = p.konular.reduce((t, k) => t + (k.var ? 1.15 : 1) * k.ad.length + 3, 0);
+  return baslik + 1 + Math.ceil(yazi / SATIR_KARAKTER);
+});
+function bol(a: number[], k: number): number[][] {
+  const n = a.length;
+  const on = [0];
+  for (const x of a) on.push((on.at(-1) ?? 0) + x);
+  const toplam = (i: number, j: number) => (on[j] ?? 0) - (on[i] ?? 0);
+  // en[j][m]: ilk j paftayı m sütuna bölmenin en uzun sütunu; kes, son sütunun başladığı yer
+  const en: number[][] = Array.from({ length: n + 1 }, () => Array<number>(k + 1).fill(Infinity));
+  const kes: number[][] = Array.from({ length: n + 1 }, () => Array<number>(k + 1).fill(0));
+  en[0]![0] = 0;
+  for (let j = 1; j <= n; j++) {
+    for (let m = 1; m <= k; m++) {
+      for (let i = m - 1; i < j; i++) {
+        const v = Math.max(en[i]![m - 1]!, toplam(i, j));
+        if (v < en[j]![m]!) {
+          en[j]![m] = v;
+          kes[j]![m] = i;
+        }
+      }
+    }
+  }
+  const sutunlar: number[][] = [];
+  let j = n;
+  for (let m = k; m >= 1; m--) {
+    const i = kes[j]![m]!;
+    sutunlar.unshift(Array.from({ length: j - i }, (_, x) => i + x));
+    j = i;
+  }
+  return sutunlar;
+}
+const sutunlar = bol(agirlik, SUTUN).map((ids) => ids.map((i) => paftalar[i]!));
+if (sutunlar.flat().length !== paftalar.length) throw new Error('Ana sayfa sütunları bütün paftaları içermiyor');
 ---
 
-<Temel title={METIN.title} description={METIN.description} lang={dil} diger={{ tr: '/', en: '/en' }}>
-  <main class="sayfa">
-    <section class="kapak">
-      <h1>Minima 101</h1>
-      <p class="giris">{METIN.giris}</p>
-      <VadiKesiti aciklama={METIN.levha} />
+<Temel title={METIN.title} description={METIN.description} lang={dil} diger={{ tr: '/', en: '/en' }} tekEkran>
+  <main class="pafta">
+    <section class="pafta-giris">
+      <div class="pafta-yazi">
+        <h1>Neuron 101</h1>
+        <p class="giris">{METIN.giris}</p>
+      </div>
+      <div class="pafta-eylem">
+        {ilkAdres && <a class="basla" href={ilkAdres}>{METIN.basla} →</a>}
+        <div class="pafta-ilerleme">
+          <span>{doldur(METIN.hazir, { n: hazir, toplam: TOPLAM_KONU })}</span>
+          <progress max={TOPLAM_KONU} value={hazir}>{hazir}</progress>
+        </div>
+        <p class="lejant" aria-hidden="true">
+          <span class="isaret hazir"></span>
+          {METIN.lejantHazir}
+          <span class="isaret sirada"></span>
+          {METIN.lejantSira}
+        </p>
+      </div>
+      <div class="pafta-vadi">
+        <VadiKesiti aciklama={METIN.levha} />
+      </div>
+      <p class="telif">
+        © <span data-yil>2026</span> Miraç Deprem
+      </p>
     </section>
 
-    <section class="icindekiler" aria-labelledby="icindekiler-baslik">
-      <h2 id="icindekiler-baslik">{METIN.icindekiler}</h2>
+    <nav class="pafta-kutular" aria-label={METIN.paftalar}>
       <ol>
         {
-          UNITELER.map((u) => {
-            const yazilan = u.konular.filter((k) => yazildiMi(`${u.slug}/${k.slug}`));
-            return (
-              <li>
-                <span class="no">{u.no}</span>
-                <span>
-                  {dil === 'tr' ? u.ad : u.adEn}
-                  {dil === 'tr' && (
-                    <span class="en" lang="en">
-                      {u.adEn}
-                    </span>
-                  )}
-                  {yazilan.length > 0 && (
-                    <span class="yazilan">
-                      {yazilan.map((k) => (
-                        <a href={konuAdresi(`${u.slug}/${k.slug}`, dil)}>{dil === 'tr' ? k.ad : k.adEn}</a>
-                      ))}
-                    </span>
-                  )}
+          paftalar.map((p) => (
+            <li>
+              <a href={`#u-${p.no}`}>
+                <span class="pafta-no">{iki(p.no)}</span>
+                <span class="pafta-adi">{p.ad}</span>
+                <span class="pafta-sayi">
+                  {p.hazir}/{p.konular.length}
                 </span>
-                <span class="sayi">
-                  {u.konular.length} {METIN.konu}
-                </span>
-              </li>
-            );
-          })
+              </a>
+            </li>
+          ))
         }
       </ol>
-      <p class="levha-alti"><span>{METIN.ozet}</span></p>
-    </section>
+    </nav>
+
+    <div class="pafta-dizin">
+    <h2 class="gizli">{METIN.paftalar}</h2>
+    {
+      sutunlar.map((sutun) => (
+        <div class="pafta-sutun">
+          {sutun.map((p) => (
+        <section class={p.hazir > 0 ? 'pafta-unite baslandi' : 'pafta-unite'} id={`u-${p.no}`} aria-labelledby={`u-${p.no}-baslik`}>
+          <header class="pafta-ust">
+            <span class="pafta-no" aria-hidden="true">
+              {iki(p.no)}
+            </span>
+            <h3 id={`u-${p.no}-baslik`}>
+              <span class="gizli">
+                {METIN.unite} {p.no}:{' '}
+              </span>
+              {p.ad}
+            </h3>
+            <span class="pafta-sayi">
+              {p.hazir}/{p.konular.length}
+            </span>
+            <a class="pafta-kapat" href="#" aria-label={METIN.kapat}>
+              ×
+            </a>
+          </header>
+          <ul class="konu-akisi">
+            {p.konular.map((k) =>
+              k.var && k.adres ? (
+                <li class="hazir">
+                  <a href={k.adres}>{k.ad}</a>
+                </li>
+              ) : (
+                <li class="sirada">
+                  {k.ad}
+                  <span class="gizli">{METIN.yazilmadi}</span>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+          ))}
+        </div>
+      ))
+    }
+
+    </div>
+    <a class="pafta-perdesi" href="#" tabindex="-1" aria-hidden="true"></a>
   </main>
 </Temel>

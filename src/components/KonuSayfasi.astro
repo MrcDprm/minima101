@@ -30,7 +30,7 @@ const { konu } = y;
 const uretim = konu.uret(varsayilanGirdi(konu));
 const durumlar = resolveStates(uretim.timeline);
 const sahne = sahneVerisi(konu.sahne);
-const colab = `https://colab.research.google.com/github/MrcDprm/minima101/blob/main/icerik/${y.klasor}/defter.ipynb`;
+const colab = `https://colab.research.google.com/github/MrcDprm/neuron101/blob/main/icerik/${y.klasor}/defter.ipynb`;
 
 // Yazılmış konular bağlantı olur, henüz yazılmamışlar yalnızca adıyla görünür.
 const baglanti = (yol: string) => {
@@ -62,7 +62,7 @@ const statikAdimlar = uretim.timeline.steps.map((adim, i) => {
 ---
 
 <Temel
-  title={`${m.baslik} | Minima 101`}
+  title={`${m.baslik} | Neuron 101`}
   description={m.tanim}
   lang={dil}
   diger={{ tr: konuAdresi(y.yol, 'tr') ?? '/', en: konuAdresi(y.yol, 'en') ?? '/en' }}

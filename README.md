@@ -1,10 +1,10 @@
 English | [Türkçe](README.tr.md)
 
-# Minima 101
+# Neuron 101
 
 An open-source site that teaches artificial intelligence from the ground up with step-by-step animations. It follows a single path from mathematics through search, machine learning, neural networks, image processing, convolutional networks, transformers and generative models. Every topic is one page: you watch the mechanism step by step, the code of that step runs beside it, then you try it yourself. Turkish is the main language, English is included.
 
-The project is in development. The site opens once all 13 units are done.
+The project is in development. The finished units are live at [neuron101.miracdeprem.com](https://neuron101.miracdeprem.com) and new topics appear as they are written.
 
 ## Features
 

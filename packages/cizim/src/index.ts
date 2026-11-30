@@ -1,4 +1,4 @@
-// Minima 101'in atlas çizim kütüphanesi: sahne türlerinin geometrisi ve levha renkleri.
+// Neuron 101'in atlas çizim kütüphanesi: sahne türlerinin geometrisi ve levha renkleri.
 // Görünüş bu sitenin kendisine aittir; adım mantığı @root101/cekirdek'tedir.
 export { RENK, toprakTonu } from './renkler.ts';
 export {

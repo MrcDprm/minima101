@@ -8,7 +8,7 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@minima101/cizim": ["./packages/cizim/src/index.ts"]
+      "@neuron101/cizim": ["./packages/cizim/src/index.ts"]
     }
   }
 }

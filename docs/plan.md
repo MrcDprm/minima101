@@ -1,4 +1,4 @@
-# Minima 101: plan
+# Neuron 101: plan
 
 Yapay zekayı en temelden adım adım animasyonla anlatan açık kaynak site. Konular ders ders değil, yapay zekanın en iyi öğrenildiği sırayla tek bir yol olarak dizilir. Adım motoru Root 101 ile ortaktır ve `@root101/cekirdek` paketinden gelir; çizim, renkler ve içerik bu repoya aittir.
 

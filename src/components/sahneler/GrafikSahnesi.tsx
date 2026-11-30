@@ -1,5 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import { RENK } from '@minima101/cizim';
+import { RENK } from '@neuron101/cizim';
 import { doldur, sayi } from '@/lib/bicim.ts';
 
 // Grafik tahtası: çubuklar, üstüne oturan bir eğri ve üstte bir ölçek çubuğu.

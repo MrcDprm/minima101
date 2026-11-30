@@ -1,6 +1,6 @@
 import type { SceneState, Value } from '@root101/cekirdek';
 import type { MouseEvent } from 'react';
-import { RENK } from '@minima101/cizim';
+import { RENK } from '@neuron101/cizim';
 import { HARITALAR } from '@/lib/arama.ts';
 import { doldur } from '@/lib/bicim.ts';
 import type { LabirentSayisi } from '@/lib/konu.ts';

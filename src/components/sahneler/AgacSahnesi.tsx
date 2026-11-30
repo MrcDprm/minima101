@@ -1,5 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import { RENK } from '@minima101/cizim';
+import { RENK } from '@neuron101/cizim';
 import { DAL, SONSUZ, YAPRAK } from '@/lib/oyun-agaci.ts';
 
 // Oyun ağacı: kökte yukarı bakan üçgen MAX, altında aşağı bakan üçgen MIN düğümleri, en altta kare yapraklar.

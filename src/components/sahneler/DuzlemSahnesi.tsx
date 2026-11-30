@@ -1,5 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import { etiketYeri, icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type DuzlemOlcek } from '@minima101/cizim';
+import { etiketYeri, icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type DuzlemOlcek } from '@neuron101/cizim';
 import { doldur } from '@/lib/bicim.ts';
 import type { DuzlemTanimi } from '@/lib/konu.ts';
 

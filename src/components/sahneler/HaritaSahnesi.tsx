@@ -1,5 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
-import { RENK } from '@minima101/cizim';
+import { RENK } from '@neuron101/cizim';
 import { BOLGELER, KOMSULAR, type Bolge } from '@/lib/kisit.ts';
 
 // Kısıt grafı: Avustralya'nın bölgeleri yaklaşık yerlerinde daireler, komşular çizgiyle bağlı.
