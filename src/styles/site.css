@@ -145,6 +145,22 @@ a {
   padding: 24px 16px 32px;
 }
 
+/* Ad, kişisel siteye giden bağlantıdır; rengini çevresindeki yazıdan alır */
+.alt-bilgi a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Tek ekranlık sayfalarda alt bilgi, üst şerit gibi ince bir şerittir */
+body.masa-sayfasi .alt-bilgi,
+body.pafta-sayfasi .alt-bilgi {
+  padding: 4px 20px 5px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  border-top: 1px solid var(--cizgi);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -597,7 +613,7 @@ input[type='range'] {
    paftalar kutucuk olur, dokununca konuları alttan açılan panelde çıkar. */
 body.pafta-sayfasi {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
 }
@@ -615,10 +631,7 @@ body.pafta-sayfasi {
 .pafta-giris {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  grid-template-areas:
-    'yazi eylem'
-    'yazi telif';
+  grid-template-areas: 'yazi eylem';
   column-gap: 32px;
   align-items: end;
 }
@@ -730,14 +743,6 @@ body.pafta-sayfasi {
 .lejant .isaret.sirada {
   margin-left: 8px;
   background: var(--cizgi);
-}
-
-.pafta-giris .telif {
-  grid-area: telif;
-  margin: 2px 0 0;
-  font-size: 0.72rem;
-  color: var(--soluk);
-  text-align: right;
 }
 
 .pafta-kutular,
@@ -936,9 +941,7 @@ body.pafta-sayfasi {
 
   .pafta-giris {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'yazi eylem'
-      'yazi telif';
+    grid-template-areas: 'yazi eylem';
     column-gap: 24px;
     align-items: center;
   }
@@ -959,10 +962,6 @@ body.pafta-sayfasi {
 
   .basla {
     min-height: 34px;
-  }
-
-  .pafta-giris .telif {
-    margin: 0;
   }
 }
 
@@ -997,8 +996,7 @@ body.pafta-sayfasi {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'yazi'
-      'eylem'
-      'telif';
+      'eylem';
     row-gap: 6px;
   }
 
@@ -1045,11 +1043,6 @@ body.pafta-sayfasi {
   .pafta-ilerleme {
     width: min(100%, 280px);
     min-width: 0;
-  }
-
-  .pafta-giris .telif {
-    margin: 0;
-    text-align: left;
   }
 
   .pafta-kutular {
@@ -1193,7 +1186,7 @@ body.pafta-sayfasi {
 
 body.masa-sayfasi {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
 }
@@ -1478,11 +1471,6 @@ body.masa-sayfasi .ust .nasil-dugmesi + .dil {
 
 .agac-alt progress::-moz-progress-bar {
   background: var(--rota);
-}
-
-.telif {
-  margin: 8px 0 0;
-  color: var(--soluk);
 }
 
 .agac-perdesi {

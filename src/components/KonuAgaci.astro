@@ -63,7 +63,6 @@ const yuzde = Math.round((hazir / TOPLAM_KONU) * 100);
       <span class="ilerleme-sayi">{doldur(ui.ilerlemeSayisi, { n: hazir, toplam: TOPLAM_KONU })}</span>
     </div>
     <progress max={TOPLAM_KONU} value={hazir} aria-label={doldur(ui.ilerlemeSayisi, { n: hazir, toplam: TOPLAM_KONU })}>{yuzde}%</progress>
-    <p class="telif">© <span data-yil>2026</span> Miraç Deprem</p>
   </div>
 </aside>
 <div class="agac-perdesi" data-agac-kapat hidden></div>
