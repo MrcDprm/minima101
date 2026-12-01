@@ -1,0 +1,124 @@
+---
+baslik: "Softmax ve çapraz entropi nedir, ağ puanları nasıl olasılığa çevirir"
+terim: "Softmax and cross-entropy"
+karsilik: "Softmax ve çapraz entropi"
+tanim: "Softmax, her sınıfın puanını üstel alıp toplama bölerek toplamı 1 olan olasılıklara çevirir. Çapraz entropi kaybı, doğru sınıfın olasılığının eksi logaritmasıdır."
+zorluk: orta
+sure: 8
+adimlar:
+  logit:
+    baslik: "Logitler"
+    kisa: "Logit"
+    metin: "Ağın son katmanı her sınıf için bir puan verir: z₁ = {z1}, z₂ = {z2}, z₃ = {z3}. Bunlara logit denir; eksi olabilirler ve toplamları 1 değildir. Bir logit düğümüne dokunup değer yazabilirsin."
+  us:
+    baslik: "Üstel"
+    kisa: "exp"
+    metin: "Her logit sıcaklık T = {T} ile bölünüp üstel fonksiyondan geçer: {e1:3}, {e2:3}, {e3:3}. Üstel her sayıyı artıya çevirir ve büyük logiti daha da büyütür."
+  toplam:
+    baslik: "Toplam"
+    kisa: "Toplam"
+    metin: "Üç değerin toplamı S = {S:3}."
+  olasilik:
+    baslik: "Olasılıklar"
+    kisa: "Olasılık"
+    metin: "Her değer toplama bölünür: p₁ = {p1:3}, p₂ = {p2:3}, p₃ = {p3:3}. Hepsi 0 ile 1 arasında ve toplamları 1. Kırmızı düğüm ağın tahmini."
+  dogru:
+    baslik: "Tahmin doğru"
+    kisa: "Doğru"
+    metin: "Ağ {tahmin}. sınıfı seçiyor, doğru sınıf da {sinif}. Doğru sınıfın olasılığı {pk:3}. Bir olasılık düğümüne dokunup doğru sınıfı değiştirebilirsin."
+  yanlis:
+    baslik: "Tahmin yanlış"
+    kisa: "Yanlış"
+    metin: "Ağ {tahmin}. sınıfı seçiyor ama doğru sınıf {sinif}. Doğru sınıfın olasılığı yalnızca {pk:3}. Bir olasılık düğümüne dokunup doğru sınıfı değiştirebilirsin."
+  kayip:
+    baslik: "Çapraz entropi"
+    kisa: "Kayıp"
+    metin: "Kayıp, doğru sınıfın olasılığının eksi logaritmasıdır: L = −log {pk:3} = {L:3}. Olasılık 1'e yaklaştıkça kayıp 0'a iner, 0'a yaklaştıkça sınırsız büyür."
+  gradyan:
+    baslik: "Sade bir gradyan"
+    kisa: "Gradyan"
+    metin: "Softmax ile çapraz entropi birlikte çok sade bir gradyan verir: ∂L/∂zᵢ = (pᵢ − yᵢ) / T. Burada {g1:3}, {g2:3}, {g3:3}. Doğru sınıfınki eksi, ötekiler artı: gradyan inişi doğru logiti büyütür, ötekileri küçültür."
+  sicaklik:
+    baslik: "Sıcaklık"
+    kisa: "Sıcaklık"
+    metin: "Şimdi T = {T}. T büyüdükçe olasılıklar birbirine yaklaşır, T küçüldükçe en büyük logit neredeyse bütün olasılığı alır. Dil modelleri metin üretirken bu ayarla oynar."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Çok sınıflı sınıflandırmada son katman neredeyse her zaman softmax, kayıp da çapraz entropidir. Rakam tanıyan ağ da, dil modelinin sıradaki kelimeyi seçmesi de böyle çalışır."
+hesap:
+  - "pᵢ = exp(zᵢ / T) / S, S = {S:3}"
+  - "L = −log pₖ = {L:3}, k = {sinif}"
+  - "∂L/∂zᵢ = (pᵢ − yᵢ) / T"
+girdiler:
+  z1:
+    etiket: "1. sınıfın logiti, z₁"
+    ipucu: "−4 ile 4 arasında. Sahnede düğüme dokunarak da değişir."
+  z2:
+    etiket: "2. sınıfın logiti, z₂"
+    ipucu: "−4 ile 4 arasında. Sahnede düğüme dokunarak da değişir."
+  z3:
+    etiket: "3. sınıfın logiti, z₃"
+    ipucu: "−4 ile 4 arasında. Sahnede düğüme dokunarak da değişir."
+  sinif:
+    etiket: "Doğru sınıf, k"
+    ipucu: "1, 2 ya da 3. Sahnede bir olasılık düğümüne dokunarak da açılır."
+  T:
+    etiket: "Sıcaklık, T"
+    ipucu: "0,2 ile 5 arasında. 1 sıradan softmaxtır."
+etiketler:
+  z1: "z₁"
+  z2: "z₂"
+  z3: "z₃"
+  e1: "exp(z₁/T)"
+  e2: "exp(z₂/T)"
+  e3: "exp(z₃/T)"
+  p1: "p₁"
+  p2: "p₂"
+  p3: "p₃"
+  L: "L"
+  g1: "∂L/∂z₁ = {g1:3}"
+  g2: "∂L/∂z₂ = {g2:3}"
+  g3: "∂L/∂z₃ = {g3:3}"
+  exp: "exp"
+  bol: "÷ S"
+  log: "−log"
+  toplam: "S = {S:3}"
+dene: "Logit düğümlerine dokunup değer yaz; bir olasılık düğümüne dokununca doğru sınıf açılır. Sıcaklığı 0,2 ve 5 yapıp olasılıkların nasıl değiştiğine bak."
+cozumluSoru:
+  soru: "Logitler z = (2, 1, −1), T = 1 ve doğru sınıf 1. p₁ ve kayıp kaçtır?"
+  adimlar:
+    - "Üsteller: e² ≈ 7,389, e¹ ≈ 2,718, e⁻¹ ≈ 0,368."
+    - "Toplam S ≈ 10,475; p₁ = 7,389 / 10,475 ≈ 0,705."
+    - "L = −log 0,705 ≈ 0,349."
+  cevap: "p₁ ≈ 0,705 ve L ≈ 0,349."
+sorular:
+  - soru: "Softmax çıktılarının toplamı kaçtır?"
+    secenekler:
+      - "1"
+      - "Logitlerin toplamı"
+      - "Sınıf sayısı"
+    dogru: 0
+    aciklama: "Her üstel aynı toplama bölündüğü için olasılıkların toplamı 1'dir."
+  - soru: "Doğru sınıfın olasılığı 1'e yaklaşırsa çapraz entropi kaybı ne olur?"
+    secenekler:
+      - "0'a yaklaşır"
+      - "1'e yaklaşır"
+      - "Sınırsız büyür"
+    dogru: 0
+    aciklama: "−log 1 = 0."
+  - soru: "Softmax ve çapraz entropi birlikte, T = 1 iken, logite göre gradyan nedir?"
+    secenekler:
+      - "p − y, olasılık eksi tek sıcak hedef"
+      - "log p"
+      - "Logitin kendisi"
+    dogru: 0
+    aciklama: "Doğru sınıfta p − 1, ötekilerde p: türev bu kadar sade olduğu için ikisi hep birlikte kullanılır."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.2.2.3"
+    baslik: "Softmax Units for Multinoulli Output Distributions"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.5"
+    baslik: "Example 3: multiclass classification"
+---

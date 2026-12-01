@@ -1,0 +1,154 @@
+---
+baslik: "What backpropagation is and how a neural network finds the gradient of every weight"
+terim: "Backpropagation"
+karsilik: "Backpropagation"
+tanim: "The method that computes the derivative of the loss with respect to every weight in a single backward pass, carrying the error layer by layer from the output to the input. The weights are then updated with these gradients."
+zorluk: zor
+sure: 9
+adimlar:
+  ileri:
+    baslik: "First the forward pass"
+    kisa: "Forward"
+    metin: "The input went through the network: h₁ = {h1:3}, h₂ = {h2:3}, ŷ = {y:3}. The target is t = {t}. Backpropagation reuses these values."
+  kayip:
+    baslik: "Loss"
+    kisa: "Loss"
+    metin: "L = ½ (ŷ − t)² = {L:3}. The goal is to nudge every weight a little in the direction that makes this number smaller. That needs the gradient of every weight, ∂L/∂w."
+  cikti-hata:
+    baslik: "Error of the output neuron"
+    kisa: "Output δ"
+    metin: "δ = (ŷ − t) · ŷ(1 − ŷ) = {dy:3}. The first factor is the derivative of the loss with respect to ŷ, the second the derivative of the sigmoid; the chain rule multiplies them. δ is the derivative of the loss with respect to the output neuron's sum."
+  cikti-gradyan:
+    baslik: "Weights into the output"
+    kisa: "Output ∂w"
+    metin: "The gradient of a weight is the error of the neuron it feeds times the value it carries: ∂L/∂v₁ = δ · h₁ = {gv1:3}, ∂L/∂v₂ = δ · h₂ = {gv2:3}, ∂L/∂c = δ = {gc:3}. The boxes now show gradients."
+  gizli-hata:
+    baslik: "The error moves down to the hidden layer"
+    kisa: "Hidden δ"
+    metin: "δ₁ = δ · v₁ · h₁(1 − h₁) = {d1:3}, δ₂ = δ · v₂ · h₂(1 − h₂) = {d2:3}. Each hidden neuron takes a share of the error in proportion to its weight into the output; a negative weight flips the sign."
+  gizli-gradyan:
+    baslik: "Weights of the first layer"
+    kisa: "Hidden ∂w"
+    metin: "Same rule: ∂L/∂w₁₁ = δ₁ · x₁ = {g11:3}, ∂L/∂w₂₁ = δ₁ · x₂ = {g21:3}, ∂L/∂w₁₂ = δ₂ · x₁ = {g12:3}, ∂L/∂w₂₂ = δ₂ · x₂ = {g22:3}. The gradient of a bias is the neuron's error."
+  guncelle:
+    baslik: "Update"
+    kisa: "Update"
+    metin: "Every weight takes a step against its gradient: w ← w − η · ∂L/∂w, η = {lr}. The boxes show the new weights; for example v₁ is now {nv1:3} and w₁₁ is now {n11:3}."
+  azaldi:
+    baslik: "The loss went down"
+    kisa: "Down"
+    metin: "The same input went through the network again with the new weights: ŷ = {y2:3}, and the loss fell from {L:3} to {L2:3}. Training repeats this step thousands of times with thousands of examples."
+  artti:
+    baslik: "The loss went up"
+    kisa: "Up"
+    metin: "With the new weights the loss rose from {L:3} to {L2:3}. η = {lr} is too large at this point: the step jumps to the other side of the valley. Lower the learning rate."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Backpropagation finds all the gradients in one backward pass: each layer multiplies the error coming from the next layer by its own local derivative and hands it to the previous one. Language models with billions of weights are trained this way too."
+hesap:
+  - "δ = (ŷ − t) · ŷ(1 − ŷ) = {dy:3}"
+  - "δ₁ = δ · v₁ · h₁(1 − h₁) = {d1:3}, δ₂ = {d2:3}"
+  - "∂L/∂w = error of the neuron · value the weight carries"
+  - "w ← w − η · ∂L/∂w, η = {lr}"
+girdiler:
+  x1:
+    etiket: "First input, x₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  x2:
+    etiket: "Second input, x₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  w11:
+    etiket: "Weight from x₁ to h₁, w₁₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w21:
+    etiket: "Weight from x₂ to h₁, w₂₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b1:
+    etiket: "Bias of h₁, b₁"
+    ipucu: "Between −2 and 2."
+  w12:
+    etiket: "Weight from x₁ to h₂, w₁₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w22:
+    etiket: "Weight from x₂ to h₂, w₂₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b2:
+    etiket: "Bias of h₂, b₂"
+    ipucu: "Between −2 and 2."
+  v1:
+    etiket: "Weight from h₁ to the output, v₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  v2:
+    etiket: "Weight from h₂ to the output, v₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  c:
+    etiket: "Bias of the output, c"
+    ipucu: "Between −2 and 2."
+  t:
+    etiket: "Target, t"
+    ipucu: "Between 0 and 1."
+  lr:
+    etiket: "Learning rate, η"
+    ipucu: "Between 0.1 and 10. With large values the loss can go up instead of down."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  h1: "h₁"
+  h2: "h₂"
+  yhat: "ŷ, target {t}"
+  kayip: "L = {L:3}"
+  dy: "δ = {dy:3}"
+  d1: "δ₁ = {d1:3}"
+  d2: "δ₂ = {d2:3}"
+  yeni: "ŷ, L = {L2:3}"
+  gv1: "{gv1:3}"
+  gv2: "{gv2:3}"
+  g11: "{g11:3}"
+  g21: "{g21:3}"
+  g12: "{g12:3}"
+  g22: "{g22:3}"
+  nv1: "{nv1:3}"
+  nv2: "{nv2:3}"
+  n11: "{n11:3}"
+  n21: "{n21:3}"
+  n12: "{n12:3}"
+  n22: "{n22:3}"
+dene: "Tap the input nodes and the weight boxes to type a value; change the biases, the target and the learning rate here. Raise the learning rate and find the case where the loss goes up."
+cozumluSoru:
+  soru: "With the default values ŷ ≈ 0.636, h₁ ≈ 0.668, t = 0 and η = 1. What are the output error δ, ∂L/∂v₁ and the updated v₁?"
+  adimlar:
+    - "δ = (ŷ − t) · ŷ(1 − ŷ) = 0.636 · 0.636 · 0.364 ≈ 0.147."
+    - "∂L/∂v₁ = δ · h₁ ≈ 0.147 · 0.668 ≈ 0.098."
+    - "v₁ ← 1.2 − 1 · 0.098 ≈ 1.102."
+  cevap: "δ ≈ 0.147, ∂L/∂v₁ ≈ 0.098, the new v₁ ≈ 1.102. Since ŷ is above the target, v₁ shrank."
+sorular:
+  - soru: "From which end does backpropagation start?"
+    secenekler:
+      - "From the loss, the end of the network"
+      - "From the input"
+      - "From a random layer"
+    dogru: 0
+    aciklama: "Each layer's error is computed from the next layer's error, so the pass runs from the end to the start."
+  - soru: "What is the gradient of a weight equal to?"
+    secenekler:
+      - "The error of the neuron it feeds times the value it carries"
+      - "The weight itself times the learning rate"
+      - "The square of the loss"
+    dogru: 0
+    aciklama: "For example ∂L/∂w₁₁ = δ₁ · x₁: w₁₁ carries x₁ into h₁."
+  - soru: "What can happen when the learning rate is too large?"
+    secenekler:
+      - "The loss can go up instead of down"
+      - "The gradients become zero"
+      - "Backpropagation finds the wrong derivative"
+    dogru: 0
+    aciklama: "The gradient points the right way, but a step that is too long crosses to the other side of the valley."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5"
+    baslik: "Back-Propagation and Other Differentiation Algorithms"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "7.4"
+    baslik: "Backpropagation algorithm"
+---

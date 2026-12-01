@@ -1,0 +1,97 @@
+---
+baslik: "Eğitim döngüsü nedir, bir sinir ağı veriden adım adım nasıl öğrenir"
+terim: "Training loop"
+karsilik: "Eğitim döngüsü"
+tanim: "İleri yayılım, kayıp, geri yayılım ve güncelleme adımlarının kayıp yeterince küçülene kadar tekrarlanması. Her tekrara bütün veri üzerinden geçildiyse bir epok denir."
+zorluk: orta
+sure: 8
+adimlar:
+  veri:
+    baslik: "Veri"
+    kisa: "Veri"
+    metin: "Dört nokta bir mantık kapısının çıktıları; başta özel veya. Kırmızılar 1, maviler 0. Bir noktaya dokununca beklenen çıktısı değişir. Tek bir nöron özel veyayı öğrenemiyordu; şimdi {gizli} gizli nöronlu bir ağ deneyecek."
+  baslangic:
+    baslik: "Rastgele başlangıç"
+    kisa: "Başlangıç"
+    metin: "Ağırlıklar {tohum} numaralı tohumdan rastgele çekildi. Zemin ağın kararı: kırmızı bölgede 1, mavi bölgede 0 der. Kayıp {kayip:3}, dört noktadan {dogru} tanesi doğru; halkalı noktalar yanlış."
+  dongu:
+    baslik: "Bir epok"
+    kisa: "Döngü"
+    metin: "Bir epok dört iştir: ileri yayılımla dört noktanın tahmini bulunur, çapraz entropi kaybı hesaplanır, geri yayılım her ağırlığın gradyanını bulur, ağırlıklar η = {lr} ile güncellenir. Bu döngü {toplam} kez dönecek."
+  egit:
+    baslik: "Eğitim sürüyor"
+    kisa: "{epok}. epok"
+    metin: "{epok}. epok: kayıp {kayip:3}, dört noktadan {dogru} tanesi doğru. Ağırlıklar değiştikçe zemin yeniden çiziliyor."
+  ogrendi:
+    baslik: "Öğrendi"
+    kisa: "Öğrendi"
+    metin: "{toplam} epok sonunda dört nokta da doğru; kayıp {ilkKayip:3} değerinden {sonKayip:3} değerine indi. Kimse ağa kuralı söylemedi; ağırlıkları veriden kendisi buldu."
+  takildi:
+    baslik: "Takıldı"
+    kisa: "Takıldı"
+    metin: "{toplam} epok sonunda dört noktadan {dogru} tanesi doğru, kayıp {sonKayip:3}. Ağ yerel bir çukura takılmış ya da süre yetmemiş olabilir. Başka bir tohum dene, gizli nöron sayısını artır ya da epok sayısını büyüt."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Bütün derin öğrenme bu döngüdür: ileri, kayıp, geri, güncelle. Gerçek ağlarda veri küçük parçalara bölünür ve ağırlıklar milyonları bulur, ama döngü aynı kalır."
+hesap:
+  - "epok {epok}: L = {kayip:3}, doğru {dogru} / 4"
+  - "L = −ortalama [t log ŷ + (1 − t) log(1 − ŷ)]"
+  - "w ← w − η · ∂L/∂w, η = {lr}"
+girdiler:
+  kapi:
+    etiket: "Hazır kapı"
+    ipucu: "1 VE, 2 VEYA, 3 özel veya. Seçince dört çıktı o kapıdan dolar."
+  gizli:
+    etiket: "Gizli nöron sayısı"
+    ipucu: "2 ile 4 arasında. 2 nöronla ağ bazı tohumlarda takılır."
+  lr:
+    etiket: "Öğrenme oranı, η"
+    ipucu: "0,1 ile 5 arasında."
+  epok:
+    etiket: "Epok sayısı"
+    ipucu: "100 ile 3000 arasında."
+  tohum:
+    etiket: "Tohum"
+    ipucu: "1 ile 20 arasında. Başlangıç ağırlıklarını seçer; aynı tohum hep aynı sonucu verir."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Sahnede bir noktaya dokununca beklenen çıktısı değişir. Gizli nöron sayısını 2, tohumu 1 yapıp ağın takıldığı durumu gör; sonra tohumu değiştir."
+cozumluSoru:
+  soru: "Dört noktayla tam yığın gradyan inişi yapılıyor ve epok sayısı 800. Ağırlıklar kaç kez güncellenir, her güncellemede kaç noktanın gradyanı kullanılır?"
+  adimlar:
+    - "Tam yığında her epok bütün veriyi bir kez görür ve ağırlıkları bir kez günceller."
+    - "800 epok, 800 güncelleme demektir."
+    - "Her güncellemede dört noktanın gradyanlarının ortalaması kullanılır."
+  cevap: "800 güncelleme; her birinde dört noktanın ortalama gradyanı."
+sorular:
+  - soru: "Bir epok nedir?"
+    secenekler:
+      - "Bütün eğitim verisinin bir kez ağdan geçirilmesi"
+      - "Tek bir ağırlığın güncellenmesi"
+      - "Ağın bir katmanı"
+    dogru: 0
+    aciklama: "Veri parçalara bölünse bile bütün parçalar bir kez görülünce bir epok biter."
+  - soru: "Aynı ağ ve aynı veriyle eğitim neden bazen takılır?"
+    secenekler:
+      - "Rastgele başlangıç ağı farklı bir yerel çukura götürebilir"
+      - "Geri yayılım bazen yanlış türev bulur"
+      - "Kayıp fonksiyonu her seferinde değişir"
+    dogru: 0
+    aciklama: "Kayıp yüzeyi birçok çukur içerir; nereden başlandığı nereye varılacağını etkiler."
+  - soru: "Eğitim döngüsünün dört adımının sırası nedir?"
+    secenekler:
+      - "İleri, kayıp, geri, güncelle"
+      - "Geri, ileri, güncelle, kayıp"
+      - "Güncelle, kayıp, ileri, geri"
+    dogru: 0
+    aciklama: "Gradyan için önce kayıp, kayıp için önce tahmin gerekir; güncelleme gradyanı kullanır."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "8.1.3"
+    baslik: "Batch and Minibatch Algorithms"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "6.1"
+    baslik: "Gradient descent"
+---

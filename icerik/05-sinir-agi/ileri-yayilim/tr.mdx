@@ -1,0 +1,131 @@
+---
+baslik: "İleri yayılım nedir, bir girdi sinir ağından nasıl geçer"
+terim: "Forward pass, forward propagation"
+karsilik: "İleri yayılım"
+tanim: "Girdinin katman katman ağdan geçirilmesi: her katman ağırlıklı toplamı alır, aktivasyondan geçirir ve sonucu bir sonraki katmana verir. Sonunda çıktı ve kayıp hesaplanır."
+zorluk: orta
+sure: 7
+adimlar:
+  girdi:
+    baslik: "Girdi"
+    kisa: "Girdi"
+    metin: "Ağa iki sayı giriyor: x₁ = {x1}, x₂ = {x2}. Bir girdi düğümüne dokunup başka bir değer yazabilirsin."
+  gizli-toplam:
+    baslik: "Gizli katmanın toplamı"
+    kisa: "Gizli toplam"
+    metin: "Her gizli nöron iki girdiyi kendi ağırlıklarıyla çarpıp toplar ve sabitini ekler: z₁ = {z1:3}, z₂ = {z2:3}. Dört ağırlık birlikte 2 × 2 bir matristir."
+  gizli-aktivasyon:
+    baslik: "Gizli katmanın aktivasyonu"
+    kisa: "Gizli σ"
+    metin: "Toplamlar sigmoidden geçer ve 0 ile 1 arasına sıkışır: h₁ = {h1:3}, h₂ = {h2:3}. Bu iki sayı ağın girdiden çıkardığı yeni özelliklerdir."
+  cikti-toplam:
+    baslik: "Çıktının toplamı"
+    kisa: "Çıktı toplam"
+    metin: "Çıktı nöronu gizli değerleri v₁ ve v₂ ile çarpıp toplar, c sabitini ekler: z = {zy:3}. Çıktı için girdiler artık x değil, h."
+  cikti:
+    baslik: "Çıktı"
+    kisa: "Çıktı"
+    metin: "z sigmoidden geçer ve ağın tahmini çıkar: ŷ = {y:3}. Bunu 1 sınıfının olasılığı gibi okuyabilirsin."
+  kayip:
+    baslik: "Kayıp"
+    kisa: "Kayıp"
+    metin: "Hedef t = {t}. Kare hata kaybı L = ½ (ŷ − t)² = {L:3}. Kayıp, tahminin hedeften ne kadar uzak olduğunu tek bir sayıyla söyler; eğitim bu sayıyı küçültmeye çalışır."
+  matris:
+    baslik: "Matrislerle aynı hesap"
+    kisa: "Matris"
+    metin: "Bütün adımlar iki satıra sığar: h = σ(W x + b) ve ŷ = σ(v · h + c). W 2 × 2 ağırlık matrisidir. Büyük ağlarda da hesap budur; yalnızca matrisler büyür ve işlemci bunları hızla çarpar."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "İleri yayılım hem tahmin yapmanın hem eğitmenin ilk yarısıdır. Eğitimde her ara değer saklanır, çünkü geri yayılım gradyanları hesaplarken bu değerleri yeniden kullanır."
+hesap:
+  - "z₁ = w₁₁x₁ + w₂₁x₂ + b₁ = {z1:3}"
+  - "z₂ = w₁₂x₁ + w₂₂x₂ + b₂ = {z2:3}"
+  - "h₁ = σ(z₁) = {h1:3}, h₂ = σ(z₂) = {h2:3}"
+  - "ŷ = σ(v₁h₁ + v₂h₂ + c) = {y:3}"
+  - "L = ½ (ŷ − t)² = {L:3}"
+girdiler:
+  x1:
+    etiket: "Birinci girdi, x₁"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  x2:
+    etiket: "İkinci girdi, x₂"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  w11:
+    etiket: "x₁'den h₁'e ağırlık, w₁₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w21:
+    etiket: "x₂'den h₁'e ağırlık, w₂₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b1:
+    etiket: "h₁'in sabiti, b₁"
+    ipucu: "−2 ile 2 arasında."
+  w12:
+    etiket: "x₁'den h₂'ye ağırlık, w₁₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w22:
+    etiket: "x₂'den h₂'ye ağırlık, w₂₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b2:
+    etiket: "h₂'nin sabiti, b₂"
+    ipucu: "−2 ile 2 arasında."
+  v1:
+    etiket: "h₁'den çıktıya ağırlık, v₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  v2:
+    etiket: "h₂'den çıktıya ağırlık, v₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  c:
+    etiket: "Çıktının sabiti, c"
+    ipucu: "−2 ile 2 arasında."
+  t:
+    etiket: "Hedef, t"
+    ipucu: "0 ile 1 arasında. Kayıp tahminin buna uzaklığıdır."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  z1: "z₁, b₁ = {b1}"
+  z2: "z₂, b₂ = {b2}"
+  h1: "h₁ = σ(z₁)"
+  h2: "h₂ = σ(z₂)"
+  zy: "z, c = {c}"
+  yhat: "ŷ = σ(z)"
+  kayip: "ŷ, L = {L:3}"
+dene: "Girdi düğümlerine ve ağırlık kutularına dokunup değer yaz; sabitleri ve hedefi buradan değiştir. Bütün ara değerler hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "x₁ = 1, x₂ = 0,5 ve varsayılan ağırlıklarla z₁ ve h₁ kaçtır?"
+  adimlar:
+    - "z₁ = w₁₁x₁ + w₂₁x₂ + b₁ = 0,8 · 1 + (−0,4) · 0,5 + 0,1."
+    - "z₁ = 0,8 − 0,2 + 0,1 = 0,7."
+    - "h₁ = σ(0,7) = 1 / (1 + e^−0,7) ≈ 0,668."
+  cevap: "z₁ = 0,7 ve h₁ ≈ 0,668."
+sorular:
+  - soru: "Gizli katmanda aktivasyon olmasaydı ne olurdu?"
+    secenekler:
+      - "Ağ tek bir doğrusal katmana denk olurdu"
+      - "Ağ daha güçlü olurdu"
+      - "Çıktı her zaman 0 olurdu"
+    dogru: 0
+    aciklama: "İki doğrusal işlem art arda yine doğrusal bir işlemdir; aktivasyon olmadan katman eklemek bir şey katmaz."
+  - soru: "h = σ(W x + b) yazımında W'nin boyutu neyi gösterir?"
+    secenekler:
+      - "Satır sayısı nöron sayısı, sütun sayısı girdi sayısı"
+      - "Eğitimdeki epok sayısı"
+      - "Çıktıdaki sınıf sayısı"
+    dogru: 0
+    aciklama: "Her satır bir nöronun ağırlıklarıdır; satırın uzunluğu girdi sayısıdır."
+  - soru: "İleri yayılım sırasında ara değerler neden saklanır?"
+    secenekler:
+      - "Geri yayılım gradyanları hesaplarken onları kullanır"
+      - "Kaybı küçültmek için"
+      - "Ağırlıkları rastgele başlatmak için"
+    dogru: 0
+    aciklama: "Örneğin σ'nın türevi σ(z)(1 − σ(z)) ileri geçişte bulunan h ile hesaplanır."
+kaynaklar:
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "4.4"
+    baslik: "Matrix notation"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5.4"
+    baslik: "Back-Propagation Computation in Fully-Connected MLP"
+---

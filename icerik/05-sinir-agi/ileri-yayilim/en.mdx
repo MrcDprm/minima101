@@ -1,0 +1,131 @@
+---
+baslik: "What a forward pass is and how an input travels through a neural network"
+terim: "Forward pass, forward propagation"
+karsilik: "Forward pass"
+tanim: "Passing the input through the network layer by layer: each layer takes a weighted sum, passes it through an activation and hands the result to the next layer. At the end the output and the loss are computed."
+zorluk: orta
+sure: 7
+adimlar:
+  girdi:
+    baslik: "Input"
+    kisa: "Input"
+    metin: "Two numbers enter the network: x₁ = {x1}, x₂ = {x2}. Tap an input node to type another value."
+  gizli-toplam:
+    baslik: "Sum of the hidden layer"
+    kisa: "Hidden sum"
+    metin: "Each hidden neuron multiplies the two inputs by its own weights, adds them up and adds its bias: z₁ = {z1:3}, z₂ = {z2:3}. Together the four weights form a 2 × 2 matrix."
+  gizli-aktivasyon:
+    baslik: "Activation of the hidden layer"
+    kisa: "Hidden σ"
+    metin: "The sums pass through the sigmoid and are squeezed between 0 and 1: h₁ = {h1:3}, h₂ = {h2:3}. These two numbers are new features the network draws from the input."
+  cikti-toplam:
+    baslik: "Sum of the output"
+    kisa: "Output sum"
+    metin: "The output neuron multiplies the hidden values by v₁ and v₂, adds them up and adds the bias c: z = {zy:3}. For the output the inputs are no longer x but h."
+  cikti:
+    baslik: "Output"
+    kisa: "Output"
+    metin: "z passes through the sigmoid and the network's prediction comes out: ŷ = {y:3}. You can read it as the probability of class 1."
+  kayip:
+    baslik: "Loss"
+    kisa: "Loss"
+    metin: "The target is t = {t}. The squared error loss is L = ½ (ŷ − t)² = {L:3}. The loss tells in one number how far the prediction is from the target; training tries to make this number smaller."
+  matris:
+    baslik: "The same computation with matrices"
+    kisa: "Matrix"
+    metin: "All the steps fit in two lines: h = σ(W x + b) and ŷ = σ(v · h + c). W is the 2 × 2 weight matrix. Large networks compute exactly this; only the matrices grow, and the processor multiplies them fast."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "The forward pass is both how a prediction is made and the first half of training. During training every intermediate value is kept, because backpropagation reuses these values when it computes the gradients."
+hesap:
+  - "z₁ = w₁₁x₁ + w₂₁x₂ + b₁ = {z1:3}"
+  - "z₂ = w₁₂x₁ + w₂₂x₂ + b₂ = {z2:3}"
+  - "h₁ = σ(z₁) = {h1:3}, h₂ = σ(z₂) = {h2:3}"
+  - "ŷ = σ(v₁h₁ + v₂h₂ + c) = {y:3}"
+  - "L = ½ (ŷ − t)² = {L:3}"
+girdiler:
+  x1:
+    etiket: "First input, x₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  x2:
+    etiket: "Second input, x₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  w11:
+    etiket: "Weight from x₁ to h₁, w₁₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w21:
+    etiket: "Weight from x₂ to h₁, w₂₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b1:
+    etiket: "Bias of h₁, b₁"
+    ipucu: "Between −2 and 2."
+  w12:
+    etiket: "Weight from x₁ to h₂, w₁₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w22:
+    etiket: "Weight from x₂ to h₂, w₂₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b2:
+    etiket: "Bias of h₂, b₂"
+    ipucu: "Between −2 and 2."
+  v1:
+    etiket: "Weight from h₁ to the output, v₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  v2:
+    etiket: "Weight from h₂ to the output, v₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  c:
+    etiket: "Bias of the output, c"
+    ipucu: "Between −2 and 2."
+  t:
+    etiket: "Target, t"
+    ipucu: "Between 0 and 1. The loss is the distance of the prediction from it."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  z1: "z₁, b₁ = {b1}"
+  z2: "z₂, b₂ = {b2}"
+  h1: "h₁ = σ(z₁)"
+  h2: "h₂ = σ(z₂)"
+  zy: "z, c = {c}"
+  yhat: "ŷ = σ(z)"
+  kayip: "ŷ, L = {L:3}"
+dene: "Tap the input nodes and the weight boxes to type a value; change the biases and the target here. All intermediate values are recomputed at once."
+cozumluSoru:
+  soru: "With x₁ = 1, x₂ = 0.5 and the default weights, what are z₁ and h₁?"
+  adimlar:
+    - "z₁ = w₁₁x₁ + w₂₁x₂ + b₁ = 0.8 · 1 + (−0.4) · 0.5 + 0.1."
+    - "z₁ = 0.8 − 0.2 + 0.1 = 0.7."
+    - "h₁ = σ(0.7) = 1 / (1 + e^−0.7) ≈ 0.668."
+  cevap: "z₁ = 0.7 and h₁ ≈ 0.668."
+sorular:
+  - soru: "What would happen without an activation in the hidden layer?"
+    secenekler:
+      - "The network would be equivalent to a single linear layer"
+      - "The network would be more powerful"
+      - "The output would always be 0"
+    dogru: 0
+    aciklama: "Two linear maps in a row are again a linear map; without an activation, adding layers adds nothing."
+  - soru: "In h = σ(W x + b), what does the shape of W show?"
+    secenekler:
+      - "Its rows are the neurons, its columns the inputs"
+      - "The number of training epochs"
+      - "The number of output classes"
+    dogru: 0
+    aciklama: "Each row holds one neuron's weights; the length of a row is the number of inputs."
+  - soru: "Why are intermediate values kept during the forward pass?"
+    secenekler:
+      - "Backpropagation uses them to compute the gradients"
+      - "To make the loss smaller"
+      - "To initialize the weights randomly"
+    dogru: 0
+    aciklama: "For example the derivative of σ, σ(z)(1 − σ(z)), is computed from the h found in the forward pass."
+kaynaklar:
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "4.4"
+    baslik: "Matrix notation"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5.4"
+    baslik: "Back-Propagation Computation in Fully-Connected MLP"
+---
