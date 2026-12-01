@@ -1,0 +1,120 @@
+---
+baslik: "Gizli katman nedir, iki nöronluk bir katman XOR'u nasıl çözer"
+terim: "Hidden layer"
+karsilik: "Gizli katman"
+tanim: "Girdi ile çıktı arasındaki nöron katmanı. Her gizli nöron girdilerden yeni bir özellik hesaplar; çıktı nöronu bu özellikleri birleştirerek tek bir nöronun çizemeyeceği sınırları çizer."
+zorluk: orta
+sure: 7
+adimlar:
+  girdi:
+    baslik: "İki girdi"
+    kisa: "Girdi"
+    metin: "Girdiler a = {a}, b = {b}. Bir girdi düğümüne dokunup 0 ya da 1 yazabilirsin; ağ dört durumu da hesaplar."
+  gizli1:
+    baslik: "Birinci gizli nöron"
+    kisa: "h₁"
+    metin: "h₁ basamak aktivasyonlu bir nöron: sabiti {b1}. Varsayılan ağırlıklarla en az bir girdi 1 olunca ateşler, yani VEYA hesaplar. Şimdi h₁ = {h1}."
+  gizli2:
+    baslik: "İkinci gizli nöron"
+    kisa: "h₂"
+    metin: "h₂ de basamak aktivasyonlu, sabiti {b2}. Varsayılan ağırlıklarla ancak iki girdi de 1 olunca ateşler, yani VE hesaplar. Şimdi h₂ = {h2}."
+  cikti:
+    baslik: "Çıktı nöronu"
+    kisa: "Çıktı"
+    metin: "Çıktı nöronu h₁ ve h₂'yi v₁ ve v₂ ağırlıklarıyla toplar, sabiti {c}. Varsayılan ağırlıklarla VEYA olup VE olmayan durumda ateşler; bu, özel veyanın tanımı. Çıktı y = {y}."
+  tablo:
+    baslik: "Dört durum"
+    kisa: "Tablo"
+    metin: "(0, 0) için {t00}, (0, 1) için {t01}, (1, 0) için {t10}, (1, 1) için {t11}. Özel veyanın dört satırından {dogru} tanesi doğru."
+  uzay:
+    baslik: "Gizli katman uzayı büker"
+    kisa: "Uzay"
+    metin: "Gizli katman her girdiyi bir (h₁, h₂) çiftine taşır: (0, 0) → ({p00}, {q00}), (0, 1) → ({p01}, {q01}), (1, 0) → ({p10}, {q10}), (1, 1) → ({p11}, {q11}). Varsayılan ağırlıklarla (0, 1) ile (1, 0) aynı yere düşer; yeni uzayda tek bir doğru iki sınıfı ayırır, çıktı nöronu da tam olarak bunu yapar."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Burada ağırlıkları elle seçtik. Asıl güç, ağırlıkların veriden öğrenilmesindedir: geri yayılım konusu bunu gösterecek. Yeterince gizli nöronu olan tek katmanlı bir ağ bile her sürekli fonksiyona istenildiği kadar yaklaşabilir."
+hesap:
+  - "h₁ = basamak(w₁₁ · a + w₂₁ · b + {b1}) = {h1}"
+  - "h₂ = basamak(w₁₂ · a + w₂₂ · b + {b2}) = {h2}"
+  - "y = basamak(v₁ · h₁ + v₂ · h₂ + {c}) = {y}"
+girdiler:
+  a:
+    etiket: "Girdi a"
+    ipucu: "0 ya da 1. Sahnede düğüme dokunarak da değişir."
+  b:
+    etiket: "Girdi b"
+    ipucu: "0 ya da 1. Sahnede düğüme dokunarak da değişir."
+  w11:
+    etiket: "a'dan h₁'e ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w21:
+    etiket: "b'den h₁'e ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b1:
+    etiket: "h₁'in sabiti"
+    ipucu: "−2 ile 2 arasında."
+  w12:
+    etiket: "a'dan h₂'ye ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w22:
+    etiket: "b'den h₂'ye ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b2:
+    etiket: "h₂'nin sabiti"
+    ipucu: "−2 ile 2 arasında."
+  v1:
+    etiket: "h₁'den çıktıya ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  v2:
+    etiket: "h₂'den çıktıya ağırlık"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  c:
+    etiket: "Çıktının sabiti"
+    ipucu: "−2 ile 2 arasında."
+uyarilar:
+  xor-degil: "Bu ağırlıklarla ağ özel veyayı hesaplamıyor: dört durumdan {dogru} tanesi doğru."
+etiketler:
+  a: "a"
+  b: "b"
+  h1: "h₁, sabit {b1}"
+  h2: "h₂, sabit {b2}"
+  y: "y, sabit {c}"
+dene: "Girdi düğümlerine ve ağırlık kutularına dokunup değer yaz; sabitleri buradan değiştir. Gizli nöronlar ve çıktı hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Varsayılan ağırlıklarla a = 1, b = 1 için h₁, h₂ ve y kaçtır?"
+  adimlar:
+    - "h₁ = basamak(1 + 1 − 0,5) = basamak(1,5) = 1."
+    - "h₂ = basamak(1 + 1 − 1,5) = basamak(0,5) = 1."
+    - "y = basamak(1 · 1 − 1 · 1 − 0,5) = basamak(−0,5) = 0."
+  cevap: "h₁ = 1, h₂ = 1, y = 0; özel veyada (1, 1) için beklenen de 0."
+sorular:
+  - soru: "Gizli katmana neden gizli denir?"
+    secenekler:
+      - "Değerleri ne girdide ne çıktıda görünür"
+      - "Ağırlıkları rastgeledir"
+      - "Eğitimde kullanılmaz"
+    dogru: 0
+    aciklama: "Veride gizli nöronların doğru değeri yoktur; ağ bu ara özellikleri kendisi kurar."
+  - soru: "Bu ağda h₂ hangi kapıyı hesaplar?"
+    secenekler:
+      - "VE"
+      - "VEYA"
+      - "Özel veya"
+    dogru: 0
+    aciklama: "Sabiti −1,5 olduğu için ancak iki girdi de 1 olunca toplam sıfırı geçer."
+  - soru: "Gizli katman neden işe yarar?"
+    secenekler:
+      - "Girdiyi ayrılabilir olduğu yeni bir uzaya taşır"
+      - "Öğrenme oranını büyütür"
+      - "Girdileri siler"
+    dogru: 0
+    aciklama: "Özel veyanın dört noktası (h₁, h₂) uzayında tek bir doğruyla ayrılabilir hale gelir."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.1"
+    baslik: "Example: Learning XOR"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "3.1"
+    baslik: "Neural network example"
+---

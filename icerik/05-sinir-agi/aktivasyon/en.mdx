@@ -1,0 +1,90 @@
+---
+baslik: "What activation functions are: step, sigmoid, tanh and ReLU"
+terim: "Activation functions"
+karsilik: "Activation functions"
+tanim: "The non-linear function that turns a neuron's sum into its output. It gives the network the power to draw curved boundaries; its derivative sets how fast learning goes."
+zorluk: kolay
+sure: 7
+adimlar:
+  adim:
+    baslik: "Step"
+    kisa: "Step"
+    metin: "The first artificial neurons used a step: 1 if z is zero or more, 0 otherwise. For z = {z} the output is {adim}. Its derivative is zero everywhere, so it cannot be learned with gradients."
+  sigmoid:
+    baslik: "Sigmoid"
+    kisa: "Sigmoid"
+    metin: "The red curve is the sigmoid: a soft step, between 0 and 1. For z = {z} it is {sigmoid}. It reads like a probability."
+  tanh:
+    baslik: "tanh"
+    kisa: "tanh"
+    metin: "The blue curve is tanh: shaped like the sigmoid but between −1 and 1, symmetric around zero. For z = {z} it is {tanh}."
+  relu:
+    baslik: "ReLU"
+    kisa: "ReLU"
+    metin: "The yellow curve is ReLU: 0 if z is negative, otherwise z itself. For z = {z} it is {relu}. It is the cheapest to compute and the most used in deep networks today."
+  karsilastir:
+    baslik: "One z, four outputs"
+    kisa: "Compare"
+    metin: "For z = {z}: step {adim}, sigmoid {sigmoid}, tanh {tanh}, ReLU {relu}. Drag the vertical line to change z."
+  turev:
+    baslik: "Derivatives"
+    kisa: "Derivative"
+    metin: "Learning rests on derivatives. The sigmoid's derivative is at most 0.25 and falls to zero as z grows; here it is {sTurev}. ReLU's derivative is always 1 for positive z; here it is {rTurev}. That is why gradients vanish with sigmoids in deep networks, but not with ReLU."
+  secim:
+    baslik: "Which one when"
+    kisa: "Choice"
+    metin: "Hidden layers mostly use ReLU or its variants. At the output the job decides: sigmoid for two classes, softmax for many, no activation for predicting a number."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Without activations, however many layers a network had, it would equal a single linear function. Choosing the right activation can decide whether a network can be trained at all."
+hesap:
+  - "step = {adim}, σ(z) = {sigmoid}, tanh(z) = {tanh}, ReLU(z) = {relu}"
+  - "σ′(z) = σ(z)(1 − σ(z)) = {sTurev}"
+  - "tanh′(z) = 1 − tanh²(z) = {tTurev}, ReLU′(z) = {rTurev}"
+girdiler:
+  z:
+    etiket: "The neuron's sum, z"
+    ipucu: "Between −5 and 5. It also changes when you drag the ring at the bottom of the vertical line left or right."
+etiketler:
+  x: "z"
+  y: "output"
+dene: "Drag the ring at the bottom of the vertical line; the values of the four functions and their derivatives change at once."
+cozumluSoru:
+  soru: "For z = 2, what are the sigmoid, tanh and ReLU outputs, and the sigmoid's derivative?"
+  adimlar:
+    - "σ(2) = 1 / (1 + e⁻²) ≈ 0.88."
+    - "tanh(2) ≈ 0.96."
+    - "ReLU(2) = 2."
+    - "σ′(2) = 0.88 · 0.12 ≈ 0.105."
+  cevap: "Sigmoid 0.88, tanh 0.96, ReLU 2; the sigmoid's derivative is about 0.10."
+sorular:
+  - soru: "Why is the step function unfit for gradient learning?"
+    secenekler:
+      - "Its derivative is zero everywhere"
+      - "It is very slow to compute"
+      - "It gives negative values"
+    dogru: 0
+    aciklama: "With a zero derivative there is no information about which way to change the weights."
+  - soru: "Why is ReLU liked in hidden layers?"
+    secenekler:
+      - "Its derivative is 1 for positive z, so gradients do not vanish"
+      - "Its output is always between 0 and 1"
+      - "It never gives zero"
+    dogru: 0
+    aciklama: "The sigmoid's derivative is small, so multiplied across layers the gradient fades; with ReLU it does not."
+  - soru: "How does tanh differ from the sigmoid?"
+    secenekler:
+      - "Its output is between −1 and 1 and centred on zero"
+      - "Its derivative is always 1"
+      - "It is shaped like a step"
+    dogru: 0
+    aciklama: "tanh(z) = 2σ(2z) − 1; the same shape, shifted and stretched around zero."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.3.1"
+    baslik: "Rectified Linear Units and Their Generalizations"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.3.2"
+    baslik: "Logistic Sigmoid and Hyperbolic Tangent"
+---

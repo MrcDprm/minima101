@@ -1,0 +1,90 @@
+---
+baslik: "What the perceptron learning rule is and how a neuron learns from its errors"
+terim: "Perceptron learning rule"
+karsilik: "Perceptron learning rule"
+tanim: "The learning method in which a single neuron with a step activation fixes its weights on every example it gets wrong, with the rule w ← w + η · (y − ŷ) · x."
+zorluk: orta
+sure: 8
+adimlar:
+  kapi:
+    baslik: "A logic gate"
+    kisa: "Gate"
+    metin: "The four dots are every state of two inputs: (0, 0), (0, 1), (1, 0), (1, 1). Red circles have output 1, blue squares 0. Tap a dot to change its expected output; you can build any gate you like."
+  baslangic:
+    baslik: "Starting weights"
+    kisa: "Start"
+    metin: "The neuron starts with w₁ = {w1}, w₂ = {w2}, b = {b}. The black line is w₁x₁ + w₂x₂ + b = 0: the red region says 1, the blue region 0. Some dots are in the wrong region."
+  guncelle:
+    baslik: "Learning from errors"
+    kisa: "Epoch {epok}"
+    metin: "In epoch {epok}, the dot ({pa}, {pb}) is wrong: expected {beklenen}, the neuron's output {cikti}. The rule pushes the weights in proportion to the difference: w₁ = {w1}, w₂ = {w2}, b = {b}. This step made {grupSayi} updates."
+  ogrendi:
+    baslik: "Learned"
+    kisa: "Learned"
+    metin: "In epoch {epok} no dot is left wrong; {guncelleme} updates in all were enough. The final weights are w₁ = {w1}, w₂ = {w2}, b = {b}. If the dots can be separated by a line, the perceptron always finds a separating line in the end."
+  ogrenemedi:
+    baslik: "Could not learn"
+    kisa: "Failed"
+    metin: "10 epochs are over and some dots are still wrong. The weights keep going round in circles. Perhaps no single line can separate this gate; the next topic looks at exactly that."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "The perceptron, built by Rosenblatt in 1958, was one of the first learning machines. The rule is simple, but the idea is still the same today: measure the error, push the weights in the direction that reduces it."
+hesap:
+  - "ŷ = 1 if w₁x₁ + w₂x₂ + b ≥ 0, otherwise 0"
+  - "w₁ ← w₁ + η · (y − ŷ) · x₁, w₂ ← w₂ + η · (y − ŷ) · x₂, b ← b + η · (y − ŷ)"
+  - "now: w₁ = {w1}, w₂ = {w2}, b = {b}"
+girdiler:
+  kapi:
+    etiket: "Ready-made gate"
+    ipucu: "1 AND, 2 OR, 3 XOR. Picking one fills the four outputs from that gate."
+  lr:
+    etiket: "Learning rate, η"
+    ipucu: "Between 0.05 and 1."
+  w1:
+    etiket: "Starting w₁"
+    ipucu: "Between −1 and 1."
+  w2:
+    etiket: "Starting w₂"
+    ipucu: "Between −1 and 1."
+  b:
+    etiket: "Starting b"
+    ipucu: "Between −1 and 1."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Tap a dot in the scene to switch its expected output between 0 and 1. Change the ready-made gate, the learning rate and the starting weights here."
+cozumluSoru:
+  soru: "w₁ = 0, w₂ = 0, b = 0 and η = 1. The expected output of the dot (1, 1) is 0. What does the neuron say for this dot, and how do the weights change?"
+  adimlar:
+    - "z = 0 · 1 + 0 · 1 + 0 = 0, and the step gives 1 at 0: ŷ = 1."
+    - "The difference is y − ŷ = 0 − 1 = −1."
+    - "w₁ = 0 + 1 · (−1) · 1 = −1, w₂ = −1, b = 0 + 1 · (−1) = −1."
+  cevap: "The neuron says 1 and is wrong; the new weights are w₁ = −1, w₂ = −1, b = −1."
+sorular:
+  - soru: "What happens to the weights when the perceptron classifies a dot right?"
+    secenekler:
+      - "They do not change"
+      - "They all reset to zero"
+      - "They change at random"
+    dogru: 0
+    aciklama: "The difference y − ŷ = 0, so the update is zero too."
+  - soru: "When does the perceptron always learn?"
+    secenekler:
+      - "When the classes can be separated by a single line"
+      - "When the learning rate is 1"
+      - "When the number of dots is even"
+    dogru: 0
+    aciklama: "The perceptron convergence theorem: on linearly separable data a separating line is found after a finite number of updates."
+  - soru: "What does the learning rate η set?"
+    secenekler:
+      - "How much the weights change at each update"
+      - "The number of dots"
+      - "The activation function"
+    dogru: 0
+    aciklama: "The update is multiplied by η; a large η means a large step."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.6.3"
+    baslik: "Linear classifiers with a hard threshold"
+---

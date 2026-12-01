@@ -1,0 +1,109 @@
+---
+baslik: "XOR problemi: tek bir nöron neden özel veyayı öğrenemez"
+terim: "The XOR problem, linear separability"
+karsilik: "Tek doğrunun sınırı"
+tanim: "Tek bir nöron girdi uzayını tek bir doğruyla ikiye böler. Özel veyanın çıktıları böyle bir doğruyla ayrılamaz; bunun için en az bir gizli katman gerekir."
+zorluk: orta
+sure: 7
+adimlar:
+  kapi:
+    baslik: "Özel veya"
+    kisa: "Kapı"
+    metin: "Özel veya, XOR: iki girdiden yalnızca biri 1 ise çıktı 1. Kırmızı daireler çıktısı 1, mavi kareler 0 olan noktalar. Bir noktaya dokununca beklenen çıktısı değişir."
+  baslangic:
+    baslik: "Başlangıç ağırlıkları"
+    kisa: "Başlangıç"
+    metin: "Nöron w₁ = {w1}, w₂ = {w2}, b = {b} ile başlıyor. Siyah çizgi w₁x₁ + w₂x₂ + b = 0 doğrusu: kırmızı bölge 1, mavi bölge 0 der."
+  guncelle:
+    baslik: "Perceptron deniyor"
+    kisa: "{epok}. epok"
+    metin: "{epok}. epokta ({pa}, {pb}) noktası yanlış: beklenen {beklenen}, çıktı {cikti}. Ağırlıklar güncellendi: w₁ = {w1}, w₂ = {w2}, b = {b}. Bu adımda {grupSayi} güncelleme yapıldı."
+  ogrendi:
+    baslik: "Öğrendi"
+    kisa: "Öğrendi"
+    metin: "{epok}. epokta hiçbir nokta yanlış kalmadı; toplam {guncelleme} güncelleme. Son ağırlıklar w₁ = {w1}, w₂ = {w2}, b = {b}."
+  ogrenemedi:
+    baslik: "Öğrenemedi"
+    kisa: "Öğrenemedi"
+    metin: "10 epok ve {guncelleme} güncelleme bitti, hala yanlış noktalar var. Doğru bir yandan öbür yana dönüp duruyor."
+  ayrilabilir:
+    baslik: "Bu kapı ayrılabiliyor"
+    kisa: "Ayrılabilir"
+    metin: "Kurduğun kapıyı tek bir doğru ayırabildiği için perceptron öğrendi. Özel veyaya dönmek için hazır kapıyı 3 yap."
+  yavas:
+    baslik: "Ayrılabilir ama süre yetmedi"
+    kisa: "Süre yetmedi"
+    metin: "Kurduğun kapıyı tek bir doğru ayırabilir, ama 10 epok yetmedi. Öğrenme oranını büyüt ya da başlangıç ağırlıklarını değiştir. Özel veyaya dönmek için hazır kapıyı 3 yap."
+  imkansiz:
+    baslik: "Hiçbir doğru ayıramaz"
+    kisa: "İmkansız"
+    metin: "Bu kapıda kırmızılar bir çaprazda, maviler öteki çaprazda durur. Hangi doğruyu çizersen çiz, bir yanında iki renk birden kalır. Bu yüzden perceptron ne kadar uğraşırsa uğraşsın öğrenemez; Minsky ve Papert 1969'da bunu gösterdi."
+  iki-dogru:
+    baslik: "İki doğru yeter"
+    kisa: "İki doğru"
+    metin: "Bir yerine iki doğru kullanılırsa sorun çözülür: x₁ + x₂ = 0,5 doğrusunun üstü ve x₁ + x₂ = 1,5 doğrusunun altı, yani aradaki şerit, özel veyanın 1 bölgesidir. Her doğru bir nöron; ikisini birleştiren üçüncü bir nöron gerekir. Bu, gizli katmandır."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Tek doğrunun sınırı yapay zekada yıllarca süren bir durgunluğa yol açtı. Çözüm katman eklemekti: gizli katmanlı ağlar her biçimde sınır çizebilir. Bugünkü derin öğrenmenin çıkış noktası budur."
+hesap:
+  - "ŷ = 1 eğer w₁x₁ + w₂x₂ + b ≥ 0, değilse 0"
+  - "şimdi: w₁ = {w1}, w₂ = {w2}, b = {b}"
+girdiler:
+  kapi:
+    etiket: "Hazır kapı"
+    ipucu: "1 VE, 2 VEYA, 3 özel veya. Seçince dört çıktı o kapıdan dolar; bu konu 3 ile başlar."
+  lr:
+    etiket: "Öğrenme oranı, η"
+    ipucu: "0,05 ile 1 arasında."
+  w1:
+    etiket: "Başlangıç w₁"
+    ipucu: "−1 ile 1 arasında."
+  w2:
+    etiket: "Başlangıç w₂"
+    ipucu: "−1 ile 1 arasında."
+  b:
+    etiket: "Başlangıç b"
+    ipucu: "−1 ile 1 arasında."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Sahnede bir noktaya dokununca beklenen çıktısı 0 ile 1 arasında değişir. Hazır kapıyı, öğrenme oranını ve başlangıç ağırlıklarını buradan değiştir."
+cozumluSoru:
+  soru: "Özel veyayı tek bir nöronun hesaplayamayacağını w₁x₁ + w₂x₂ + b ile gösterin."
+  adimlar:
+    - "(0, 0) için çıktı 0 olmalı: b < 0."
+    - "(0, 1) ve (1, 0) için 1 olmalı: w₂ + b ≥ 0 ve w₁ + b ≥ 0."
+    - "İkisi toplanınca w₁ + w₂ + 2b ≥ 0, yani w₁ + w₂ + b ≥ −b > 0."
+    - "Ama (1, 1) için çıktı 0 olmalı: w₁ + w₂ + b < 0. Çelişki."
+  cevap: "Bu dört koşulu aynı anda sağlayan w₁, w₂, b yoktur; tek bir nöron özel veyayı hesaplayamaz."
+sorular:
+  - soru: "Özel veyanın çıktısı ne zaman 1'dir?"
+    secenekler:
+      - "İki girdiden yalnızca biri 1 iken"
+      - "İki girdi de 1 iken"
+      - "İki girdi de 0 iken"
+    dogru: 0
+    aciklama: "Özel veya girdiler farklıyken 1, aynıyken 0 verir."
+  - soru: "Tek bir nöron neden özel veyayı öğrenemez?"
+    secenekler:
+      - "Sınırı tek bir doğrudur ve özel veya doğrusal ayrılabilir değildir"
+      - "Öğrenme oranı küçüktür"
+      - "Dört nokta azdır"
+    dogru: 0
+    aciklama: "Hiçbir doğru iki kırmızıyı bir yana, iki maviyi öbür yana ayıramaz."
+  - soru: "Özel veyayı hesaplamak için en az ne gerekir?"
+    secenekler:
+      - "Bir gizli katman"
+      - "Daha büyük bir öğrenme oranı"
+      - "Daha çok epok"
+    dogru: 0
+    aciklama: "İki gizli nöron iki doğruyu, çıktı nöronu da ikisinin birleşimini hesaplar."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.1"
+    baslik: "Example: Learning XOR"
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.6.3"
+    baslik: "Linear classifiers with a hard threshold"
+---

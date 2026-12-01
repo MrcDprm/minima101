@@ -1,0 +1,109 @@
+---
+baslik: "The XOR problem: why a single neuron cannot learn exclusive or"
+terim: "The XOR problem, linear separability"
+karsilik: "The limit of a single line"
+tanim: "A single neuron splits the input space in two with a single line. The outputs of exclusive or cannot be separated by such a line; that needs at least one hidden layer."
+zorluk: orta
+sure: 7
+adimlar:
+  kapi:
+    baslik: "Exclusive or"
+    kisa: "Gate"
+    metin: "Exclusive or, XOR: the output is 1 when only one of the two inputs is 1. Red circles are dots with output 1, blue squares those with 0. Tap a dot to change its expected output."
+  baslangic:
+    baslik: "Starting weights"
+    kisa: "Start"
+    metin: "The neuron starts with w₁ = {w1}, w₂ = {w2}, b = {b}. The black line is w₁x₁ + w₂x₂ + b = 0: the red region says 1, the blue region 0."
+  guncelle:
+    baslik: "The perceptron tries"
+    kisa: "Epoch {epok}"
+    metin: "In epoch {epok}, the dot ({pa}, {pb}) is wrong: expected {beklenen}, output {cikti}. The weights were updated: w₁ = {w1}, w₂ = {w2}, b = {b}. This step made {grupSayi} updates."
+  ogrendi:
+    baslik: "Learned"
+    kisa: "Learned"
+    metin: "In epoch {epok} no dot is left wrong; {guncelleme} updates in all. The final weights are w₁ = {w1}, w₂ = {w2}, b = {b}."
+  ogrenemedi:
+    baslik: "Could not learn"
+    kisa: "Failed"
+    metin: "10 epochs and {guncelleme} updates are over, and some dots are still wrong. The line keeps swinging from one side to the other."
+  ayrilabilir:
+    baslik: "This gate can be separated"
+    kisa: "Separable"
+    metin: "A single line can separate the gate you built, so the perceptron learned. To go back to exclusive or, set the ready-made gate to 3."
+  yavas:
+    baslik: "Separable, but time ran out"
+    kisa: "Out of time"
+    metin: "A single line can separate the gate you built, but 10 epochs were not enough. Raise the learning rate or change the starting weights. To go back to exclusive or, set the ready-made gate to 3."
+  imkansiz:
+    baslik: "No line can separate it"
+    kisa: "Impossible"
+    metin: "In this gate the reds sit on one diagonal and the blues on the other. Whatever line you draw, both colours remain on one of its sides. So however hard it tries, the perceptron cannot learn; Minsky and Papert showed this in 1969."
+  iki-dogru:
+    baslik: "Two lines are enough"
+    kisa: "Two lines"
+    metin: "Using two lines instead of one solves it: above the line x₁ + x₂ = 0.5 and below x₁ + x₂ = 1.5, that is the strip between them, is the 1 region of exclusive or. Each line is a neuron; a third neuron is needed to combine them. That is a hidden layer."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "The limit of a single line led to years of stagnation in artificial intelligence. The answer was to add layers: networks with hidden layers can draw boundaries of any shape. This is where today's deep learning starts."
+hesap:
+  - "ŷ = 1 if w₁x₁ + w₂x₂ + b ≥ 0, otherwise 0"
+  - "now: w₁ = {w1}, w₂ = {w2}, b = {b}"
+girdiler:
+  kapi:
+    etiket: "Ready-made gate"
+    ipucu: "1 AND, 2 OR, 3 XOR. Picking one fills the four outputs from that gate; this topic starts with 3."
+  lr:
+    etiket: "Learning rate, η"
+    ipucu: "Between 0.05 and 1."
+  w1:
+    etiket: "Starting w₁"
+    ipucu: "Between −1 and 1."
+  w2:
+    etiket: "Starting w₂"
+    ipucu: "Between −1 and 1."
+  b:
+    etiket: "Starting b"
+    ipucu: "Between −1 and 1."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Tap a dot in the scene to switch its expected output between 0 and 1. Change the ready-made gate, the learning rate and the starting weights here."
+cozumluSoru:
+  soru: "Show with w₁x₁ + w₂x₂ + b that a single neuron cannot compute exclusive or."
+  adimlar:
+    - "For (0, 0) the output must be 0: b < 0."
+    - "For (0, 1) and (1, 0) it must be 1: w₂ + b ≥ 0 and w₁ + b ≥ 0."
+    - "Adding the two gives w₁ + w₂ + 2b ≥ 0, so w₁ + w₂ + b ≥ −b > 0."
+    - "But for (1, 1) the output must be 0: w₁ + w₂ + b < 0. A contradiction."
+  cevap: "No w₁, w₂, b meet these four conditions at once; a single neuron cannot compute exclusive or."
+sorular:
+  - soru: "When is the output of exclusive or 1?"
+    secenekler:
+      - "When only one of the two inputs is 1"
+      - "When both inputs are 1"
+      - "When both inputs are 0"
+    dogru: 0
+    aciklama: "Exclusive or gives 1 when the inputs differ and 0 when they are the same."
+  - soru: "Why can a single neuron not learn exclusive or?"
+    secenekler:
+      - "Its boundary is a single line and exclusive or is not linearly separable"
+      - "The learning rate is small"
+      - "Four dots are too few"
+    dogru: 0
+    aciklama: "No line can put the two reds on one side and the two blues on the other."
+  - soru: "What is needed at least to compute exclusive or?"
+    secenekler:
+      - "A hidden layer"
+      - "A larger learning rate"
+      - "More epochs"
+    dogru: 0
+    aciklama: "Two hidden neurons compute two lines and the output neuron combines them."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.1"
+    baslik: "Example: Learning XOR"
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "19.6.3"
+    baslik: "Linear classifiers with a hard threshold"
+---

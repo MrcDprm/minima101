@@ -1,0 +1,90 @@
+---
+baslik: "Perceptron öğrenme kuralı nedir, bir nöron hatasından nasıl öğrenir"
+terim: "Perceptron learning rule"
+karsilik: "Perceptron öğrenme kuralı"
+tanim: "Basamak aktivasyonlu tek bir nöronun, yanlış sınıfladığı her örnekte ağırlıklarını w ← w + η · (y − ŷ) · x kuralıyla düzelttiği öğrenme yöntemi."
+zorluk: orta
+sure: 8
+adimlar:
+  kapi:
+    baslik: "Bir mantık kapısı"
+    kisa: "Kapı"
+    metin: "Dört nokta iki girdinin bütün halleri: (0, 0), (0, 1), (1, 0), (1, 1). Kırmızı daireler çıktısı 1, mavi kareler 0 olanlar. Bir noktaya dokununca beklenen çıktısı değişir; istediğin kapıyı kurabilirsin."
+  baslangic:
+    baslik: "Başlangıç ağırlıkları"
+    kisa: "Başlangıç"
+    metin: "Nöron w₁ = {w1}, w₂ = {w2}, b = {b} ile başlıyor. Siyah çizgi w₁x₁ + w₂x₂ + b = 0 doğrusu: kırmızı bölge 1, mavi bölge 0 der. Bazı noktalar yanlış bölgede."
+  guncelle:
+    baslik: "Hatadan öğrenmek"
+    kisa: "{epok}. epok"
+    metin: "{epok}. epokta ({pa}, {pb}) noktası yanlış: beklenen {beklenen}, nöronun çıktısı {cikti}. Kural ağırlıkları farkla orantılı itiyor: w₁ = {w1}, w₂ = {w2}, b = {b}. Bu adımda {grupSayi} güncelleme yapıldı."
+  ogrendi:
+    baslik: "Öğrendi"
+    kisa: "Öğrendi"
+    metin: "{epok}. epokta hiçbir nokta yanlış kalmadı; toplam {guncelleme} güncelleme yeter. Son ağırlıklar w₁ = {w1}, w₂ = {w2}, b = {b}. Noktalar bir doğruyla ayrılabiliyorsa perceptron her zaman sonunda bir ayıran doğru bulur."
+  ogrenemedi:
+    baslik: "Öğrenemedi"
+    kisa: "Öğrenemedi"
+    metin: "10 epok bitti, hala yanlış noktalar var. Ağırlıklar dönüp duruyor. Bu kapıyı tek bir doğru ayıramıyor olabilir; bir sonraki konu tam olarak bunu inceliyor."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Perceptron, 1958'de Rosenblatt'ın kurduğu ilk öğrenen makinelerden biri. Kural basit ama fikir bugün de aynı: hatayı ölç, ağırlıkları hatayı azaltan yöne it."
+hesap:
+  - "ŷ = 1 eğer w₁x₁ + w₂x₂ + b ≥ 0, değilse 0"
+  - "w₁ ← w₁ + η · (y − ŷ) · x₁, w₂ ← w₂ + η · (y − ŷ) · x₂, b ← b + η · (y − ŷ)"
+  - "şimdi: w₁ = {w1}, w₂ = {w2}, b = {b}"
+girdiler:
+  kapi:
+    etiket: "Hazır kapı"
+    ipucu: "1 VE, 2 VEYA, 3 özel veya. Seçince dört çıktı o kapıdan dolar."
+  lr:
+    etiket: "Öğrenme oranı, η"
+    ipucu: "0,05 ile 1 arasında."
+  w1:
+    etiket: "Başlangıç w₁"
+    ipucu: "−1 ile 1 arasında."
+  w2:
+    etiket: "Başlangıç w₂"
+    ipucu: "−1 ile 1 arasında."
+  b:
+    etiket: "Başlangıç b"
+    ipucu: "−1 ile 1 arasında."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Sahnede bir noktaya dokununca beklenen çıktısı 0 ile 1 arasında değişir. Hazır kapıyı, öğrenme oranını ve başlangıç ağırlıklarını buradan değiştir."
+cozumluSoru:
+  soru: "w₁ = 0, w₂ = 0, b = 0 ve η = 1. (1, 1) noktasının beklenen çıktısı 0. Nöron bu noktada ne der, ağırlıklar nasıl değişir?"
+  adimlar:
+    - "z = 0 · 1 + 0 · 1 + 0 = 0, basamak 0'da 1 verir: ŷ = 1."
+    - "Fark y − ŷ = 0 − 1 = −1."
+    - "w₁ = 0 + 1 · (−1) · 1 = −1, w₂ = −1, b = 0 + 1 · (−1) = −1."
+  cevap: "Nöron 1 der ve yanılır; yeni ağırlıklar w₁ = −1, w₂ = −1, b = −1."
+sorular:
+  - soru: "Perceptron bir noktayı doğru sınıflarsa ağırlıklara ne olur?"
+    secenekler:
+      - "Değişmez"
+      - "Hepsi sıfırlanır"
+      - "Rastgele değişir"
+    dogru: 0
+    aciklama: "Fark y − ŷ = 0 olduğu için güncelleme de sıfırdır."
+  - soru: "Perceptron hangi durumda her zaman öğrenir?"
+    secenekler:
+      - "Sınıflar tek bir doğruyla ayrılabiliyorsa"
+      - "Öğrenme oranı 1 ise"
+      - "Nokta sayısı çiftse"
+    dogru: 0
+    aciklama: "Perceptron yakınsama teoremi: doğrusal ayrılabilir veride sonlu sayıda güncellemeyle bir ayıran doğru bulunur."
+  - soru: "Öğrenme oranı η neyi belirler?"
+    secenekler:
+      - "Her güncellemede ağırlıkların ne kadar değişeceğini"
+      - "Nokta sayısını"
+      - "Aktivasyon fonksiyonunu"
+    dogru: 0
+    aciklama: "Güncelleme η ile çarpılır; büyük η büyük adım demektir."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "19.6.3"
+    baslik: "Linear classifiers with a hard threshold"
+---

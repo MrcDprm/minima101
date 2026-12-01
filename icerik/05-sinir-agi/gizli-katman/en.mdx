@@ -1,0 +1,120 @@
+---
+baslik: "What a hidden layer is and how a layer of two neurons solves XOR"
+terim: "Hidden layer"
+karsilik: "Hidden layer"
+tanim: "The layer of neurons between input and output. Each hidden neuron computes a new feature from the inputs; the output neuron combines these features and draws boundaries a single neuron cannot."
+zorluk: orta
+sure: 7
+adimlar:
+  girdi:
+    baslik: "Two inputs"
+    kisa: "Input"
+    metin: "The inputs are a = {a}, b = {b}. Tap an input node to type 0 or 1; the network computes all four cases."
+  gizli1:
+    baslik: "The first hidden neuron"
+    kisa: "h₁"
+    metin: "h₁ is a neuron with a step activation and bias {b1}. With the default weights it fires when at least one input is 1, that is it computes OR. Now h₁ = {h1}."
+  gizli2:
+    baslik: "The second hidden neuron"
+    kisa: "h₂"
+    metin: "h₂ also has a step activation, with bias {b2}. With the default weights it fires only when both inputs are 1, that is it computes AND. Now h₂ = {h2}."
+  cikti:
+    baslik: "The output neuron"
+    kisa: "Output"
+    metin: "The output neuron adds h₁ and h₂ with the weights v₁ and v₂, bias {c}. With the default weights it fires when OR holds but AND does not; that is the definition of exclusive or. The output is y = {y}."
+  tablo:
+    baslik: "Four cases"
+    kisa: "Table"
+    metin: "{t00} for (0, 0), {t01} for (0, 1), {t10} for (1, 0), {t11} for (1, 1). {dogru} of the four rows of exclusive or are right."
+  uzay:
+    baslik: "The hidden layer bends the space"
+    kisa: "Space"
+    metin: "The hidden layer moves each input to an (h₁, h₂) pair: (0, 0) → ({p00}, {q00}), (0, 1) → ({p01}, {q01}), (1, 0) → ({p10}, {q10}), (1, 1) → ({p11}, {q11}). With the default weights (0, 1) and (1, 0) land on the same spot; in the new space a single line separates the two classes, and that is exactly what the output neuron does."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "Here we picked the weights by hand. The real power is that weights are learned from data: the backpropagation topic will show it. Even a network with one hidden layer, given enough neurons, can get as close as needed to any continuous function."
+hesap:
+  - "h₁ = step(w₁₁ · a + w₂₁ · b + {b1}) = {h1}"
+  - "h₂ = step(w₁₂ · a + w₂₂ · b + {b2}) = {h2}"
+  - "y = step(v₁ · h₁ + v₂ · h₂ + {c}) = {y}"
+girdiler:
+  a:
+    etiket: "Input a"
+    ipucu: "0 or 1. It also changes when you tap the node in the scene."
+  b:
+    etiket: "Input b"
+    ipucu: "0 or 1. It also changes when you tap the node in the scene."
+  w11:
+    etiket: "Weight from a to h₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w21:
+    etiket: "Weight from b to h₁"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b1:
+    etiket: "Bias of h₁"
+    ipucu: "Between −2 and 2."
+  w12:
+    etiket: "Weight from a to h₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  w22:
+    etiket: "Weight from b to h₂"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  b2:
+    etiket: "Bias of h₂"
+    ipucu: "Between −2 and 2."
+  v1:
+    etiket: "Weight from h₁ to the output"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  v2:
+    etiket: "Weight from h₂ to the output"
+    ipucu: "Between −2 and 2. It also changes when you tap the weight box in the scene."
+  c:
+    etiket: "Bias of the output"
+    ipucu: "Between −2 and 2."
+uyarilar:
+  xor-degil: "With these weights the network does not compute exclusive or: {dogru} of the four cases are right."
+etiketler:
+  a: "a"
+  b: "b"
+  h1: "h₁, bias {b1}"
+  h2: "h₂, bias {b2}"
+  y: "y, bias {c}"
+dene: "Tap the input nodes and the weight boxes to type a value; change the biases here. The hidden neurons and the output are recomputed at once."
+cozumluSoru:
+  soru: "With the default weights, what are h₁, h₂ and y for a = 1, b = 1?"
+  adimlar:
+    - "h₁ = step(1 + 1 − 0.5) = step(1.5) = 1."
+    - "h₂ = step(1 + 1 − 1.5) = step(0.5) = 1."
+    - "y = step(1 · 1 − 1 · 1 − 0.5) = step(−0.5) = 0."
+  cevap: "h₁ = 1, h₂ = 1, y = 0; for (1, 1) exclusive or also expects 0."
+sorular:
+  - soru: "Why is a hidden layer called hidden?"
+    secenekler:
+      - "Its values appear neither in the input nor in the output"
+      - "Its weights are random"
+      - "It is not used in training"
+    dogru: 0
+    aciklama: "The data has no right values for the hidden neurons; the network builds these in-between features itself."
+  - soru: "Which gate does h₂ compute in this network?"
+    secenekler:
+      - "AND"
+      - "OR"
+      - "Exclusive or"
+    dogru: 0
+    aciklama: "With a bias of −1.5, the sum passes zero only when both inputs are 1."
+  - soru: "Why does a hidden layer help?"
+    secenekler:
+      - "It moves the input to a new space where it is separable"
+      - "It raises the learning rate"
+      - "It deletes inputs"
+    dogru: 0
+    aciklama: "The four dots of exclusive or become separable by a single line in the (h₁, h₂) space."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.1"
+    baslik: "Example: Learning XOR"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "3.1"
+    baslik: "Neural network example"
+---

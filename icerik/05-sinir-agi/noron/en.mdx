@@ -1,0 +1,106 @@
+---
+baslik: "What an artificial neuron is and how a weighted sum and activation work"
+terim: "Artificial neuron"
+karsilik: "Neuron"
+tanim: "A unit of computation that multiplies its inputs by their weights, adds them up, adds a constant b and passes the result through an activation function: y = σ(w₁x₁ + w₂x₂ + b)."
+zorluk: kolay
+sure: 6
+adimlar:
+  girdiler:
+    baslik: "Inputs"
+    kisa: "Inputs"
+    metin: "The neuron takes numbers: x₁ = {x1}, x₂ = {x2}. The third input is always 1; its weight will be b. Tap a node to change its value."
+  agirliklar:
+    baslik: "Weights"
+    kisa: "Weights"
+    metin: "Each input has a weight: w₁ = {w1}, w₂ = {w2}, b = {b}. A red line is a positive weight, a blue line a negative one; the thicker the line, the larger the weight. Learning means tuning these numbers."
+  carpim:
+    baslik: "Input times weight"
+    kisa: "Product"
+    metin: "Each input is multiplied by its weight: {x1} · {w1} = {p1}, {x2} · {w2} = {p2}, 1 · {b} = {b}. An input with a large weight affects the result more."
+  toplam:
+    baslik: "The sum"
+    kisa: "Sum"
+    metin: "The products are added: z = {p1} + {p2} + {b} = {z}. This is the same linear score as in logistic regression."
+  aktivasyon:
+    baslik: "Activation"
+    kisa: "Activation"
+    metin: "The sum passes through the sigmoid: y = σ({z}) = {y}. The activation limits the neuron's output and adds a non-linear step to the network."
+  karar-bir:
+    baslik: "The neuron fires"
+    kisa: "Decision"
+    metin: "The output is {y}, at or above 0.5: the neuron says 1 for this input. The red circle is a firing neuron."
+  karar-sifir:
+    baslik: "The neuron stays quiet"
+    kisa: "Decision"
+    metin: "The output is {y}, below 0.5: the neuron says 0 for this input. The blue circle is a quiet neuron."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "A neural network is thousands of these units connected in layers. This simple computation, inspired by the brain's neuron, is also the building block of language models."
+hesap:
+  - "z = x₁ · w₁ + x₂ · w₂ + b = {p1} + {p2} + {b} = {z}"
+  - "y = σ(z) = 1 / (1 + e⁻ᶻ) = {y}"
+girdiler:
+  x1:
+    etiket: "First input, x₁"
+    ipucu: "Between −3 and 3. It also changes when you tap the node in the scene."
+  x2:
+    etiket: "Second input, x₂"
+    ipucu: "Between −3 and 3. It also changes when you tap the node in the scene."
+  w1:
+    etiket: "First weight, w₁"
+    ipucu: "Between −3 and 3. It also changes when you tap the weight box in the scene."
+  w2:
+    etiket: "Second weight, w₂"
+    ipucu: "Between −3 and 3. It also changes when you tap the weight box in the scene."
+  b:
+    etiket: "Bias, b"
+    ipucu: "Between −3 and 3. It also changes when you tap the weight box of the constant input in the scene."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  bir: "constant 1"
+  z: "sum z"
+  y: "output y"
+  p1: "{p1}"
+  p2: "{p2}"
+  pb: "{b}"
+  sigma: "σ"
+dene: "Tap the input nodes and the weight boxes and type a value; the sum and the output are recomputed at once."
+cozumluSoru:
+  soru: "A neuron has inputs x₁ = 1, x₂ = 3, weights w₁ = 2, w₂ = −1 and bias b = 0.5. What are its sum and sigmoid output?"
+  adimlar:
+    - "z = 1 · 2 + 3 · (−1) + 0.5 = 2 − 3 + 0.5 = −0.5."
+    - "y = σ(−0.5) = 1 / (1 + e^0.5) ≈ 1 / (1 + 1.65) ≈ 0.38."
+  cevap: "z = −0.5 and y is about 0.38; the neuron says 0."
+sorular:
+  - soru: "What is a neuron's bias b for?"
+    secenekler:
+      - "To shift the output even when the inputs are zero"
+      - "To count the inputs"
+      - "To switch off the activation"
+    dogru: 0
+    aciklama: "Without b, z is always 0 when all inputs are 0; b shifts the threshold."
+  - soru: "What does a negative weight mean?"
+    secenekler:
+      - "As that input grows, the output shrinks"
+      - "That input is ignored"
+      - "The neuron is broken"
+    dogru: 0
+    aciklama: "An input with a negative weight lowers the sum; as it rises, the neuron is less likely to fire."
+  - soru: "What would happen without an activation function?"
+    secenekler:
+      - "The neuron would only compute a linear sum"
+      - "The neuron would not work"
+      - "The output would always be 1"
+    dogru: 0
+    aciklama: "Stacked linear units stay linear; the activation gives the network the power to draw curved boundaries."
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "21.1"
+    baslik: "Simple Feedforward Networks"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "3.1"
+    baslik: "Neural network example"
+---

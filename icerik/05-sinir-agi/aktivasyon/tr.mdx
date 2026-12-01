@@ -1,0 +1,90 @@
+---
+baslik: "Aktivasyon fonksiyonları nedir: basamak, sigmoid, tanh ve ReLU"
+terim: "Activation functions"
+karsilik: "Aktivasyon fonksiyonları"
+tanim: "Nöronun toplamını çıktıya çeviren doğrusal olmayan fonksiyon. Ağa eğri sınırlar çizme gücünü verir; türevi de öğrenmenin hızını belirler."
+zorluk: kolay
+sure: 7
+adimlar:
+  adim:
+    baslik: "Basamak"
+    kisa: "Basamak"
+    metin: "İlk yapay nöronlar basamak kullandı: z sıfır ya da büyükse 1, değilse 0. z = {z} için çıktı {adim}. Türevi her yerde sıfır olduğu için gradyanla öğrenilemez."
+  sigmoid:
+    baslik: "Sigmoid"
+    kisa: "Sigmoid"
+    metin: "Kırmızı eğri sigmoid: basamağın yumuşak hali, 0 ile 1 arasında. z = {z} için {sigmoid}. Olasılık gibi okunur."
+  tanh:
+    baslik: "tanh"
+    kisa: "tanh"
+    metin: "Mavi eğri tanh: biçimi sigmoide benzer ama −1 ile 1 arasında, sıfırın çevresinde simetrik. z = {z} için {tanh}."
+  relu:
+    baslik: "ReLU"
+    kisa: "ReLU"
+    metin: "Sarı eğri ReLU: z eksiyse 0, değilse z'nin kendisi. z = {z} için {relu}. Hesabı en ucuz olanı ve bugün derin ağlarda en çok kullanılanı."
+  karsilastir:
+    baslik: "Aynı z, dört çıktı"
+    kisa: "Karşılaştır"
+    metin: "z = {z} için basamak {adim}, sigmoid {sigmoid}, tanh {tanh}, ReLU {relu}. Dikey çizgiyi sürükleyip z'yi değiştir."
+  turev:
+    baslik: "Türevler"
+    kisa: "Türev"
+    metin: "Öğrenme türeve dayanır. Sigmoidin türevi en çok 0,25'tir ve z büyüdükçe sıfıra iner; burada {sTurev}. ReLU'nun türevi z artıyken hep 1'dir; burada {rTurev}. Bu yüzden derin ağlarda sigmoidle gradyan kaybolur, ReLU ile kaybolmaz."
+  secim:
+    baslik: "Hangisi ne zaman"
+    kisa: "Seçim"
+    metin: "Gizli katmanlarda çoğunlukla ReLU ya da türevleri kullanılır. Çıktıda iş belirler: iki sınıf için sigmoid, çok sınıf için softmax, sayı tahmininde aktivasyonsuz çıktı."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Aktivasyon olmasa kaç katman olursa olsun ağ tek bir doğrusal fonksiyona eşit olurdu. Doğru aktivasyonu seçmek, ağın eğitilip eğitilemeyeceğini belirleyebilir."
+hesap:
+  - "basamak = {adim}, σ(z) = {sigmoid}, tanh(z) = {tanh}, ReLU(z) = {relu}"
+  - "σ′(z) = σ(z)(1 − σ(z)) = {sTurev}"
+  - "tanh′(z) = 1 − tanh²(z) = {tTurev}, ReLU′(z) = {rTurev}"
+girdiler:
+  z:
+    etiket: "Nöronun toplamı, z"
+    ipucu: "−5 ile 5 arasında. Sahnede dikey çizginin alt ucundaki halkayı sağa sola çekerek de değişir."
+etiketler:
+  x: "z"
+  y: "çıktı"
+dene: "Dikey çizginin alt ucundaki halkayı sürükle; dört fonksiyonun ve türevlerinin değeri hemen değişir."
+cozumluSoru:
+  soru: "z = 2 için sigmoid, tanh ve ReLU çıktıları ve sigmoidin türevi kaçtır?"
+  adimlar:
+    - "σ(2) = 1 / (1 + e⁻²) ≈ 0,88."
+    - "tanh(2) ≈ 0,96."
+    - "ReLU(2) = 2."
+    - "σ′(2) = 0,88 · 0,12 ≈ 0,105."
+  cevap: "Sigmoid 0,88, tanh 0,96, ReLU 2; sigmoidin türevi yaklaşık 0,10."
+sorular:
+  - soru: "Basamak fonksiyonu neden gradyanla öğrenmeye uygun değildir?"
+    secenekler:
+      - "Türevi her yerde sıfırdır"
+      - "Çok yavaş hesaplanır"
+      - "Negatif değer verir"
+    dogru: 0
+    aciklama: "Türev sıfırsa ağırlıkları hangi yöne değiştireceğimiz bilgisi yoktur."
+  - soru: "ReLU'nun gizli katmanlarda sevilmesinin nedeni nedir?"
+    secenekler:
+      - "Artı z için türevi 1'dir, gradyan kaybolmaz"
+      - "Çıktısı hep 0 ile 1 arasındadır"
+      - "Hiç sıfır vermez"
+    dogru: 0
+    aciklama: "Sigmoidin türevi küçük olduğu için katmanlar boyunca çarpılınca gradyan söner; ReLU'da sönmez."
+  - soru: "tanh'in sigmoidden farkı nedir?"
+    secenekler:
+      - "Çıktısı −1 ile 1 arasında ve sıfır merkezlidir"
+      - "Türevi hep 1'dir"
+      - "Basamak biçimindedir"
+    dogru: 0
+    aciklama: "tanh(z) = 2σ(2z) − 1; aynı biçim, sıfırın çevresine kaydırılmış ve genişletilmiş."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.3.1"
+    baslik: "Rectified Linear Units and Their Generalizations"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.3.2"
+    baslik: "Logistic Sigmoid and Hyperbolic Tangent"
+---
