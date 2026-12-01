@@ -1,0 +1,106 @@
+---
+baslik: "Yapay nöron nedir, ağırlıklı toplam ve aktivasyon nasıl çalışır"
+terim: "Artificial neuron"
+karsilik: "Nöron"
+tanim: "Girdilerini ağırlıklarıyla çarpıp toplayan, sabit bir b ekleyen ve sonucu bir aktivasyon fonksiyonundan geçiren hesap birimi: y = σ(w₁x₁ + w₂x₂ + b)."
+zorluk: kolay
+sure: 6
+adimlar:
+  girdiler:
+    baslik: "Girdiler"
+    kisa: "Girdiler"
+    metin: "Nöron sayı alır: x₁ = {x1}, x₂ = {x2}. Üçüncü girdi hep 1; ağırlığı b olacak. Bir düğüme dokunup değerini değiştirebilirsin."
+  agirliklar:
+    baslik: "Ağırlıklar"
+    kisa: "Ağırlıklar"
+    metin: "Her girdinin bir ağırlığı var: w₁ = {w1}, w₂ = {w2}, b = {b}. Kırmızı çizgi artı, mavi çizgi eksi ağırlık; çizgi kalınlaştıkça ağırlık büyür. Öğrenmek, bu sayıları ayarlamaktır."
+  carpim:
+    baslik: "Girdi çarpı ağırlık"
+    kisa: "Çarpım"
+    metin: "Her girdi kendi ağırlığıyla çarpılır: {x1} · {w1} = {p1}, {x2} · {w2} = {p2}, 1 · {b} = {b}. Büyük ağırlıklı girdi sonuca daha çok etki eder."
+  toplam:
+    baslik: "Toplam"
+    kisa: "Toplam"
+    metin: "Çarpımlar toplanır: z = {p1} + {p2} + {b} = {z}. Bu, lojistik regresyondaki doğrusal puanın aynısı."
+  aktivasyon:
+    baslik: "Aktivasyon"
+    kisa: "Aktivasyon"
+    metin: "Toplam sigmoidden geçer: y = σ({z}) = {y}. Aktivasyon, nöronun çıktısını sınırlar ve ağa doğrusal olmayan bir adım ekler."
+  karar-bir:
+    baslik: "Nöron ateşledi"
+    kisa: "Karar"
+    metin: "Çıktı {y}, 0,5'ten büyük ya da eşit: nöron bu girdi için 1 der. Kırmızı daire ateşleyen nöron."
+  karar-sifir:
+    baslik: "Nöron sustu"
+    kisa: "Karar"
+    metin: "Çıktı {y}, 0,5'ten küçük: nöron bu girdi için 0 der. Mavi daire susan nöron."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Bir sinir ağı bu birimden binlercesinin katmanlar halinde bağlanmasıdır. Beyindeki nörondan esinlenen bu basit hesap, dil modellerinin de yapı taşıdır."
+hesap:
+  - "z = x₁ · w₁ + x₂ · w₂ + b = {p1} + {p2} + {b} = {z}"
+  - "y = σ(z) = 1 / (1 + e⁻ᶻ) = {y}"
+girdiler:
+  x1:
+    etiket: "Birinci girdi, x₁"
+    ipucu: "−3 ile 3 arasında. Sahnede düğüme dokunarak da değişir."
+  x2:
+    etiket: "İkinci girdi, x₂"
+    ipucu: "−3 ile 3 arasında. Sahnede düğüme dokunarak da değişir."
+  w1:
+    etiket: "Birinci ağırlık, w₁"
+    ipucu: "−3 ile 3 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w2:
+    etiket: "İkinci ağırlık, w₂"
+    ipucu: "−3 ile 3 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b:
+    etiket: "Sabit, b"
+    ipucu: "−3 ile 3 arasında. Sahnede sabit girdinin ağırlık kutusuna dokunarak da değişir."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  bir: "sabit 1"
+  z: "toplam z"
+  y: "çıktı y"
+  p1: "{p1}"
+  p2: "{p2}"
+  pb: "{b}"
+  sigma: "σ"
+dene: "Girdi düğümlerine ve ağırlık kutularına dokunup değer yaz; toplam ve çıktı hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Bir nöronun girdileri x₁ = 1, x₂ = 3; ağırlıkları w₁ = 2, w₂ = −1, sabit b = 0,5. Toplam ve sigmoid çıktısı kaçtır?"
+  adimlar:
+    - "z = 1 · 2 + 3 · (−1) + 0,5 = 2 − 3 + 0,5 = −0,5."
+    - "y = σ(−0,5) = 1 / (1 + e^0,5) ≈ 1 / (1 + 1,65) ≈ 0,38."
+  cevap: "z = −0,5 ve y yaklaşık 0,38; nöron 0 der."
+sorular:
+  - soru: "Bir nöronun sabit terimi b ne işe yarar?"
+    secenekler:
+      - "Girdiler sıfırken bile çıktıyı kaydırabilmeye"
+      - "Girdileri saymaya"
+      - "Aktivasyonu kapatmaya"
+    dogru: 0
+    aciklama: "b olmadan bütün girdiler 0 iken z hep 0 olur; b eşiği kaydırır."
+  - soru: "Negatif bir ağırlık ne demektir?"
+    secenekler:
+      - "O girdi büyüdükçe çıktı küçülür"
+      - "O girdi yok sayılır"
+      - "Nöron bozuk"
+    dogru: 0
+    aciklama: "Negatif ağırlıklı girdi toplamı azaltır; o girdi arttıkça nöronun ateşleme olasılığı düşer."
+  - soru: "Aktivasyon fonksiyonu olmasaydı ne olurdu?"
+    secenekler:
+      - "Nöron yalnızca doğrusal bir toplam hesaplardı"
+      - "Nöron çalışmazdı"
+      - "Çıktı hep 1 olurdu"
+    dogru: 0
+    aciklama: "Doğrusal birimler üst üste konunca yine doğrusal kalır; aktivasyon ağa eğri sınırlar çizebilme gücü verir."
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "21.1"
+    baslik: "Simple Feedforward Networks"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "3.1"
+    baslik: "Neural network example"
+---
