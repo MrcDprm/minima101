@@ -26,7 +26,7 @@ describe.each(agKonulari.map((y) => [y.yol, y] as const))('%s ağ sahnesi', (_, 
           // Vurgu halkası düğümün çevresinde 6 piksel daha yer kaplar.
           ...y.dugumler.map((n) => ({ id: `dugum-${n.id}`, parts: [rectPolygon({ x: n.x - DUGUM_R - 6, y: n.y - DUGUM_R - 6, width: DUGUM_R * 2 + 12, height: DUGUM_R * 2 + 12 })] })),
           ...y.dugumler.filter((n) => n.ad).map((n) => ({ id: `ad-${n.id}`, parts: [rectPolygon(adKutusu(n))] })),
-          ...y.kenarlar.map((k) => ({
+          ...y.kenarlar.filter((k) => k.kutu).map((k) => ({
             id: `kutu-${k.id}`,
             parts: [rectPolygon({ x: k.kx - AGIRLIK_KUTU.genislik / 2, y: k.ky - AGIRLIK_KUTU.yukseklik / 2, width: AGIRLIK_KUTU.genislik, height: AGIRLIK_KUTU.yukseklik })],
           })),
