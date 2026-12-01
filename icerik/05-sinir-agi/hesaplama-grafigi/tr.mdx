@@ -1,0 +1,127 @@
+---
+baslik: "Hesaplama grafiği nedir, zincir kuralı türevi düğüm düğüm nasıl taşır"
+terim: "Computational graph"
+karsilik: "Hesaplama grafiği"
+tanim: "Bir hesabın küçük işlemlere bölünüp düğümler ve oklarla çizilmiş hali. İleri geçişte değerler, geri geçişte türevler okların üzerinden akar; her düğüm yalnızca kendi yerel türevini bilir."
+zorluk: orta
+sure: 8
+adimlar:
+  graf:
+    baslik: "Bir nöronun grafiği"
+    kisa: "Graf"
+    metin: "Tek bir nöronun hesabı dört işleme bölündü: çarp, topla, sigmoid, kayıp. Girdiler x = {x}, w = {w}, b = {b}; hedef t = {t}. Girdi düğümlerine dokunup değer yazabilirsin."
+  carp:
+    baslik: "Çarpma"
+    kisa: "×"
+    metin: "u = w · x = {u}. Her düğüm yalnızca kendi işini yapar ve sonucu okun ucundaki düğüme verir."
+  topla:
+    baslik: "Toplama"
+    kisa: "+"
+    metin: "z = u + b = {z}."
+  sigma:
+    baslik: "Sigmoid"
+    kisa: "σ"
+    metin: "ŷ = σ(z) = {y:3}."
+  kayip:
+    baslik: "Kayıp"
+    kisa: "Kayıp"
+    metin: "L = ½ (ŷ − t)² = {L:3}. İleri geçiş bitti. Şimdi soru şu: w biraz değişirse L ne kadar değişir?"
+  geri-bas:
+    baslik: "Geri geçiş başlıyor"
+    kisa: "Geri"
+    metin: "Geri geçiş kayıptan başlar: ∂L/∂L = 1. Pirinç düğümler artık değeri değil, kaybın o düğüme göre türevini gösteriyor."
+  geri-y:
+    baslik: "Kayıptan ŷ'ye"
+    kisa: "∂L/∂ŷ"
+    metin: "Kayıp düğümünün yerel türevi ∂L/∂ŷ = ŷ − t = {gy:3}. Oktaki kutu bu yerel türevi gösteriyor."
+  geri-z:
+    baslik: "ŷ'den z'ye"
+    kisa: "∂L/∂z"
+    metin: "Sigmoidin yerel türevi ŷ(1 − ŷ) = {sy:3}. Zincir kuralı: gelen türev çarpı yerel türev, ∂L/∂z = {gy:3} · {sy:3} = {gz:3}."
+  geri-ub:
+    baslik: "Toplama türevi dağıtır"
+    kisa: "∂L/∂u"
+    metin: "Toplamanın iki girdisine göre yerel türevi 1'dir; gelen türev olduğu gibi ikisine de geçer: ∂L/∂u = ∂L/∂b = {gz:3}."
+  geri-wx:
+    baslik: "Çarpma türevi yer değiştirir"
+    kisa: "∂L/∂w"
+    metin: "u = w · x için ∂u/∂w = x ve ∂u/∂x = w: her girdi öbürünün değerini alır. ∂L/∂w = {gz:3} · {x} = {gw:3}, ∂L/∂x = {gz:3} · {w} = {gx:3}."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Ne kadar büyük olursa olsun her ağ böyle bir grafiktir. PyTorch gibi kütüphaneler ileri geçişte grafiği kaydeder, backward çağrılınca bu yerel türevleri sondan başa çarparak bütün gradyanları bulur."
+hesap:
+  - "u = w · x, z = u + b, ŷ = σ(z), L = ½ (ŷ − t)²"
+  - "∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂u · ∂u/∂w"
+  - "= {gy:3} · {sy:3} · 1 · {x} = {gw:3}"
+girdiler:
+  x:
+    etiket: "Girdi, x"
+    ipucu: "−3 ile 3 arasında. Sahnede düğüme dokunarak da değişir."
+  w:
+    etiket: "Ağırlık, w"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  b:
+    etiket: "Sabit, b"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  t:
+    etiket: "Hedef, t"
+    ipucu: "0 ile 1 arasında."
+etiketler:
+  x: "x"
+  w: "w"
+  b: "b"
+  u: "u = w · x"
+  z: "z = u + b"
+  y: "ŷ = σ(z)"
+  L: "L = ½(ŷ − t)²"
+  gL: "∂L/∂L"
+  gy: "∂L/∂ŷ"
+  gz: "∂L/∂z"
+  gu: "∂L/∂u"
+  gb: "∂L/∂b"
+  gw: "∂L/∂w"
+  gx: "∂L/∂x"
+  ly: "{gy:3}"
+  lz: "{sy:3}"
+  bir: "1"
+  lw: "{x}"
+  lx: "{w}"
+dene: "x, w ve b düğümlerine dokunup değer yaz; hedefi buradan değiştir. t = ŷ olacak bir hedef seçince bütün gradyanların sıfıra yaklaştığını gör."
+cozumluSoru:
+  soru: "x = 2, w = 0,5, b = −1 ve t = 1. ∂L/∂w kaçtır?"
+  adimlar:
+    - "u = 0,5 · 2 = 1, z = 1 − 1 = 0, ŷ = σ(0) = 0,5."
+    - "∂L/∂ŷ = ŷ − t = −0,5; σ'nın yerel türevi ŷ(1 − ŷ) = 0,25."
+    - "∂L/∂z = −0,5 · 0,25 = −0,125; ∂L/∂w = −0,125 · x = −0,125 · 2 = −0,25."
+  cevap: "∂L/∂w = −0,25. Eksi işareti w'yi büyütmenin kaybı azaltacağını söyler."
+sorular:
+  - soru: "Toplama düğümü geri geçişte gelen türevi ne yapar?"
+    secenekler:
+      - "Değiştirmeden iki girdisine de geçirir"
+      - "İkiye böler"
+      - "Sıfırlar"
+    dogru: 0
+    aciklama: "z = u + b için ∂z/∂u = ∂z/∂b = 1."
+  - soru: "u = w · x düğümünde ∂u/∂w nedir?"
+    secenekler:
+      - "x"
+      - "w"
+      - "1"
+    dogru: 0
+    aciklama: "Çarpmada her girdinin türevi öbür girdinin değeridir."
+  - soru: "Zincir kuralı grafikte nasıl uygulanır?"
+    secenekler:
+      - "Sondan başa, gelen türev her düğümün yerel türeviyle çarpılarak"
+      - "Baştan sona, değerler toplanarak"
+      - "Her düğümde türev yeniden sayısal olarak denenerek"
+    dogru: 0
+    aciklama: "Her düğüm yalnızca kendi yerel türevini bilir; çarpımlar birikerek kaybın her girdiye göre türevini verir."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5.1"
+    baslik: "Computational Graphs"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "7.3"
+    baslik: "Toy example"
+---

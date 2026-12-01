@@ -1,0 +1,127 @@
+---
+baslik: "What a computational graph is and how the chain rule carries the derivative node by node"
+terim: "Computational graph"
+karsilik: "Computational graph"
+tanim: "A computation broken into small operations and drawn as nodes and arrows. In the forward pass values flow along the arrows, in the backward pass derivatives do; each node only knows its own local derivative."
+zorluk: orta
+sure: 8
+adimlar:
+  graf:
+    baslik: "The graph of one neuron"
+    kisa: "Graph"
+    metin: "The computation of a single neuron is split into four operations: multiply, add, sigmoid, loss. The inputs are x = {x}, w = {w}, b = {b}; the target is t = {t}. Tap an input node to type a value."
+  carp:
+    baslik: "Multiply"
+    kisa: "×"
+    metin: "u = w · x = {u}. Each node does only its own job and hands the result to the node at the tip of the arrow."
+  topla:
+    baslik: "Add"
+    kisa: "+"
+    metin: "z = u + b = {z}."
+  sigma:
+    baslik: "Sigmoid"
+    kisa: "σ"
+    metin: "ŷ = σ(z) = {y:3}."
+  kayip:
+    baslik: "Loss"
+    kisa: "Loss"
+    metin: "L = ½ (ŷ − t)² = {L:3}. The forward pass is done. Now the question: if w changes a little, how much does L change?"
+  geri-bas:
+    baslik: "The backward pass starts"
+    kisa: "Backward"
+    metin: "The backward pass starts at the loss: ∂L/∂L = 1. The brass nodes now show not a value but the derivative of the loss with respect to that node."
+  geri-y:
+    baslik: "From the loss to ŷ"
+    kisa: "∂L/∂ŷ"
+    metin: "The local derivative of the loss node is ∂L/∂ŷ = ŷ − t = {gy:3}. The box on the arrow shows this local derivative."
+  geri-z:
+    baslik: "From ŷ to z"
+    kisa: "∂L/∂z"
+    metin: "The local derivative of the sigmoid is ŷ(1 − ŷ) = {sy:3}. Chain rule: incoming derivative times local derivative, ∂L/∂z = {gy:3} · {sy:3} = {gz:3}."
+  geri-ub:
+    baslik: "Addition passes the derivative on"
+    kisa: "∂L/∂u"
+    metin: "The local derivative of addition with respect to both inputs is 1; the incoming derivative passes unchanged to both: ∂L/∂u = ∂L/∂b = {gz:3}."
+  geri-wx:
+    baslik: "Multiplication swaps"
+    kisa: "∂L/∂w"
+    metin: "For u = w · x, ∂u/∂w = x and ∂u/∂x = w: each input gets the other's value. ∂L/∂w = {gz:3} · {x} = {gw:3}, ∂L/∂x = {gz:3} · {w} = {gx:3}."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "However large, every network is such a graph. Libraries like PyTorch record the graph during the forward pass, and when backward is called they multiply these local derivatives from the end to the start to find every gradient."
+hesap:
+  - "u = w · x, z = u + b, ŷ = σ(z), L = ½ (ŷ − t)²"
+  - "∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂u · ∂u/∂w"
+  - "= {gy:3} · {sy:3} · 1 · {x} = {gw:3}"
+girdiler:
+  x:
+    etiket: "Input, x"
+    ipucu: "Between −3 and 3. It also changes when you tap the node in the scene."
+  w:
+    etiket: "Weight, w"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  b:
+    etiket: "Bias, b"
+    ipucu: "Between −2 and 2. It also changes when you tap the node in the scene."
+  t:
+    etiket: "Target, t"
+    ipucu: "Between 0 and 1."
+etiketler:
+  x: "x"
+  w: "w"
+  b: "b"
+  u: "u = w · x"
+  z: "z = u + b"
+  y: "ŷ = σ(z)"
+  L: "L = ½(ŷ − t)²"
+  gL: "∂L/∂L"
+  gy: "∂L/∂ŷ"
+  gz: "∂L/∂z"
+  gu: "∂L/∂u"
+  gb: "∂L/∂b"
+  gw: "∂L/∂w"
+  gx: "∂L/∂x"
+  ly: "{gy:3}"
+  lz: "{sy:3}"
+  bir: "1"
+  lw: "{x}"
+  lx: "{w}"
+dene: "Tap the x, w and b nodes to type a value; change the target here. Pick a target close to ŷ and watch every gradient approach zero."
+cozumluSoru:
+  soru: "x = 2, w = 0.5, b = −1 and t = 1. What is ∂L/∂w?"
+  adimlar:
+    - "u = 0.5 · 2 = 1, z = 1 − 1 = 0, ŷ = σ(0) = 0.5."
+    - "∂L/∂ŷ = ŷ − t = −0.5; the local derivative of σ is ŷ(1 − ŷ) = 0.25."
+    - "∂L/∂z = −0.5 · 0.25 = −0.125; ∂L/∂w = −0.125 · x = −0.125 · 2 = −0.25."
+  cevap: "∂L/∂w = −0.25. The minus sign says that making w larger lowers the loss."
+sorular:
+  - soru: "What does an addition node do with the incoming derivative in the backward pass?"
+    secenekler:
+      - "Passes it unchanged to both inputs"
+      - "Splits it in half"
+      - "Sets it to zero"
+    dogru: 0
+    aciklama: "For z = u + b, ∂z/∂u = ∂z/∂b = 1."
+  - soru: "In the node u = w · x, what is ∂u/∂w?"
+    secenekler:
+      - "x"
+      - "w"
+      - "1"
+    dogru: 0
+    aciklama: "In a multiplication the derivative with respect to each input is the other input's value."
+  - soru: "How is the chain rule applied on the graph?"
+    secenekler:
+      - "From the end to the start, multiplying the incoming derivative by each node's local derivative"
+      - "From the start to the end, adding the values"
+      - "By trying the derivative numerically again at each node"
+    dogru: 0
+    aciklama: "Each node knows only its local derivative; the products build up into the derivative of the loss with respect to every input."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5.1"
+    baslik: "Computational Graphs"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "7.3"
+    baslik: "Toy example"
+---

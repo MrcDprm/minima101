@@ -44,13 +44,15 @@ export const yaprakAletleri: readonly Alet[] = Array.from({ length: YAPRAK }, (_
 
 // Ağ sahnesinde bir düğümün değeri ya da bir bağlantının ağırlığı: tıklanınca sağ panelde açılır. Tutamaç yalnızca
 // sahnedeki sayı girdinin değeriyken görünür.
-export const dugumAleti = (dugum: string, girdi: string, yer: { x: number; y: number }): Alet => ({
+// herZaman: düğüm içinde başka bir sayı yazsa da, örneğin geri yayılımda gradyan, tutamaç görünür.
+export const dugumAleti = (dugum: string, girdi: string, yer: { x: number; y: number }, herZaman = false): Alet => ({
   id: `dugum-${dugum}`,
   girdiler: [girdi],
   yon: 'yok',
   yer: (g, f) => {
     const v = f[`dugum-${dugum}`]?.['deger'];
-    return typeof v === 'number' && esitMi(v, g[girdi] ?? Number.NaN) ? { ...yer, genislik: DUGUM_R * 2 + 6, yukseklik: DUGUM_R * 2 + 6 } : null;
+    const gorunur = typeof v === 'number' && (herZaman || esitMi(v, g[girdi] ?? Number.NaN));
+    return gorunur ? { ...yer, genislik: DUGUM_R * 2 + 6, yukseklik: DUGUM_R * 2 + 6 } : null;
   },
   tasi: () => ({}),
 });
@@ -62,7 +64,8 @@ export const agirlikAleti = (kenar: string, girdi: string, a: { x: number; y: nu
   yer: (g, f) => {
     const e = f[`kenar-${kenar}`];
     const w = e?.['w'];
-    if (typeof w !== 'number' || (typeof e?.['yazi'] === 'string' && e['yazi'] !== '') || !esitMi(w, g[girdi] ?? Number.NaN)) return null;
+    // Kutu ağırlık yerine çarpım ya da gradyan yazsa bile o kenarın ağırlığıdır: dokununca ağırlık açılır.
+    if (typeof w !== 'number' || e?.['kutu'] === 0 || !esitMi(w, g[girdi] ?? Number.NaN)) return null;
     return { ...kutuMerkezi(a, b, oran), genislik: AGIRLIK_KUTU.genislik + 6, yukseklik: AGIRLIK_KUTU.yukseklik + 6 };
   },
   tasi: () => ({}),

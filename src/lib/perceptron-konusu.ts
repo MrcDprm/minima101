@@ -47,7 +47,7 @@ export function hesapla(g: Readonly<Record<string, number>>, varsayilanKapi: num
   return { y, bas, lr, ...perceptron(y, bas, lr, enCokEpok) };
 }
 
-const noktalar = (y: readonly number[]): StatePatch =>
+export const noktalar = (y: readonly number[]): StatePatch =>
   Object.fromEntries(KAPI_GIRDI.map(([a, c], i) => [`nokta-p${i}`, { x: a, y: c, renk: y[i] === 1 ? 'rota' : 'gol', sekil: y[i] === 1 ? 'daire' : 'kare' }]));
 
 // Ağırlıkların doğrusu ve karar bölgeleri.

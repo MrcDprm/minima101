@@ -1,0 +1,97 @@
+---
+baslik: "What a training loop is and how a neural network learns from data step by step"
+terim: "Training loop"
+karsilik: "Training loop"
+tanim: "Repeating forward pass, loss, backpropagation and update until the loss is small enough. One repetition over all of the data is called an epoch."
+zorluk: orta
+sure: 8
+adimlar:
+  veri:
+    baslik: "Data"
+    kisa: "Data"
+    metin: "The four dots are the outputs of a logic gate; at the start exclusive or. Reds are 1, blues 0. Tap a dot to change its expected output. A single neuron could not learn exclusive or; now a network with {gizli} hidden neurons will try."
+  baslangic:
+    baslik: "Random start"
+    kisa: "Start"
+    metin: "The weights were drawn at random from seed {tohum}. The background is the network's decision: it says 1 in the red region and 0 in the blue one. The loss is {kayip:3}, {dogru} of the four dots are right; the ringed dots are wrong."
+  dongu:
+    baslik: "One epoch"
+    kisa: "Loop"
+    metin: "An epoch is four jobs: the forward pass predicts the four dots, the cross-entropy loss is computed, backpropagation finds the gradient of every weight, and the weights are updated with η = {lr}. This loop will run {toplam} times."
+  egit:
+    baslik: "Training goes on"
+    kisa: "Epoch {epok}"
+    metin: "Epoch {epok}: the loss is {kayip:3}, {dogru} of the four dots are right. The background is redrawn as the weights change."
+  ogrendi:
+    baslik: "Learned"
+    kisa: "Learned"
+    metin: "After {toplam} epochs all four dots are right; the loss fell from {ilkKayip:3} to {sonKayip:3}. Nobody told the network the rule; it found the weights from the data itself."
+  takildi:
+    baslik: "Stuck"
+    kisa: "Stuck"
+    metin: "After {toplam} epochs {dogru} of the four dots are right and the loss is {sonKayip:3}. The network may be stuck in a local valley, or time may have run out. Try another seed, add hidden neurons or raise the number of epochs."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "All of deep learning is this loop: forward, loss, backward, update. Real networks split the data into small batches and have millions of weights, but the loop stays the same."
+hesap:
+  - "epoch {epok}: L = {kayip:3}, right {dogru} / 4"
+  - "L = −mean [t log ŷ + (1 − t) log(1 − ŷ)]"
+  - "w ← w − η · ∂L/∂w, η = {lr}"
+girdiler:
+  kapi:
+    etiket: "Ready-made gate"
+    ipucu: "1 AND, 2 OR, 3 XOR. Picking one fills the four outputs from that gate."
+  gizli:
+    etiket: "Number of hidden neurons"
+    ipucu: "Between 2 and 4. With 2 neurons the network gets stuck for some seeds."
+  lr:
+    etiket: "Learning rate, η"
+    ipucu: "Between 0.1 and 5."
+  epok:
+    etiket: "Number of epochs"
+    ipucu: "Between 100 and 3000."
+  tohum:
+    etiket: "Seed"
+    ipucu: "Between 1 and 20. It picks the starting weights; the same seed always gives the same result."
+etiketler:
+  x: "x₁"
+  y: "x₂"
+dene: "Tap a dot in the scene to change its expected output. Set the hidden neurons to 2 and the seed to 1 to see the network get stuck; then change the seed."
+cozumluSoru:
+  soru: "Full-batch gradient descent runs on four dots for 800 epochs. How many times are the weights updated, and how many dots' gradients does each update use?"
+  adimlar:
+    - "In full batch each epoch sees all the data once and updates the weights once."
+    - "800 epochs means 800 updates."
+    - "Each update uses the average of the four dots' gradients."
+  cevap: "800 updates; each uses the average gradient of the four dots."
+sorular:
+  - soru: "What is an epoch?"
+    secenekler:
+      - "One pass of all the training data through the network"
+      - "The update of a single weight"
+      - "One layer of the network"
+    dogru: 0
+    aciklama: "Even when the data is split into batches, an epoch ends once every batch has been seen."
+  - soru: "Why does training with the same network and data sometimes get stuck?"
+    secenekler:
+      - "The random start can lead the network into a different local valley"
+      - "Backpropagation sometimes finds the wrong derivative"
+      - "The loss function changes every time"
+    dogru: 0
+    aciklama: "The loss surface has many valleys; where you start affects where you end up."
+  - soru: "In what order do the four steps of the training loop run?"
+    secenekler:
+      - "Forward, loss, backward, update"
+      - "Backward, forward, update, loss"
+      - "Update, loss, forward, backward"
+    dogru: 0
+    aciklama: "The gradient needs the loss, the loss needs the prediction, and the update uses the gradient."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "8.1.3"
+    baslik: "Batch and Minibatch Algorithms"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "6.1"
+    baslik: "Gradient descent"
+---

@@ -46,6 +46,9 @@ export interface Kenar {
   readonly yazi: string;
   readonly etkin: boolean;
   readonly opak: number;
+  // Çizginin rengi: verilmezse ağırlığın işaretinden gelir. Kutu kapalıysa çizginin üstünde sayı yazmaz.
+  readonly renk: string;
+  readonly kutu: boolean;
   // Ağırlık kutusunun merkezi.
   readonly kx: number;
   readonly ky: number;
@@ -85,7 +88,9 @@ export function agYerlesimi(frame: SceneState, etiketler: Readonly<Record<string
       const w = sayiOf(e['w']);
       const { x: kx, y: ky } = kutuMerkezi(a, b, sayiOf(e['oran'], KUTU_ORANI));
       const ozel = yaziOf(e['yazi']);
-      return [{ id: id.slice('kenar-'.length), x1, y1, x2, y2, w, yazi: ozel ? metinOf(ozel) : sayi(w, dil), etkin: sayiOf(e['etkin']) >= 0.5, opak: sayiOf(e['opacity'], 1), kx, ky }];
+      const renk = RENKLER[yaziOf(e['renk'])] ?? (w >= 0 ? RENK.rota : RENK.gol);
+      const kutu = sayiOf(e['kutu'], 1) >= 0.5;
+      return [{ id: id.slice('kenar-'.length), x1, y1, x2, y2, w, yazi: ozel ? metinOf(ozel) : sayi(w, dil), etkin: sayiOf(e['etkin']) >= 0.5, opak: sayiOf(e['opacity'], 1), renk, kutu, kx, ky }];
     });
   const yazilar = varliklar
     .filter(([id]) => id.startsWith('yazi-'))
@@ -124,12 +129,12 @@ export default function AgSahnesi({ frame, baslik, etiketler, degerler, dil }: P
           y1={k.y1}
           x2={k.x2}
           y2={k.y2}
-          stroke={k.w >= 0 ? RENK.rota : RENK.gol}
+          stroke={k.renk}
           strokeWidth={1.2 + Math.min(4, Math.abs(k.w) * 1.4)}
           opacity={k.opak * (k.etkin ? 1 : 0.55)}
         />
       ))}
-      {y.kenarlar.map((k) => (
+      {y.kenarlar.filter((k) => k.kutu).map((k) => (
         <g key={`w-${k.id}`} opacity={k.opak}>
           <rect
             x={k.kx - AGIRLIK_KUTU.genislik / 2}
@@ -138,7 +143,7 @@ export default function AgSahnesi({ frame, baslik, etiketler, degerler, dil }: P
             height={AGIRLIK_KUTU.yukseklik}
             rx={4}
             fill={RENK.levha}
-            stroke={k.w >= 0 ? RENK.rota : RENK.gol}
+            stroke={k.renk}
             strokeWidth={1.2}
           />
           <text x={k.kx} y={k.ky + 5} textAnchor="middle" className="ag-agirlik">

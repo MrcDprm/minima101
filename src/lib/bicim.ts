@@ -1,13 +1,23 @@
 import type { Value } from '@root101/cekirdek';
 
-// Metindeki {ad} yerlerini doldurur. Sayılar dile göre biçimlenir: Türkçede ondalık virgül.
+// Metindeki {ad} yerlerini doldurur. Sayılar dile göre biçimlenir: Türkçede ondalık virgül. {ad:3} gibi bir yer
+// sayıyı tam o kadar ondalık basamakla yazar; gradyan gibi küçük sayılar iki basamakta sıfır görünmesin diye.
 // Bilinmeyen bir ad olduğu gibi bırakılır; bunu metin testleri yakalar.
 export function doldur(metin: string, degerler: Readonly<Record<string, Value | undefined>>, dil: 'tr' | 'en' = 'tr'): string {
-  return metin.replace(/\{(\w+)\}/g, (tam, ad: string) => {
+  return metin.replace(/\{(\w+)(?::(\d))?\}/g, (tam, ad: string, basamak?: string) => {
     const v = degerler[ad];
     if (v === undefined) return tam;
-    return typeof v === 'number' ? sayi(v, dil) : String(v);
+    if (typeof v !== 'number') return String(v);
+    return basamak === undefined ? sayi(v, dil) : sabitSayi(v, Number(basamak), dil);
   });
+}
+
+// Sabit ondalık basamakla yazım: −0,024 gibi.
+export function sabitSayi(v: number, basamak: number, dil: 'tr' | 'en' = 'tr'): string {
+  if (!Number.isFinite(v) || Math.abs(v) >= 1e6) return sayi(v, dil);
+  // Yuvarlanınca sıfır olan küçük eksi sayılar −0,000 değil 0,000 yazılır.
+  const yuvarlak = Number(v.toFixed(basamak)) === 0 ? 0 : v;
+  return yuvarlak.toLocaleString(dil === 'tr' ? 'tr-TR' : 'en-US', { minimumFractionDigits: basamak, maximumFractionDigits: basamak }).replace('-', '−');
 }
 
 // Tam sayılar ondalıksız, diğerleri iki basamakla; çok büyük sayılar bilimsel gösterimle.

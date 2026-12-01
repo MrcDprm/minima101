@@ -1,0 +1,124 @@
+---
+baslik: "What softmax and cross-entropy are and how a network turns scores into probabilities"
+terim: "Softmax and cross-entropy"
+karsilik: "Softmax and cross-entropy"
+tanim: "Softmax takes the exponential of each class score and divides by the sum, turning the scores into probabilities that add up to 1. The cross-entropy loss is minus the logarithm of the correct class's probability."
+zorluk: orta
+sure: 8
+adimlar:
+  logit:
+    baslik: "Logits"
+    kisa: "Logit"
+    metin: "The network's last layer gives a score for each class: z₁ = {z1}, z₂ = {z2}, z₃ = {z3}. These are called logits; they can be negative and they do not add up to 1. Tap a logit node to type a value."
+  us:
+    baslik: "Exponential"
+    kisa: "exp"
+    metin: "Each logit is divided by the temperature T = {T} and passed through the exponential: {e1:3}, {e2:3}, {e3:3}. The exponential makes every number positive and makes a large logit even larger."
+  toplam:
+    baslik: "Sum"
+    kisa: "Sum"
+    metin: "The sum of the three values is S = {S:3}."
+  olasilik:
+    baslik: "Probabilities"
+    kisa: "Probability"
+    metin: "Each value is divided by the sum: p₁ = {p1:3}, p₂ = {p2:3}, p₃ = {p3:3}. All are between 0 and 1 and they add up to 1. The red node is the network's prediction."
+  dogru:
+    baslik: "The prediction is right"
+    kisa: "Right"
+    metin: "The network picks class {tahmin}, and the correct class is {sinif}. The probability of the correct class is {pk:3}. Tap a probability node to change the correct class."
+  yanlis:
+    baslik: "The prediction is wrong"
+    kisa: "Wrong"
+    metin: "The network picks class {tahmin}, but the correct class is {sinif}. The correct class gets only {pk:3}. Tap a probability node to change the correct class."
+  kayip:
+    baslik: "Cross-entropy"
+    kisa: "Loss"
+    metin: "The loss is minus the logarithm of the correct class's probability: L = −log {pk:3} = {L:3}. As the probability approaches 1 the loss falls to 0; as it approaches 0 the loss grows without bound."
+  gradyan:
+    baslik: "A simple gradient"
+    kisa: "Gradient"
+    metin: "Softmax and cross-entropy together give a very simple gradient: ∂L/∂zᵢ = (pᵢ − yᵢ) / T. Here {g1:3}, {g2:3}, {g3:3}. The correct class's is negative, the others positive: gradient descent raises the correct logit and lowers the others."
+  sicaklik:
+    baslik: "Temperature"
+    kisa: "Temperature"
+    metin: "Now T = {T}. As T grows the probabilities move closer together; as T shrinks the largest logit takes almost all of the probability. Language models play with this setting when they generate text."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "In multiclass classification the last layer is almost always softmax and the loss cross-entropy. A network that reads digits and a language model choosing the next word both work this way."
+hesap:
+  - "pᵢ = exp(zᵢ / T) / S, S = {S:3}"
+  - "L = −log pₖ = {L:3}, k = {sinif}"
+  - "∂L/∂zᵢ = (pᵢ − yᵢ) / T"
+girdiler:
+  z1:
+    etiket: "Logit of class 1, z₁"
+    ipucu: "Between −4 and 4. It also changes when you tap the node in the scene."
+  z2:
+    etiket: "Logit of class 2, z₂"
+    ipucu: "Between −4 and 4. It also changes when you tap the node in the scene."
+  z3:
+    etiket: "Logit of class 3, z₃"
+    ipucu: "Between −4 and 4. It also changes when you tap the node in the scene."
+  sinif:
+    etiket: "Correct class, k"
+    ipucu: "1, 2 or 3. It also opens when you tap a probability node in the scene."
+  T:
+    etiket: "Temperature, T"
+    ipucu: "Between 0.2 and 5. 1 is the plain softmax."
+etiketler:
+  z1: "z₁"
+  z2: "z₂"
+  z3: "z₃"
+  e1: "exp(z₁/T)"
+  e2: "exp(z₂/T)"
+  e3: "exp(z₃/T)"
+  p1: "p₁"
+  p2: "p₂"
+  p3: "p₃"
+  L: "L"
+  g1: "∂L/∂z₁ = {g1:3}"
+  g2: "∂L/∂z₂ = {g2:3}"
+  g3: "∂L/∂z₃ = {g3:3}"
+  exp: "exp"
+  bol: "÷ S"
+  log: "−log"
+  toplam: "S = {S:3}"
+dene: "Tap the logit nodes to type a value; tapping a probability node opens the correct class. Set the temperature to 0.2 and to 5 and watch how the probabilities change."
+cozumluSoru:
+  soru: "The logits are z = (2, 1, −1), T = 1 and the correct class is 1. What are p₁ and the loss?"
+  adimlar:
+    - "Exponentials: e² ≈ 7.389, e¹ ≈ 2.718, e⁻¹ ≈ 0.368."
+    - "Sum S ≈ 10.475; p₁ = 7.389 / 10.475 ≈ 0.705."
+    - "L = −log 0.705 ≈ 0.349."
+  cevap: "p₁ ≈ 0.705 and L ≈ 0.349."
+sorular:
+  - soru: "What do the softmax outputs add up to?"
+    secenekler:
+      - "1"
+      - "The sum of the logits"
+      - "The number of classes"
+    dogru: 0
+    aciklama: "Every exponential is divided by the same sum, so the probabilities add up to 1."
+  - soru: "What happens to the cross-entropy loss as the correct class's probability approaches 1?"
+    secenekler:
+      - "It approaches 0"
+      - "It approaches 1"
+      - "It grows without bound"
+    dogru: 0
+    aciklama: "−log 1 = 0."
+  - soru: "With softmax and cross-entropy together and T = 1, what is the gradient with respect to the logits?"
+    secenekler:
+      - "p − y, probability minus the one-hot target"
+      - "log p"
+      - "The logit itself"
+    dogru: 0
+    aciklama: "p − 1 for the correct class and p for the others: because the derivative is this simple, the two are always used together."
+kaynaklar:
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.2.2.3"
+    baslik: "Softmax Units for Multinoulli Output Distributions"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "5.5"
+    baslik: "Example 3: multiclass classification"
+---

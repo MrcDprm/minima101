@@ -1,0 +1,154 @@
+---
+baslik: "Geri yayılım nedir, sinir ağı her ağırlığın gradyanını nasıl bulur"
+terim: "Backpropagation"
+karsilik: "Geri yayılım"
+tanim: "Kaybın her ağırlığa göre türevini, hatayı çıktıdan girdiye doğru katman katman taşıyarak tek bir geri geçişte hesaplayan yöntem. Bulunan gradyanlarla ağırlıklar güncellenir."
+zorluk: zor
+sure: 9
+adimlar:
+  ileri:
+    baslik: "Önce ileri geçiş"
+    kisa: "İleri"
+    metin: "Girdi ağdan geçti: h₁ = {h1:3}, h₂ = {h2:3}, ŷ = {y:3}. Hedef t = {t}. Geri yayılım bu değerleri yeniden kullanır."
+  kayip:
+    baslik: "Kayıp"
+    kisa: "Kayıp"
+    metin: "L = ½ (ŷ − t)² = {L:3}. Amaç her ağırlığı, bu sayıyı küçültecek yönde biraz oynatmak. Bunun için her ağırlığın gradyanı, ∂L/∂w, gerekir."
+  cikti-hata:
+    baslik: "Çıktı nöronunun hatası"
+    kisa: "Çıktı δ"
+    metin: "δ = (ŷ − t) · ŷ(1 − ŷ) = {dy:3}. İlk çarpan kaybın ŷ'ye göre türevi, ikincisi sigmoidin türevi; zincir kuralı ikisini çarpar. δ, kaybın çıktı nöronunun toplamına göre türevidir."
+  cikti-gradyan:
+    baslik: "Çıktıya giden ağırlıklar"
+    kisa: "Çıktı ∂w"
+    metin: "Bir ağırlığın gradyanı, girdiği nöronun hatası çarpı taşıdığı değerdir: ∂L/∂v₁ = δ · h₁ = {gv1:3}, ∂L/∂v₂ = δ · h₂ = {gv2:3}, ∂L/∂c = δ = {gc:3}. Kutular artık gradyanı gösteriyor."
+  gizli-hata:
+    baslik: "Hata gizli katmana iner"
+    kisa: "Gizli δ"
+    metin: "δ₁ = δ · v₁ · h₁(1 − h₁) = {d1:3}, δ₂ = δ · v₂ · h₂(1 − h₂) = {d2:3}. Her gizli nöron, çıktıya olan ağırlığı kadar hatadan pay alır; ağırlık eksiyse hatanın işareti de döner."
+  gizli-gradyan:
+    baslik: "İlk katmanın ağırlıkları"
+    kisa: "Gizli ∂w"
+    metin: "Aynı kural: ∂L/∂w₁₁ = δ₁ · x₁ = {g11:3}, ∂L/∂w₂₁ = δ₁ · x₂ = {g21:3}, ∂L/∂w₁₂ = δ₂ · x₁ = {g12:3}, ∂L/∂w₂₂ = δ₂ · x₂ = {g22:3}. Sabitlerin gradyanı nöronun hatasıdır."
+  guncelle:
+    baslik: "Güncelleme"
+    kisa: "Güncelle"
+    metin: "Her ağırlık gradyanının tersine bir adım atar: w ← w − η · ∂L/∂w, η = {lr}. Kutularda yeni ağırlıklar var; örneğin v₁ artık {nv1:3}, w₁₁ artık {n11:3}."
+  azaldi:
+    baslik: "Kayıp azaldı"
+    kisa: "Azaldı"
+    metin: "Aynı girdi yeni ağırlıklarla yeniden ağdan geçti: ŷ = {y2:3}, kayıp {L:3} değerinden {L2:3} değerine indi. Eğitim bu adımı binlerce kez, binlerce örnekle tekrarlar."
+  artti:
+    baslik: "Kayıp arttı"
+    kisa: "Arttı"
+    metin: "Yeni ağırlıklarla kayıp {L:3} değerinden {L2:3} değerine çıktı. η = {lr} bu nokta için fazla büyük: adım çukurun öbür yanına taşıyor. Öğrenme oranını küçült."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Geri yayılım bütün gradyanları tek bir geri geçişte bulur: her katman sonraki katmandan gelen hatayı kendi yerel türeviyle çarpıp bir öncekine verir. Milyarlarca ağırlıklı dil modelleri de böyle eğitilir."
+hesap:
+  - "δ = (ŷ − t) · ŷ(1 − ŷ) = {dy:3}"
+  - "δ₁ = δ · v₁ · h₁(1 − h₁) = {d1:3}, δ₂ = {d2:3}"
+  - "∂L/∂w = nöronun hatası · ağırlığın taşıdığı değer"
+  - "w ← w − η · ∂L/∂w, η = {lr}"
+girdiler:
+  x1:
+    etiket: "Birinci girdi, x₁"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  x2:
+    etiket: "İkinci girdi, x₂"
+    ipucu: "−2 ile 2 arasında. Sahnede düğüme dokunarak da değişir."
+  w11:
+    etiket: "x₁'den h₁'e ağırlık, w₁₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w21:
+    etiket: "x₂'den h₁'e ağırlık, w₂₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b1:
+    etiket: "h₁'in sabiti, b₁"
+    ipucu: "−2 ile 2 arasında."
+  w12:
+    etiket: "x₁'den h₂'ye ağırlık, w₁₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  w22:
+    etiket: "x₂'den h₂'ye ağırlık, w₂₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  b2:
+    etiket: "h₂'nin sabiti, b₂"
+    ipucu: "−2 ile 2 arasında."
+  v1:
+    etiket: "h₁'den çıktıya ağırlık, v₁"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  v2:
+    etiket: "h₂'den çıktıya ağırlık, v₂"
+    ipucu: "−2 ile 2 arasında. Sahnede ağırlık kutusuna dokunarak da değişir."
+  c:
+    etiket: "Çıktının sabiti, c"
+    ipucu: "−2 ile 2 arasında."
+  t:
+    etiket: "Hedef, t"
+    ipucu: "0 ile 1 arasında."
+  lr:
+    etiket: "Öğrenme oranı, η"
+    ipucu: "0,1 ile 10 arasında. Büyük değerlerde kayıp azalmak yerine artabilir."
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  h1: "h₁"
+  h2: "h₂"
+  yhat: "ŷ, hedef {t}"
+  kayip: "L = {L:3}"
+  dy: "δ = {dy:3}"
+  d1: "δ₁ = {d1:3}"
+  d2: "δ₂ = {d2:3}"
+  yeni: "ŷ, L = {L2:3}"
+  gv1: "{gv1:3}"
+  gv2: "{gv2:3}"
+  g11: "{g11:3}"
+  g21: "{g21:3}"
+  g12: "{g12:3}"
+  g22: "{g22:3}"
+  nv1: "{nv1:3}"
+  nv2: "{nv2:3}"
+  n11: "{n11:3}"
+  n21: "{n21:3}"
+  n12: "{n12:3}"
+  n22: "{n22:3}"
+dene: "Girdi düğümlerine ve ağırlık kutularına dokunup değer yaz; sabitleri, hedefi ve öğrenme oranını buradan değiştir. Öğrenme oranını büyütüp kaybın arttığı durumu bul."
+cozumluSoru:
+  soru: "Varsayılan değerlerle ŷ ≈ 0,636, h₁ ≈ 0,668, t = 0 ve η = 1. Çıktı nöronunun hatası δ, ∂L/∂v₁ ve güncellenmiş v₁ kaçtır?"
+  adimlar:
+    - "δ = (ŷ − t) · ŷ(1 − ŷ) = 0,636 · 0,636 · 0,364 ≈ 0,147."
+    - "∂L/∂v₁ = δ · h₁ ≈ 0,147 · 0,668 ≈ 0,098."
+    - "v₁ ← 1,2 − 1 · 0,098 ≈ 1,102."
+  cevap: "δ ≈ 0,147, ∂L/∂v₁ ≈ 0,098, yeni v₁ ≈ 1,102. ŷ hedefin üstünde olduğu için v₁ küçüldü."
+sorular:
+  - soru: "Geri yayılım hesaba hangi uçtan başlar?"
+    secenekler:
+      - "Kayıptan, yani ağın sonundan"
+      - "Girdiden"
+      - "Rastgele bir katmandan"
+    dogru: 0
+    aciklama: "Her katmanın hatası bir sonraki katmanın hatasından hesaplanır; bu yüzden sondan başa gidilir."
+  - soru: "Bir ağırlığın gradyanı neye eşittir?"
+    secenekler:
+      - "Girdiği nöronun hatası çarpı taşıdığı değer"
+      - "Ağırlığın kendisi çarpı öğrenme oranı"
+      - "Kaybın karesi"
+    dogru: 0
+    aciklama: "Örneğin ∂L/∂w₁₁ = δ₁ · x₁: w₁₁, x₁'i h₁'e taşır."
+  - soru: "Öğrenme oranı çok büyükse ne olabilir?"
+    secenekler:
+      - "Kayıp azalmak yerine artabilir"
+      - "Gradyanlar sıfır olur"
+      - "Geri yayılım yanlış türev bulur"
+    dogru: 0
+    aciklama: "Gradyan doğru yönü gösterir ama adım fazla uzunsa çukurun öbür yanına geçilir."
+kaynaklar:
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "6.5"
+    baslik: "Back-Propagation and Other Differentiation Algorithms"
+  - eser: "Prince, Understanding Deep Learning, MIT Press, 2023"
+    bolum: "7.4"
+    baslik: "Backpropagation algorithm"
+---
