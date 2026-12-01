@@ -59,6 +59,7 @@ export type SahneTanimi =
   | { readonly tur: 'duzlem'; readonly duzlem: DuzlemTanimi }
   | { readonly tur: 'veri'; readonly veri: VeriTanimi }
   | { readonly tur: 'tezgah' }
+  | { readonly tur: 'ag' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
   | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi }

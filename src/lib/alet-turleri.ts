@@ -1,4 +1,5 @@
 import { YAPRAK_BOY, YAPRAK_Y, yaprakX } from '@/components/sahneler/AgacSahnesi.tsx';
+import { AGIRLIK_KUTU, DUGUM_R, kutuMerkezi } from '@/components/sahneler/AgSahnesi.tsx';
 import { HUCRE } from '@/components/sahneler/TezgahSahnesi.tsx';
 import { esitMi, type Alet } from './konu.ts';
 import { YAPRAK, yaprakGirdisi } from './oyun-agaci.ts';
@@ -40,3 +41,29 @@ export const yaprakAletleri: readonly Alet[] = Array.from({ length: YAPRAK }, (_
   },
   tasi: () => ({}),
 }));
+
+// Ağ sahnesinde bir düğümün değeri ya da bir bağlantının ağırlığı: tıklanınca sağ panelde açılır. Tutamaç yalnızca
+// sahnedeki sayı girdinin değeriyken görünür.
+export const dugumAleti = (dugum: string, girdi: string, yer: { x: number; y: number }): Alet => ({
+  id: `dugum-${dugum}`,
+  girdiler: [girdi],
+  yon: 'yok',
+  yer: (g, f) => {
+    const v = f[`dugum-${dugum}`]?.['deger'];
+    return typeof v === 'number' && esitMi(v, g[girdi] ?? Number.NaN) ? { ...yer, genislik: DUGUM_R * 2 + 6, yukseklik: DUGUM_R * 2 + 6 } : null;
+  },
+  tasi: () => ({}),
+});
+
+export const agirlikAleti = (kenar: string, girdi: string, a: { x: number; y: number }, b: { x: number; y: number }, oran?: number): Alet => ({
+  id: `kenar-${kenar}`,
+  girdiler: [girdi],
+  yon: 'yok',
+  yer: (g, f) => {
+    const e = f[`kenar-${kenar}`];
+    const w = e?.['w'];
+    if (typeof w !== 'number' || (typeof e?.['yazi'] === 'string' && e['yazi'] !== '') || !esitMi(w, g[girdi] ?? Number.NaN)) return null;
+    return { ...kutuMerkezi(a, b, oran), genislik: AGIRLIK_KUTU.genislik + 6, yukseklik: AGIRLIK_KUTU.yukseklik + 6 };
+  },
+  tasi: () => ({}),
+});

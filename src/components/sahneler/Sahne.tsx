@@ -3,6 +3,7 @@ import type { SahneVerisi } from '@/lib/sahne.ts';
 import type { SecimBilgisi } from '@/lib/secim.ts';
 import type { UiMetni } from '@/i18n/ui.ts';
 import AgacSahnesi from './AgacSahnesi.tsx';
+import AgSahnesi from './AgSahnesi.tsx';
 import AraziSahnesi from './AraziSahnesi.tsx';
 import DuzlemSahnesi from './DuzlemSahnesi.tsx';
 import CarkSahnesi from './CarkSahnesi.tsx';
@@ -39,7 +40,8 @@ export const secilebilirMi = (sahne: SahneVerisi): boolean => sahne.tur === 'lab
 // Konunun sahne türüne göre doğru çizimi seçer.
 export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, secim = null, onSec, kalem = null, onBoya }: Props) {
   if (sahne.tur === 'arazi') return <AraziSahnesi arazi={sahne.arazi} frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
-  if (sahne.tur === 'veri') return <VeriSahnesi veri={sahne.veri} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;
+  if (sahne.tur === 'veri') return <VeriSahnesi veri={sahne.veri} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} kalem={kalem} onBoya={onBoya} />;
+  if (sahne.tur === 'ag') return <AgSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'tezgah') return <TezgahSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dil={dil} />;
   if (sahne.tur === 'labirent') return <LabirentSahnesi frame={frame} baslik={baslik} dar={dar} secim={secim} onSec={onSec} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'agac') return <AgacSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;

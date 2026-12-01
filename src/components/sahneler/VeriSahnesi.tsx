@@ -2,6 +2,7 @@ import type { SceneState, Value } from '@root101/cekirdek';
 import { RENK } from '@neuron101/cizim';
 import { doldur, sayi } from '@/lib/bicim.ts';
 import type { VeriTanimi } from '@/lib/konu.ts';
+import { AKTIVASYON } from '@/lib/sinir.ts';
 import { ayir, ETIKET_BOYU, ETIKET_BOYU_DAR, sigdir, type Etiket } from './DuzlemSahnesi.tsx';
 
 // Veri tahtası: iki ekseni ayrı ölçekli bir saçılım grafiği. Noktalar örneklerdir; üstüne doğrular, kesik hata
@@ -109,9 +110,12 @@ export function veriYerlesimi(
   // sigmoid: 1 ise lojistik eğri, σ(w · x + b).
   const egriler = tur('egri-').map(([id, e]) => {
     let f: (x: number) => number;
+    const fonk = yaziOf(e['fonk']);
     if (sayiOf(e['sigmoid']) === 1) {
       const [w, b] = [sayiOf(e['w']), sayiOf(e['b'])];
       f = (x) => 1 / (1 + Math.exp(-(w * x + b)));
+    } else if (fonk && AKTIVASYON[fonk]) {
+      f = AKTIVASYON[fonk];
     } else {
       const n = Math.round(sayiOf(e['n']));
       const katsayi = Array.from({ length: n }, (_, i) => sayiOf(e[`c${i}`]));
@@ -206,9 +210,13 @@ interface Props {
   readonly degerler: Readonly<Record<string, Value | undefined>>;
   readonly dil: 'tr' | 'en';
   readonly dar?: boolean;
+  // Kalem varsa noktalara dokunulur: dokunulan noktanın kimliği, örneğin nokta-p2, onBoya ile gider.
+  readonly kalem?: string | null;
+  readonly onBoya?: ((id: string) => void) | undefined;
 }
 
-export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, dil, dar = false }: Props) {
+export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, dil, dar = false, kalem = null, onBoya }: Props) {
+  const dokunur = Boolean(kalem && onBoya);
   const y = veriYerlesimi(veri, frame, etiketler, degerler, dil, dar);
   const { o } = y;
   const tabanY = o.alan.y + o.alan.yukseklik;
@@ -326,13 +334,17 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       {y.egriler.map((c) => (
         <path key={c.id} d={c.yol} fill="none" stroke={c.renk} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={c.opak} />
       ))}
-      {y.noktalar.map((n) =>
-        n.kare ? (
-          <rect key={n.id} x={n.x - 5.5} y={n.y - 5.5} width={11} height={11} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
-        ) : (
-          <circle key={n.id} cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
-        ),
-      )}
+      {y.noktalar.map((n) => (
+        <g key={n.id} className={dokunur ? 'veri-noktasi dokunur' : undefined} onClick={dokunur ? () => onBoya?.(n.id) : undefined}>
+          {/* Dokunma alanı noktadan geniş: parmakla da tutturulur. */}
+          {dokunur && <circle cx={n.x} cy={n.y} r={dar ? 26 : 16} fill="transparent" />}
+          {n.kare ? (
+            <rect x={n.x - 5.5} y={n.y - 5.5} width={11} height={11} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+          ) : (
+            <circle cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+          )}
+        </g>
+      ))}
       {y.etiketler.map((e) => (
         <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className={dar ? 'duzlem-etiketi buyuk' : 'duzlem-etiketi'}>
           {e.metin}

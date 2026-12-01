@@ -1925,6 +1925,7 @@ body.masa-sayfasi .ust .nasil-dugmesi + .dil {
   color: var(--kagit);
 }
 
+.veri-noktasi.dokunur,
 .harita-bolgesi.dokunur {
   cursor: pointer;
 }
@@ -2657,6 +2658,21 @@ a.dugme {
 
 .veri-centik.buyuk {
   font-size: 16px;
+}
+
+/* Ağ tahtası: düğümün içindeki değer ve bağlantının ağırlığı */
+.ag-deger,
+.ag-agirlik {
+  font-family: var(--font-mono);
+  fill: #22302b;
+}
+
+.ag-deger {
+  font-size: 13px;
+}
+
+.ag-agirlik {
+  font-size: 12px;
 }
 
 /* Matris tezgahı */
