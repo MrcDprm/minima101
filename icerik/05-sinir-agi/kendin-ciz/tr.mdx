@@ -1,0 +1,93 @@
+---
+baslik: "Kendin çiz: sinir ağı senin el yazını tanıyabilir mi"
+terim: "Digit recognition demo, input normalization"
+karsilik: "Kendin çiz"
+tanim: "Izgaraya kendi rakamını çizip ağın tahminini görmek. Çizim önce ortalanır ve ölçeklenir; ağ ancak eğitimde gördüğüne benzeyen girdileri iyi tanır."
+zorluk: kolay
+sure: 6
+adimlar:
+  ciz:
+    baslik: "Tuvalin"
+    kisa: "Çiz"
+    metin: "Burası senin tuvalin: Çiz kalemiyle hücrelere dokun ya da üstlerinden sürükle, Sil kalemiyle sil. Şu an {dolu} hücre dolu. Boş bir tuval için hazır çizimi 2 yap."
+  bos:
+    baslik: "Tuval boş"
+    kisa: "Boş"
+    metin: "Tuvalde hiç mürekkep yok. Çiz kalemiyle bir rakam çiz; ağ her dokunuşta yeniden tahmin eder."
+  kutu:
+    baslik: "Çizimin kutusu"
+    kisa: "Kutu"
+    metin: "Önce çizimin kapladığı kutu bulunur: {genislik} sütun, {yukseklik} satır. Rakamın ızgaranın neresinde durduğu bundan sonra önemli değil."
+  merkezle:
+    baslik: "Ortalama"
+    kisa: "Ortala"
+    metin: "Kutu, uzun kenarı 10 hücre olacak biçimde {olcek:2} kat ölçeklenip ortaya konur. Eğitimdeki bütün çizimler de böyle ortalandı; ağ hep aynı yerde, aynı büyüklükte bir rakam görür."
+  gizli:
+    baslik: "Gizli katman"
+    kisa: "Gizli"
+    metin: "Ortalanmış 144 piksel 32 gizli nörona girer. Koyu kareler çok ateşlenen nöronlar."
+  olasilik:
+    baslik: "On olasılık"
+    kisa: "Olasılık"
+    metin: "Çıktı katmanı ve softmax her rakam için bir olasılık verir. Çubuklar yüzde olarak."
+  tahmin:
+    baslik: "Tahmin"
+    kisa: "Tahmin"
+    metin: "Ağın tahmini {tahmin}, yüzde {guven:1} olasılıkla. İkinci sırada {ikinci}, yüzde {ikinciP:1}. Tahmin yanlışsa çizimi biraz değiştirip olasılıkların nasıl kaydığına bak."
+  kararsiz:
+    baslik: "Ağ kararsız"
+    kisa: "Kararsız"
+    metin: "En olası rakam {tahmin}, yüzde {guven:1}; ikinci sırada {ikinci}, yüzde {ikinciP:1}. Rakamı daha belirgin çizmeyi dene."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Ağ yalnızca eğitimde gördüğüne benzeyen çizimleri iyi tanır. Bir harf ya da karalama çizersen yine de bir rakam söyler, çünkü softmax olasılığı her zaman on rakama dağıtır. Gerçek sistemler bu yüzden girdiyi eğitim verisi gibi hazırlar ve düşük güvenli tahminleri ayrıca ele alır."
+hesap:
+  - "kutu bulunur, uzun kenarı 10 hücreye ölçeklenir, ortaya konur"
+  - "p = softmax(ağ(x))"
+girdiler:
+  hazir:
+    etiket: "Hazır çizim"
+    ipucu: "1 örnek çizim, 2 boş tuval."
+etiketler:
+  cizim: "senin çizimin"
+  ortalanmis: "ağın gördüğü"
+  gizli: "gizli katman"
+  olasilik: "olasılık"
+dene: "Adım kartından Çiz ya da Sil kalemini seç, sonra ızgarada hücrelere dokun ya da üstlerinden sürükle. Ağ her değişiklikte yeniden tahmin eder. Boş tuval için hazır çizimi 2 yap."
+cozumluSoru:
+  soru: "Bir çizimin kutusu 5 sütun ve 7 satır. Ortalanınca kaç satır ve kaç sütun kaplar?"
+  adimlar:
+    - "Uzun kenar 7 satır, 10 hücreye çıkar: ölçek 10 / 7 ≈ 1,43."
+    - "Satır sayısı 10 olur."
+    - "Sütun sayısı 5 · 1,43 ≈ 7,1, en yakın tam sayıya yuvarlanınca 7."
+  cevap: "10 satır ve 7 sütun; rakamın en boy oranı korunur."
+sorular:
+  - soru: "Çizim ağa verilmeden önce neden ortalanır?"
+    secenekler:
+      - "Eğitim çizimleri de ortalandı; ağ hep aynı yerde ve boyda bir rakam bekler"
+      - "Ağ daha hızlı çalışsın diye"
+      - "Pikseller daha koyu olsun diye"
+    dogru: 0
+    aciklama: "Girdi eğitim verisi gibi hazırlanmazsa ağ hiç görmediği bir şeyle karşılaşır."
+  - soru: "Ağa bir harf çizersen ne olur?"
+    secenekler:
+      - "On rakamdan birini söyler"
+      - "Harfi tanır"
+      - "Tahmin yapmaz"
+    dogru: 0
+    aciklama: "Ağın yalnızca on çıktısı vardır ve softmax olasılığı hep bu on çıktıya dağıtır."
+  - soru: "Eğitim verisiyle gerçek girdiler birbirinden farklıysa ne beklenir?"
+    secenekler:
+      - "Ağın doğruluğu düşer"
+      - "Ağın doğruluğu artar"
+      - "Hiçbir şey değişmez"
+    dogru: 0
+    aciklama: "Ağ, eğitim verisinin dağılımında iyi çalışmayı öğrenir; ondan uzaklaşan girdilerde yanılır."
+kaynaklar:
+  - eser: "LeCun, Bottou, Bengio ve Haffner, Gradient-Based Learning Applied to Document Recognition, Proceedings of the IEEE, 1998"
+    baslik: "Gradient-Based Learning Applied to Document Recognition"
+  - eser: "Nielsen, Neural Networks and Deep Learning, Determination Press, 2015"
+    bolum: "1"
+    baslik: "Using neural nets to recognize handwritten digits"
+---

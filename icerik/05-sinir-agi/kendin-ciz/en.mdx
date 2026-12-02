@@ -1,0 +1,93 @@
+---
+baslik: "Draw it yourself: can a neural network read your handwriting"
+terim: "Digit recognition demo, input normalization"
+karsilik: "Draw it yourself"
+tanim: "Drawing your own digit on the grid and seeing the network's prediction. The drawing is first centered and scaled; a network reads well only inputs that look like what it saw in training."
+zorluk: kolay
+sure: 6
+adimlar:
+  ciz:
+    baslik: "Your canvas"
+    kisa: "Draw"
+    metin: "This is your canvas: with the Draw pen tap cells or drag across them, with the Erase pen erase them. Right now {dolu} cells are filled. For an empty canvas set the ready-made drawing to 2."
+  bos:
+    baslik: "The canvas is empty"
+    kisa: "Empty"
+    metin: "There is no ink on the canvas. Draw a digit with the Draw pen; the network predicts again with every touch."
+  kutu:
+    baslik: "The drawing's box"
+    kisa: "Box"
+    metin: "First the box the drawing covers is found: {genislik} columns, {yukseklik} rows. From here on it does not matter where on the grid the digit sits."
+  merkezle:
+    baslik: "Centering"
+    kisa: "Center"
+    metin: "The box is scaled {olcek:2} times so that its long side is 10 cells, then placed in the middle. All training drawings were centered the same way; the network always sees a digit in the same place and at the same size."
+  gizli:
+    baslik: "Hidden layer"
+    kisa: "Hidden"
+    metin: "The centered 144 pixels go into 32 hidden neurons. Dark squares are neurons that fire strongly."
+  olasilik:
+    baslik: "Ten probabilities"
+    kisa: "Probability"
+    metin: "The output layer and softmax give a probability for each digit. The bars are percentages."
+  tahmin:
+    baslik: "Prediction"
+    kisa: "Prediction"
+    metin: "The network predicts {tahmin} with {guven:1} percent probability. Second is {ikinci}, with {ikinciP:1} percent. If the prediction is wrong, change the drawing a little and watch how the probabilities shift."
+  kararsiz:
+    baslik: "The network is unsure"
+    kisa: "Unsure"
+    metin: "The most likely digit is {tahmin}, with {guven:1} percent; second is {ikinci}, with {ikinciP:1} percent. Try drawing the digit more clearly."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "The network reads well only drawings that look like what it saw in training. Draw a letter or a scribble and it still names a digit, because softmax always spreads the probability over the ten digits. Real systems therefore prepare the input like the training data and handle low-confidence predictions separately."
+hesap:
+  - "find the box, scale its long side to 10 cells, place it in the middle"
+  - "p = softmax(network(x))"
+girdiler:
+  hazir:
+    etiket: "Ready-made drawing"
+    ipucu: "1 an example drawing, 2 an empty canvas."
+etiketler:
+  cizim: "your drawing"
+  ortalanmis: "network input"
+  gizli: "hidden layer"
+  olasilik: "probability"
+dene: "Pick the Draw or Erase pen in the step card, then tap cells in the grid or drag across them. The network predicts again with every change. For an empty canvas set the ready-made drawing to 2."
+cozumluSoru:
+  soru: "A drawing's box is 5 columns by 7 rows. How many rows and columns does it cover after centering?"
+  adimlar:
+    - "The long side, 7 rows, grows to 10 cells: the scale is 10 / 7 ≈ 1.43."
+    - "The number of rows becomes 10."
+    - "The number of columns is 5 · 1.43 ≈ 7.1, which rounds to 7."
+  cevap: "10 rows and 7 columns; the digit keeps its aspect ratio."
+sorular:
+  - soru: "Why is the drawing centered before it goes into the network?"
+    secenekler:
+      - "The training drawings were centered too; the network expects a digit in the same place and size"
+      - "So that the network runs faster"
+      - "So that the pixels are darker"
+    dogru: 0
+    aciklama: "If the input is not prepared like the training data, the network faces something it has never seen."
+  - soru: "What happens if you draw a letter?"
+    secenekler:
+      - "It names one of the ten digits"
+      - "It recognizes the letter"
+      - "It makes no prediction"
+    dogru: 0
+    aciklama: "The network has only ten outputs, and softmax always spreads the probability over them."
+  - soru: "What should you expect when the training data and the real inputs differ?"
+    secenekler:
+      - "The network's accuracy drops"
+      - "The network's accuracy rises"
+      - "Nothing changes"
+    dogru: 0
+    aciklama: "The network learns to do well on the distribution of its training data; it errs on inputs far from it."
+kaynaklar:
+  - eser: "LeCun, Bottou, Bengio and Haffner, Gradient-Based Learning Applied to Document Recognition, Proceedings of the IEEE, 1998"
+    baslik: "Gradient-Based Learning Applied to Document Recognition"
+  - eser: "Nielsen, Neural Networks and Deep Learning, Determination Press, 2015"
+    bolum: "1"
+    baslik: "Using neural nets to recognize handwritten digits"
+---

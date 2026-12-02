@@ -1,0 +1,94 @@
+---
+baslik: "Rakam tanıyan sinir ağı nasıl çalışır, piksellerden tahmine"
+terim: "Handwritten digit recognition"
+karsilik: "Rakam tanıyan ağ"
+tanim: "Bir rakam çiziminin pikselleri girdi olarak verilir; gizli katman bu piksellerden özellikler çıkarır, çıktı katmanı her rakam için bir olasılık hesaplar. En olası rakam ağın tahminidir."
+zorluk: orta
+sure: 8
+adimlar:
+  girdi:
+    baslik: "Çizim"
+    kisa: "Çizim"
+    metin: "Bir rakam çizimi: 12 × 12 ızgara, {dolu} hücresi dolu. Bir hücreye dokununca dolu ya da boş olur; çizimi istediğin gibi değiştirebilirsin."
+  vektor:
+    baslik: "144 sayılık liste"
+    kisa: "Liste"
+    metin: "Ağ ızgarayı görmez, 144 sayılık bir liste görür: satırlar art arda dizilir, dolu hücre 1, boş hücre 0. Hangi hücrelerin komşu olduğunu ağ kendisi öğrenmek zorundadır."
+  gizli:
+    baslik: "Gizli katman"
+    kisa: "Gizli"
+    metin: "32 gizli nöronun her biri 144 sayının ağırlıklı toplamını alır ve ReLU'dan geçirir; eksi toplam 0 olur. Koyu kareler çok ateşlenen nöronlar; bu çizimde {sifir} nöron hiç ateşlenmedi. Seçili nöron h{noron}, değeri {hn}. Bir nörona dokunarak onu seç."
+  agirlik:
+    baslik: "Bir nöron neye bakar"
+    kisa: "Ağırlık"
+    metin: "h{noron} nöronunun 144 ağırlığı ızgara biçiminde: kırmızı hücreler dolu olunca nöronu ateşler, mavi hücreler bastırır. Nöron, çizimin kırmızı bölgelere düşen mürekkebi kadar ateşlenir."
+  olasilik:
+    baslik: "On olasılık"
+    kisa: "Olasılık"
+    metin: "Çıktı katmanı 32 değeri on logite çevirir, softmax da bunları olasılığa. Çubuklar her rakamın olasılığını yüzde olarak gösteriyor."
+  tahmin:
+    baslik: "Tahmin"
+    kisa: "Tahmin"
+    metin: "Ağın tahmini {tahmin}, yüzde {guven:1} olasılıkla. İkinci sırada {ikinci}, yüzde {ikinciP:1}."
+  kararsiz:
+    baslik: "Ağ kararsız"
+    kisa: "Kararsız"
+    metin: "En olası rakam {tahmin}, ama olasılığı yalnızca yüzde {guven:1}; ikinci sırada {ikinci}, yüzde {ikinciP:1}. Çizim, ağın eğitimde gördüğü rakamlara pek benzemiyor."
+  ozet:
+    baslik: "Neden önemli"
+    kisa: "Özet"
+    metin: "Bu ağın bütün bilgisi 4970 sayıdadır: 144 × 32 ve 32 × 10 ağırlık ile sabitler. Kimse ona bir rakamın nasıl göründüğünü söylemedi; ağırlıklar örnek çizimlerden, geri yayılımla öğrenildi."
+hesap:
+  - "hⱼ = ReLU(Σᵢ wⱼᵢ xᵢ + bⱼ), j = 1 … 32"
+  - "zₖ = Σⱼ vₖⱼ hⱼ + cₖ, k = 0 … 9"
+  - "p = softmax(z): tahmin {tahmin}, yüzde {guven:1}"
+girdiler:
+  rakam:
+    etiket: "Hazır rakam"
+    ipucu: "0 ile 9 arasında. Seçince ızgara o rakamın örnek çiziminden dolar."
+  noron:
+    etiket: "Gizli nöron"
+    ipucu: "1 ile 32 arasında. Sahnede gizli katmanda bir kareye dokunarak da seçilir."
+etiketler:
+  girdi: "girdi, 144 piksel"
+  gizli: "gizli katman"
+  noron: "h{noron} = {hn}"
+  agirlik: "ağırlıklar"
+  olasilik: "olasılık"
+dene: "Çizim ızgarasında hücrelere dokun ya da üstlerinden sürükle: dokunulan hücre dolu ya da boş olur. Gizli katmanda bir kareye dokununca o nöronun ağırlıkları görünür. Hazır rakamı buradan değiştir."
+cozumluSoru:
+  soru: "Bir gizli nöronun sabiti −0,5. Çizimde dolu olan üç hücrenin ağırlıkları 0,4, 0,3 ve −0,1; öteki hücreler boş. Nöronun değeri kaçtır? Üçüncü ağırlık −0,4 olsaydı ne olurdu?"
+  adimlar:
+    - "Boş hücreler 0 olduğu için toplama katılmaz: 0,4 + 0,3 − 0,1 − 0,5 = 0,1."
+    - "ReLU(0,1) = 0,1."
+    - "Üçüncü ağırlık −0,4 olsaydı toplam 0,4 + 0,3 − 0,4 − 0,5 = −0,2, ReLU(−0,2) = 0 olurdu."
+  cevap: "Nöronun değeri 0,1; üçüncü ağırlık −0,4 olsaydı nöron hiç ateşlenmezdi."
+sorular:
+  - soru: "Bu ağın kaç ağırlığı ve sabiti vardır?"
+    secenekler:
+      - "144 · 32 + 32 + 32 · 10 + 10 = 4970"
+      - "144 + 32 + 10 = 186"
+      - "144 · 10 = 1440"
+    dogru: 0
+    aciklama: "Her gizli nöronun 144 ağırlığı ve bir sabiti, her çıktının 32 ağırlığı ve bir sabiti vardır."
+  - soru: "Bir nöronun ağırlık haritasındaki kırmızı hücreler ne anlama gelir?"
+    secenekler:
+      - "Orada mürekkep olunca nöron daha çok ateşlenir"
+      - "O hücreler her çizimde doludur"
+      - "Nöron o hücreleri görmez"
+    dogru: 0
+    aciklama: "Artı ağırlık, dolu hücreyi toplamı büyüten bir katkıya çevirir."
+  - soru: "Ağa rakama hiç benzemeyen bir çizim verilirse ne olur?"
+    secenekler:
+      - "Yine de on rakamdan birini, bir olasılıkla söyler"
+      - "Bilmiyorum der"
+      - "Hata verir"
+    dogru: 0
+    aciklama: "Softmax olasılıkları her zaman on rakama dağıtır; bu ağda bilmiyorum diye bir çıktı yoktur."
+kaynaklar:
+  - eser: "Nielsen, Neural Networks and Deep Learning, Determination Press, 2015"
+    bolum: "1"
+    baslik: "Using neural nets to recognize handwritten digits"
+  - eser: "LeCun, Bottou, Bengio ve Haffner, Gradient-Based Learning Applied to Document Recognition, Proceedings of the IEEE, 1998"
+    baslik: "Gradient-Based Learning Applied to Document Recognition"
+---
