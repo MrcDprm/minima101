@@ -1,0 +1,94 @@
+---
+baslik: "How a neural network reads handwritten digits, from pixels to a prediction"
+terim: "Handwritten digit recognition"
+karsilik: "A network that reads digits"
+tanim: "The pixels of a digit drawing are given as input; the hidden layer draws features from these pixels and the output layer computes a probability for each digit. The most likely digit is the network's prediction."
+zorluk: orta
+sure: 8
+adimlar:
+  girdi:
+    baslik: "Drawing"
+    kisa: "Drawing"
+    metin: "A digit drawing: a 12 × 12 grid with {dolu} cells filled. Tap a cell to fill or empty it; you can change the drawing as you like."
+  vektor:
+    baslik: "A list of 144 numbers"
+    kisa: "List"
+    metin: "The network does not see a grid but a list of 144 numbers: the rows are laid end to end, a filled cell is 1, an empty one 0. The network has to learn by itself which cells are neighbours."
+  gizli:
+    baslik: "Hidden layer"
+    kisa: "Hidden"
+    metin: "Each of the 32 hidden neurons takes a weighted sum of the 144 numbers and passes it through ReLU; a negative sum becomes 0. Dark squares are neurons that fire strongly; for this drawing {sifir} neurons did not fire at all. The selected neuron is h{noron}, with value {hn}. Tap a neuron to select it."
+  agirlik:
+    baslik: "What a neuron looks at"
+    kisa: "Weights"
+    metin: "The 144 weights of neuron h{noron} laid out as a grid: red cells make the neuron fire when filled, blue cells hold it back. The neuron fires as much as the drawing's ink falls on red areas."
+  olasilik:
+    baslik: "Ten probabilities"
+    kisa: "Probability"
+    metin: "The output layer turns the 32 values into ten logits, and softmax turns those into probabilities. The bars show the probability of each digit as a percentage."
+  tahmin:
+    baslik: "Prediction"
+    kisa: "Prediction"
+    metin: "The network predicts {tahmin} with {guven:1} percent probability. Second is {ikinci}, with {ikinciP:1} percent."
+  kararsiz:
+    baslik: "The network is unsure"
+    kisa: "Unsure"
+    metin: "The most likely digit is {tahmin}, but with only {guven:1} percent; second is {ikinci}, with {ikinciP:1} percent. The drawing does not look much like the digits the network saw in training."
+  ozet:
+    baslik: "Why it matters"
+    kisa: "Summary"
+    metin: "All this network knows sits in 4970 numbers: 144 × 32 and 32 × 10 weights plus the biases. Nobody told it what a digit looks like; the weights were learned from example drawings with backpropagation."
+hesap:
+  - "hⱼ = ReLU(Σᵢ wⱼᵢ xᵢ + bⱼ), j = 1 … 32"
+  - "zₖ = Σⱼ vₖⱼ hⱼ + cₖ, k = 0 … 9"
+  - "p = softmax(z): prediction {tahmin}, {guven:1} percent"
+girdiler:
+  rakam:
+    etiket: "Ready-made digit"
+    ipucu: "Between 0 and 9. Picking one fills the grid with that digit's example drawing."
+  noron:
+    etiket: "Hidden neuron"
+    ipucu: "Between 1 and 32. You can also pick it by tapping a square in the hidden layer in the scene."
+etiketler:
+  girdi: "input, 144 pixels"
+  gizli: "hidden layer"
+  noron: "h{noron} = {hn}"
+  agirlik: "weights"
+  olasilik: "probability"
+dene: "Tap cells in the drawing grid or drag across them: a tapped cell is filled or emptied. Tapping a square in the hidden layer shows that neuron's weights. Change the ready-made digit here."
+cozumluSoru:
+  soru: "A hidden neuron has bias −0.5. The three filled cells of the drawing have weights 0.4, 0.3 and −0.1; the other cells are empty. What is the neuron's value? What if the third weight were −0.4?"
+  adimlar:
+    - "Empty cells are 0 and add nothing: 0.4 + 0.3 − 0.1 − 0.5 = 0.1."
+    - "ReLU(0.1) = 0.1."
+    - "With a third weight of −0.4 the sum would be 0.4 + 0.3 − 0.4 − 0.5 = −0.2, and ReLU(−0.2) = 0."
+  cevap: "The neuron's value is 0.1; with a third weight of −0.4 it would not fire at all."
+sorular:
+  - soru: "How many weights and biases does this network have?"
+    secenekler:
+      - "144 · 32 + 32 + 32 · 10 + 10 = 4970"
+      - "144 + 32 + 10 = 186"
+      - "144 · 10 = 1440"
+    dogru: 0
+    aciklama: "Each hidden neuron has 144 weights and a bias, each output 32 weights and a bias."
+  - soru: "What do the red cells in a neuron's weight map mean?"
+    secenekler:
+      - "Ink there makes the neuron fire more"
+      - "Those cells are filled in every drawing"
+      - "The neuron does not see those cells"
+    dogru: 0
+    aciklama: "A positive weight turns a filled cell into a contribution that raises the sum."
+  - soru: "What happens if the network is given a drawing that looks nothing like a digit?"
+    secenekler:
+      - "It still names one of the ten digits, with some probability"
+      - "It says it does not know"
+      - "It throws an error"
+    dogru: 0
+    aciklama: "Softmax always spreads the probability over the ten digits; this network has no output for I do not know."
+kaynaklar:
+  - eser: "Nielsen, Neural Networks and Deep Learning, Determination Press, 2015"
+    bolum: "1"
+    baslik: "Using neural nets to recognize handwritten digits"
+  - eser: "LeCun, Bottou, Bengio and Haffner, Gradient-Based Learning Applied to Document Recognition, Proceedings of the IEEE, 1998"
+    baslik: "Gradient-Based Learning Applied to Document Recognition"
+---

@@ -255,8 +255,9 @@ export default function KonuOynatici(props: Props) {
   }
 
   const kalemler = konu?.kalemler ?? [];
-  // Tek kalemi olan konuda kalem seçilmez, hep o kalem kullanılır.
-  const etkinKalem = kalemler.length === 1 ? (kalemler[0] ?? null) : kalem;
+  // Tek kalemi olan konuda kalem seçilmez, hep o kalem kullanılır. Seçilebilir parçası olmayan sahnede bilgi
+  // kalemi yoktur: kalem seçilmediyse ilk kalem kullanılır, örneğin rakam çizerken Çiz.
+  const etkinKalem = kalemler.length === 1 ? (kalemler[0] ?? null) : kalem === null && !secilebilir ? (kalemler[0] ?? null) : kalem;
   function boya(hedef: string) {
     if (konu?.boya && etkinKalem) void uygula(konu.boya(hedef, etkinKalem, sonGirdi.current));
   }
@@ -390,16 +391,16 @@ export default function KonuOynatici(props: Props) {
               {metin.uyarilar[uretim.uyari]}
             </p>
           )}
-          {secilebilir && (
+          {(secilebilir || kalemler.length > 1) && (
             <div className="secim-kutusu" aria-live="polite">
               {kalemler.length > 1 && (
                 <div className="kalemler" role="group" aria-label={ui.kalem}>
-                  {[null, ...kalemler].map((k) => (
+                  {[...(secilebilir ? [null] : []), ...kalemler].map((k) => (
                     <button
                       key={k ?? 'bilgi'}
                       type="button"
-                      className={kalem === k ? 'kalem secili' : 'kalem'}
-                      aria-pressed={kalem === k}
+                      className={etkinKalem === k ? 'kalem secili' : 'kalem'}
+                      aria-pressed={etkinKalem === k}
                       onClick={() => {
                         setKalem(k);
                         setSecim(null);
@@ -410,7 +411,7 @@ export default function KonuOynatici(props: Props) {
                   ))}
                 </div>
               )}
-              {secimBilgi && !kalem ? (
+              {!secilebilir ? null : secimBilgi && !kalem ? (
                 <>
                   <div className="secim-ust">
                     <span className="secim-etiketi">{ui.secim}</span>
