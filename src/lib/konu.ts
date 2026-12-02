@@ -28,6 +28,8 @@ export interface AraziTanimi {
   readonly f: (w: number) => number;
   // Dipteki bayrak; türev gibi en düşük noktanın konu olmadığı yerlerde kapatılır.
   readonly bayrak?: boolean;
+  // Bayrağın dikildiği yer: kayıpta en alçak nokta, uygunlukta en yüksek nokta. Varsayılanı dip.
+  readonly hedef?: 'dip' | 'tepe';
 }
 
 // Vektör düzleminin görünen aralığı. Birimler iki eksende eşit çizilir; yMax sahnenin oranından türetilir.

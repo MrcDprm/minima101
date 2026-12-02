@@ -9,7 +9,22 @@ export interface AraziVerisi {
   readonly yMax: number;
   readonly ornekler: readonly number[];
   readonly bayrak?: boolean;
+  readonly hedef?: 'dip' | 'tepe';
 }
+
+// Bayrağın dikildiği w: örnekler arasında en alçak ya da hedef tepeyse en yüksek nokta.
+export function hedefW(a: AraziVerisi): number {
+  const tepe = a.hedef === 'tepe';
+  let enIyi = 0;
+  a.ornekler.forEach((y, i) => {
+    const mevcut = a.ornekler[enIyi] ?? 0;
+    if (tepe ? y > mevcut : y < mevcut) enIyi = i;
+  });
+  return a.wMin + ((a.wMax - a.wMin) * enIyi) / (a.ornekler.length - 1);
+}
+
+// İşaretli noktanın dolgusu: varsayılan pirinç; karşılaştırmada daha iyi olan rota, daha kötü olan göl rengi.
+const isaretRengi = (v: unknown): string => (v === 'rota' ? RENK.rota : v === 'gol' ? RENK.gol : RENK.pirinc);
 
 // Sahne masadaki sahne alanının oranındadır.
 export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
@@ -49,7 +64,7 @@ export const OK_YARIM = 32;
 
 const turev = (f: (w: number) => number, w: number) => (f(w + 1e-3) - f(w - 1e-3)) / 2e-3;
 
-export const bayrakYeri = (o: Olcek, f: (w: number) => number, dip: number) => ({ fx: xOf(o, dip), fy: yOf(o, f(dip)) });
+export const bayrakYeri = (o: Olcek, f: (w: number) => number, w: number) => ({ fx: xOf(o, w), fy: yOf(o, f(w)) });
 
 // Bir karedeki hareketli parçaların yeri. Sahne de çakışma testi de bunu kullanır.
 export function araziYerlesimi(o: Olcek, f: (w: number) => number, frame: SceneState) {
@@ -75,7 +90,7 @@ export function araziYerlesimi(o: Olcek, f: (w: number) => number, frame: SceneS
       const w = sayiOf(e['w'], Number.NaN);
       // sag: 1 ise etiket noktanın sağ üstüne yazılır; yan yana iki noktanın etiketleri böylece ayrışır.
       const sag = sayiOf(e['sag']) === 1;
-      return { id, w, x: xOf(o, w), y: yOf(o, f(w)), sag, etiket: typeof e['etiket'] === 'string' ? e['etiket'] : '', opak: sayiOf(e['opacity'], 1) };
+      return { id, w, x: xOf(o, w), y: yOf(o, f(w)), sag, etiket: typeof e['etiket'] === 'string' ? e['etiket'] : '', renk: isaretRengi(e['renk']), opak: sayiOf(e['opacity'], 1) };
     })
     .filter((n) => gorunur(o, f, n.w));
 
@@ -155,13 +170,7 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
   const o = useMemo(() => olcekOf(arazi), [arazi]);
   const f = useMemo(() => fonksiyonOf(arazi), [arazi]);
   const katmanlar = useMemo(() => KATMAN_KAYMASI.map((dy) => kesitYolu(o, f, SAHNE, dy)), [o, f]);
-  const dip = useMemo(() => {
-    let enIyi = 0;
-    arazi.ornekler.forEach((y, i) => {
-      if (y < (arazi.ornekler[enIyi] ?? Infinity)) enIyi = i;
-    });
-    return arazi.wMin + ((arazi.wMax - arazi.wMin) * enIyi) / (arazi.ornekler.length - 1);
-  }, [arazi]);
+  const bayrakW = useMemo(() => hedefW(arazi), [arazi]);
 
   const { merkez, teget, okUcu, izler, isaretler, cizgiler } = araziYerlesimi(o, f, frame);
   const bayrakVar = arazi.bayrak !== false;
@@ -178,7 +187,7 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
   const gx = (i: number) => g.x + 12 + (i / toplamAdim) * (g.genislik - 24);
   const gy = (k: number) => g.y + g.yukseklik - 10 - (Math.min(Math.max(k, 0), ust) / ust) * (g.yukseklik - 32);
 
-  const { fx, fy } = bayrakYeri(o, f, dip);
+  const { fx, fy } = bayrakYeri(o, f, bayrakW);
   // Bayrak yoksa kamera topu ya da ilk işaretli noktayı ortalar.
   const odakX = merkez?.x ?? isaretler[0]?.x ?? null;
   const kamera = bayrakVar ? kameraX(odakX, fx) : kameraX(odakX, odakX ?? fx);
@@ -245,7 +254,7 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
       </g>
       {isaretler.map((n) => (
         <g key={n.id} opacity={n.opak}>
-          <circle cx={n.x} cy={n.y} r={6} fill={RENK.pirinc} stroke={RENK.murekkep} strokeWidth={1.8} />
+          <circle cx={n.x} cy={n.y} r={6} fill={n.renk} stroke={RENK.murekkep} strokeWidth={1.8} />
           {n.etiket && etiketler[n.etiket] && (
             <text x={n.sag ? n.x + 10 : n.x - 10} y={n.y - 12} textAnchor={n.sag ? 'start' : 'end'} className="duzlem-etiketi">
               {etiketler[n.etiket]}

@@ -8,6 +8,7 @@ import {
   kameraX,
   ETIKET_YUKSEKLIGI,
   fonksiyonOf,
+  hedefW,
   OK_KAYMASI,
   olcekOf,
   SAHNE,
@@ -16,6 +17,7 @@ import {
 import { araziOrnekle } from '@/lib/arazi';
 import { YAZILMIS } from '@/lib/katalog';
 import { varsayilanGirdi } from '@/lib/konu';
+import { etiketMetinleri } from './etiket-metinleri';
 
 // Yazı genişliği tahmini: 13 piksel italik etiket için karakter başına 0,62 em. Gerçek yazı tipiyle ölçüm
 // sahne türleri çoğalınca çekirdeğe taşınacak; bu tahmin bilerek geniş tutuldu.
@@ -32,15 +34,12 @@ const daire = (x: number, y: number, r: number): Vec2[] =>
 
 const araziKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'arazi' ? [{ ...y, tanim: y.konu.sahne.arazi }] : []));
 
-describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, { konu, tanim }) => {
+describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, { klasor, konu, tanim }) => {
   const arazi = araziOrnekle(tanim);
   const o = olcekOf(arazi);
   const f = fonksiyonOf(arazi);
-  let dip = 0;
-  arazi.ornekler.forEach((v, i) => {
-    if (v < (arazi.ornekler[dip] ?? Infinity)) dip = i;
-  });
-  const { fx, fy } = bayrakYeri(o, f, arazi.wMin + ((arazi.wMax - arazi.wMin) * dip) / (arazi.ornekler.length - 1));
+  const { fx, fy } = bayrakYeri(o, f, hedefW(arazi));
+  const metinler = etiketMetinleri(klasor);
 
   // Varsayılan girdi ve her girdinin uç değerleri ile birkaç ara değer.
   const girdiler = [varsayilanGirdi(konu)];
@@ -59,12 +58,13 @@ describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, {
           // Top dibe varınca bayrağın yanına gelir; bu sahnenin anlamıdır, top ile bayrak direği çakışabilir.
           sekiller.push(
             { id: 'bayrak', parts: [rectPolygon({ x: fx - 1, y: fy - 52, width: 29, height: 52 })], allow: ['top'] },
-            { id: 'bayrak-etiketi', parts: [yaziKutusu(fx, fy - ETIKET_YUKSEKLIGI, 'en düşük kayıp')] },
+            { id: 'bayrak-etiketi', parts: [yaziKutusu(fx, fy - ETIKET_YUKSEKLIGI, metinler['dip'] ?? '')] },
           );
         }
         // İşaretli noktaların etiketleri noktanın sol üstünde, sağa hizalı yazılır.
         for (const n of isaretler) {
-          const metin = n.etiket.toUpperCase();
+          if (!n.etiket) continue;
+          const metin = metinler[n.etiket] ?? n.etiket;
           const genislik = metin.length * 15 * 0.62;
           const x = n.sag ? n.x + 10 : n.x - 10 - genislik;
           sekiller.push({ id: `etiket-${n.id}`, parts: [rectPolygon({ x, y: n.y - 27, width: genislik, height: 19 })] });
