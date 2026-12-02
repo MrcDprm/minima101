@@ -1,11 +1,19 @@
 name: Kontrol
 
-# Her pull request ve main'e her birleştirme: tip kontrolü, testler (defterler Python ile çalıştırılır), derleme
-# ve derlenmiş sitede masaüstü ile telefon boyutunda uçtan uca düzen testleri.
+# Karar kaydı 001: her pull request'te ve main'e her birleştirmede iki iş çalışır.
+# kontrol: lint, tip denetimi, birim testleri ve defterler, derleme; birkaç dakikada sonuç verir.
+# uctan-uca: derlenmiş sitede masaüstü ve telefon boyutunda düzen testleri; daha uzun sürer.
 on:
   pull_request:
   push:
     branches: [main]
+
+# Bir PR'a yeni push gelince eski çalışma iptal edilir. main'de her commit kendi grubundadır, hiçbiri iptal
+# edilmez ve sıra beklerken başkasıyla değiştirilmez: her birleştirme doğrulanmalı.
+# İşlere ayrıca ad verilmez; dal korumasındaki zorunlu denetimler kontrol ve uctan-uca adlarıyla eşleşir.
+concurrency:
+  group: kontrol-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -13,18 +21,42 @@ permissions:
 jobs:
   kontrol:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      # Defter testleri her konunun defterini Python ile çalıştırır.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  uctan-uca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npm run test:e2e
+      # Başarısız olursa rapor ve ekran görüntüleri indirilebilir; geçerse saklanmaz.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-raporu
+          path: |
+            playwright-report/
+            test-results/
+            ekran/
+          retention-days: 7
