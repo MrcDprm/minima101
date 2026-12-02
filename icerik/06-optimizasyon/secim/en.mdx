@@ -1,0 +1,98 @@
+---
+baslik: Selection methods, roulette wheel, ranking and tournament
+terim: Selection methods
+karsilik: Selection methods
+tanim: The rules that decide which individuals become parents in a genetic algorithm, giving good individuals more chances without shutting the weak ones out.
+zorluk: orta
+sure: 8
+adimlar:
+  nufus:
+    baslik: A population of six
+    kisa: "Population"
+    metin: "The height of each bar is the fitness of an individual. A is clearly the best, with fitness {uA}; F is the weakest. Selection is the rule for drawing parents from this population. Good individuals should be chosen more often, but if the weak ones are never chosen the population loses its diversity."
+  rulet:
+    baslik: Roulette wheel
+    kisa: "Roulette"
+    metin: "On a roulette wheel the probability of choosing an individual is its fitness divided by the total fitness. The total is {toplam}, and A's probability is {pRulet:3}. The strip on top is the wheel unrolled: each slice is as wide as its probability."
+  cevir:
+    baslik: Spin the wheel
+    kisa: "Spin"
+    metin: "A random number between 0 and 1 was drawn: {r1:3}. The pointer marks this point and the slice under it is chosen: {secilen1}. A's slice is the widest, so the pointer lands there most often."
+  tekrar:
+    baslik: Once more
+    kisa: "Spin again"
+    metin: "The second draw is {r2:3}, and {secilen2} is chosen. Every draw is independent; the same individual can be chosen twice in a row. The problem with the roulette wheel: if one individual is much better than the rest, it becomes most of the parents and the population quickly turns uniform."
+  siralama:
+    baslik: Ranking
+    kisa: "Ranking"
+    metin: "With ranking, the order of the fitness values matters, not their size. The best individual gets 6 points, the worst 1, and the probability is proportional to the points. A's probability is now {pSira:3}; however good A is, its share stays the same."
+  sira-cevir:
+    baslik: Spin with ranking
+    kisa: "Spin"
+    metin: "The same wheel turned, this time with the ranking probabilities. The number drawn is {rs:3}, and {secilenS} is chosen. The slices are closer to each other, and the weak individuals have a better chance."
+  turnuva:
+    baslik: Tournament
+    kisa: "Tournament"
+    metin: "A tournament has no wheel: {k} individuals are drawn at random and the fittest wins. The drawn ones are {adaylar}, and the winner is {kazanan}. Yellow bars are the competitors, the red bar is the winner. Only comparisons are made, so negative or very large fitness values are not a problem."
+  baski:
+    baslik: Selection pressure
+    kisa: "Pressure"
+    metin: "The probability that the best individual A is chosen in one draw is {pRulet:3} with the roulette wheel, {pSira:3} with ranking and {pTurnuva:3} with a tournament of {k}. This probability is called selection pressure. High pressure makes the search fast but uniform too early; low pressure keeps it diverse but slow. In a tournament the pressure is set by k."
+hesap:
+  - "roulette: P(A) = {uA} / {toplam} = {pRulet:3}"
+  - "ranking: P(A) = 6 / 21 = {pSira:3}"
+  - "tournament: P(A) = 1 − (5/6)^{k} = {pTurnuva:3}"
+girdiler:
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the spins of the wheel and the individuals drawn into the tournament. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+  k:
+    etiket: Tournament size, k
+    ipucu: Between 2 and 5. How many individuals are drawn into the tournament.
+uyarilar:
+  sert: The tournament is large. The best individuals win almost every tournament; the selection pressure is high.
+etiketler:
+  A: A
+  B: B
+  C: C
+  D: D
+  E: E
+  F: F
+  rulet: roulette
+  siralama: ranking
+  turnuva: tournament
+  baskiEkseni: probability of choosing A
+cozumluSoru:
+  soru: There are four individuals with fitness 4, 3, 2 and 1. What is the probability of choosing the best one with the roulette wheel and with ranking?
+  adimlar:
+    - The total fitness is 4 + 3 + 2 + 1 = 10, so the roulette probability is 4 / 10 = 0.4.
+    - With ranking the best individual gets 4 points, and the points add up to 4 + 3 + 2 + 1 = 10.
+    - The ranking probability is 4 / 10 = 0.4.
+  cevap: Both are 0.4. When the fitness values are already evenly spaced like 1, 2, 3, 4 the two methods agree; the difference shows when one individual is much better than the rest.
+sorular:
+  - soru: When does the roulette wheel cause trouble?
+    secenekler:
+      - When one individual is much better than the others, because it wins almost every draw
+      - When there are more than six individuals
+      - When the fitness values are close to each other
+    dogru: 0
+    aciklama: The probability is proportional to fitness, so a single strong individual supplies most of the parents and the population quickly turns uniform.
+  - soru: What happens when the tournament size k grows?
+    secenekler:
+      - The weak individuals get a better chance
+      - The best individuals are more likely to win, the selection pressure rises
+      - Nothing changes
+    dogru: 1
+    aciklama: The more individuals are drawn, the more likely it is that one of the best is in the tournament.
+  - soru: If fitness values can be negative, which method cannot be used as it is?
+    secenekler:
+      - Tournament
+      - Ranking
+      - Roulette wheel
+    dogru: 2
+    aciklama: The roulette wheel turns fitness into probability, and there is no negative probability. Tournament and ranking only compare.
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "4.1.4"
+    baslik: "Evolutionary algorithms"
+---

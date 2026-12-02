@@ -1,0 +1,98 @@
+---
+baslik: Seçim yöntemleri, rulet çarkı, sıralama ve turnuva
+terim: Selection methods
+karsilik: Seçim yöntemleri
+tanim: Genetik algoritmada hangi bireylerin ebeveyn olacağına karar veren, iyi bireylere daha çok şans tanıyan ama zayıflara da kapıyı kapatmayan kurallar.
+zorluk: orta
+sure: 8
+adimlar:
+  nufus:
+    baslik: Altı bireylik bir nüfus
+    kisa: "Nüfus"
+    metin: "Çubukların boyu her bireyin uygunluğu. A açık ara en iyisi, uygunluğu {uA}; F en zayıfı. Seçim, bu nüfustan ebeveyn çekmenin kuralıdır. İyi bireyler daha sık seçilmeli, ama zayıflar da hiç seçilmezse nüfusun çeşitliliği kaybolur."
+  rulet:
+    baslik: Rulet çarkı
+    kisa: "Rulet"
+    metin: "Rulet çarkında her bireyin seçilme olasılığı uygunluğu bölü toplam uygunluk. Toplam {toplam}, A'nın olasılığı {pRulet:3}. Üstteki şerit çarkın açılmış hali: her dilim olasılığı kadar geniş."
+  cevir:
+    baslik: Çarkı çevir
+    kisa: "Çevir"
+    metin: "0 ile 1 arasında rastgele bir sayı çekildi: {r1:3}. İbre bu noktayı gösteriyor ve o noktadaki dilim seçiliyor: {secilen1}. A'nın dilimi en geniş olduğu için ibre en sık oraya düşer."
+  tekrar:
+    baslik: Bir kez daha
+    kisa: "Yeniden çevir"
+    metin: "İkinci çekiliş {r2:3}, seçilen {secilen2}. Her çekiliş bağımsızdır; aynı birey arka arkaya da seçilebilir. Rulet çarkının sorunu şudur: bir birey diğerlerinden çok daha iyiyse ebeveynlerin çoğu o olur ve nüfus çabuk tek tipleşir."
+  siralama:
+    baslik: Sıralama
+    kisa: "Sıralama"
+    metin: "Sıralama yönteminde uygunluğun büyüklüğü değil, sırası önemlidir. En iyi birey 6, en kötüsü 1 puan alır ve olasılık puanla orantılıdır. A'nın olasılığı artık {pSira:3}; A ne kadar iyi olursa olsun payı aynı kalır."
+  sira-cevir:
+    baslik: Sıralamayla çevir
+    kisa: "Çevir"
+    metin: "Aynı çark bu kez sıralama olasılıklarıyla döndü. Çekilen sayı {rs:3}, seçilen {secilenS}. Dilimler birbirine daha yakın, zayıf bireylerin şansı arttı."
+  turnuva:
+    baslik: Turnuva
+    kisa: "Turnuva"
+    metin: "Turnuvada çark yok: rastgele {k} birey çekilir, en uygunu kazanır. Çekilenler {adaylar}, kazanan {kazanan}. Sarı çubuklar yarışanlar, kırmızı çubuk kazanan. Yalnızca karşılaştırma yapıldığı için uygunluğun eksi olması ya da çok büyük olması sorun olmaz."
+  baski:
+    baslik: Seçim baskısı
+    kisa: "Baskı"
+    metin: "En iyi birey A'nın tek bir çekilişte seçilme olasılığı rulette {pRulet:3}, sıralamada {pSira:3}, {k} bireylik turnuvada {pTurnuva:3}. Bu olasılığa seçim baskısı denir. Baskı yüksekse arama hızlı ama erken tek tipleşir, düşükse çeşitli ama yavaş kalır. Turnuvada baskı k ile ayarlanır."
+hesap:
+  - "rulet: P(A) = {uA} / {toplam} = {pRulet:3}"
+  - "sıralama: P(A) = 6 / 21 = {pSira:3}"
+  - "turnuva: P(A) = 1 − (5/6)^{k} = {pTurnuva:3}"
+girdiler:
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Çark dönüşlerini ve turnuvaya çekilen bireyleri değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+  k:
+    etiket: Turnuva boyu, k
+    ipucu: 2 ile 5 arasında. Turnuvaya kaç bireyin çekileceği.
+uyarilar:
+  sert: Turnuva büyük. En iyi bireyler neredeyse her turnuvayı kazanır; seçim baskısı yüksek.
+etiketler:
+  A: A
+  B: B
+  C: C
+  D: D
+  E: E
+  F: F
+  rulet: rulet
+  siralama: sıralama
+  turnuva: turnuva
+  baskiEkseni: A'nın seçilme olasılığı
+cozumluSoru:
+  soru: Uygunlukları 4, 3, 2 ve 1 olan dört birey var. En iyi bireyin rulet çarkında ve sıralama yönteminde seçilme olasılığı kaçtır?
+  adimlar:
+    - Toplam uygunluk 4 + 3 + 2 + 1 = 10, rulette olasılık 4 / 10 = 0,4.
+    - Sıralamada en iyi birey 4 puan alır, puanların toplamı 4 + 3 + 2 + 1 = 10.
+    - Sıralamada olasılık 4 / 10 = 0,4.
+  cevap: İkisi de 0,4. Uygunluklar zaten 1, 2, 3, 4 gibi eşit aralıklıysa iki yöntem aynı sonucu verir; farkı, bir birey diğerlerinden çok iyi olunca ortaya çıkar.
+sorular:
+  - soru: Rulet çarkı hangi durumda sorun çıkarır?
+    secenekler:
+      - Bir birey diğerlerinden çok daha iyi olduğunda, çünkü neredeyse her seçimi o kazanır
+      - Nüfusta altıdan fazla birey olduğunda
+      - Uygunluklar birbirine yakın olduğunda
+    dogru: 0
+    aciklama: Olasılık uygunlukla orantılı olduğu için tek bir güçlü birey ebeveynlerin çoğunu verir ve nüfus çabuk tek tipleşir.
+  - soru: Turnuva boyu k artınca ne olur?
+    secenekler:
+      - Zayıf bireylerin şansı artar
+      - En iyi bireylerin kazanma olasılığı artar, seçim baskısı yükselir
+      - Hiçbir şey değişmez
+    dogru: 1
+    aciklama: Çekilen birey sayısı arttıkça en iyilerden birinin turnuvada olma olasılığı artar.
+  - soru: Uygunluk değerleri eksi olabiliyorsa hangi yöntem olduğu gibi kullanılamaz?
+    secenekler:
+      - Turnuva
+      - Sıralama
+      - Rulet çarkı
+    dogru: 2
+    aciklama: Rulet uygunluğu olasılığa çevirir, eksi bir olasılık olmaz. Turnuva ve sıralama yalnızca karşılaştırma yapar.
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "4.1.4"
+    baslik: "Evolutionary algorithms"
+---

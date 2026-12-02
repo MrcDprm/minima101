@@ -1,0 +1,101 @@
+---
+baslik: What a genetic algorithm is and how selection, crossover and mutation work
+terim: Genetic algorithm
+karsilik: Genetic algorithm
+tanim: A search method that writes solutions as bit strings, selects good ones, crosses them with each other and, with small random changes, breeds a better population generation after generation.
+zorluk: orta
+sure: 10
+adimlar:
+  baslangic:
+    baslik: A random population
+    kisa: "Population"
+    metin: "Instead of a single ball there is a population of {nufus} individuals; each dot is a candidate solution. They were generated at random and spread over different parts of the landscape. The fitness of the best one is {enIyiF}."
+  kromozom:
+    baslik: Every individual is a chromosome
+    kisa: "Chromosome"
+    metin: "Every individual is an 8-bit chromosome. The best one, the red dot, is {enIyiK}: in binary these bits are the number {enIyiTam}, which means position x = {enIyiX} on the landscape. The algorithm works on bits, not positions; the step that turns bits into a position is called decoding."
+  secim:
+    baslik: Choosing parents by tournament
+    kisa: "Selection"
+    metin: "A new generation needs two parents. For each parent two individuals are drawn at random and the fitter one wins. In the first tournament {a1} competed with {a2} and {anneF} won; in the second {b1} competed with {b2} and {babaF} won. Blue dots are the losers, red ones the winners."
+  caprazlama:
+    baslik: Single-point crossover
+    kisa: "Crossover"
+    metin: "Both parents were cut after bit {kesim}: {anneK} and {babaK}. The child took the head of the first parent and the tail of the second: {cocukK}. The blue dot is the child, x = {cocukX}, fitness {cocukF}."
+  mutasyon:
+    baslik: Mutation
+    kisa: "Mutation"
+    metin: "Each bit of the child is flipped with a small probability. In this child {degisen} bit changed: {sonraK}. The child jumped to x = {sonraX}, fitness {sonraF}. Mutation brings bits into the population that the parents did not have."
+  degismedi:
+    baslik: No mutation happened
+    kisa: "Mutation"
+    metin: "Each bit of the child is flipped with a small probability; in this child no bit changed and it stayed {sonraK}. Mutation can happen in the other children; it is what brings bits the parents did not have into the population."
+  nesil:
+    baslik: "Generation {nesil}"
+    kisa: "Gen. {nesil}"
+    metin: "The best individual passes to the new generation unchanged, and the other places fill with children born by selection, crossover and mutation. The best of generation {nesil} is {enIyiK}, x = {enIyiX}, fitness {enIyiF}. The ball sits on the best individual."
+  zirve:
+    baslik: The population reached the global peak
+    kisa: "Summit"
+    metin: "After 8 generations the best individual is x = {enIyiX}, fitness {enIyiF}: very close to the top of the global peak. The population looks at many parts of the landscape at once, and crossover combines pieces of distant individuals, so it could find the global peak."
+  yamac:
+    baslik: On the global peak but below its top
+    kisa: "On the slope"
+    metin: "After 8 generations the best individual is x = {enIyiX}, fitness {enIyiF}: this is the right hill, but below its top. Once the individuals look alike, crossover cannot produce a chromosome closer to the top; mutation, which changes single bits, takes this last step. Raise the mutation rate or try another seed."
+  takildi:
+    baslik: The population gathered on a local peak
+    kisa: "Stuck"
+    metin: "After 8 generations the best individual is x = {enIyiX}, fitness {enIyiF}; the global peak at the flag is higher. Once the individuals look alike, crossover cannot produce anything new. Raise the mutation rate or try another seed."
+hesap:
+  - "{enIyiK} → {enIyiTam} → x = {enIyiTam} / 255 · 10 = {enIyiX}"
+  - "crossover: {anneK} and {babaK} → {cocukK}"
+  - "mutation: {cocukK} → {sonraK}"
+girdiler:
+  oran:
+    etiket: Mutation rate
+    ipucu: Between 0 and 0.2. The probability that each bit is flipped.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the starting population and every random choice. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+uyarilar:
+  mutasyonsuz: Mutation is off. The population can only mix the bits it started with; once the individuals look alike the search stops.
+  yuksek: The mutation rate is high. Children look little like their parents and the search gets close to random guessing.
+etiketler:
+  dip: highest fitness
+  grafik: best fitness
+cozumluSoru:
+  soru: The parents are 11000110 and 00111001, and the cut is after bit 3. The child takes the head of the first parent. Which chromosome is the child, and at which x does it land?
+  adimlar:
+    - The first 3 bits of the first parent are 110.
+    - The last 5 bits of the second parent are 11001.
+    - The child is 11011001.
+    - In binary 11011001 = 128 + 64 + 16 + 8 + 1 = 217.
+    - x = 217 / 255 · 10, about 8.51.
+  cevap: The child is 11011001, x is about 8.51. This point is on the slope of the global peak.
+sorular:
+  - soru: What is the job of mutation in a genetic algorithm?
+    secenekler:
+      - Keeping the best individual
+      - Producing bits that are not in the population
+      - Choosing parents
+    dogru: 1
+    aciklama: Crossover only mixes existing bits. If every individual has the same bit at some position, only mutation can change it.
+  - soru: What is it called when the best individual stays unchanged every generation, and why is it done?
+    secenekler:
+      - Elitism; so that the best solution found is not lost
+      - Mutation; to increase diversity
+      - Tournament; to choose parents
+    dogru: 0
+    aciklama: Selection and mutation are random, so the best individual might not reach the next generation. Elitism prevents that.
+  - soru: What is the main difference between a genetic algorithm and hill climbing?
+    secenekler:
+      - It searches with a population instead of a single point and combines pieces of good solutions
+      - It never uses random numbers
+      - It only works on functions that can be differentiated
+    dogru: 0
+    aciklama: The population looks at many parts of the landscape at once; crossover builds new candidates from pieces of distant points.
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "4.1.4"
+    baslik: "Evolutionary algorithms"
+---

@@ -1,0 +1,101 @@
+---
+baslik: Genetik algoritma nedir, seçim, çaprazlama ve mutasyon nasıl çalışır
+terim: Genetic algorithm
+karsilik: Genetik algoritma
+tanim: Çözümleri bit dizisi olarak yazan, iyi çözümleri seçip birbirleriyle çaprazlayan ve küçük rastgele değişikliklerle nesilden nesile daha iyi bir nüfus yetiştiren arama yöntemi.
+zorluk: orta
+sure: 10
+adimlar:
+  baslangic:
+    baslik: Rastgele bir nüfus
+    kisa: "Nüfus"
+    metin: "Tek bir top yerine {nufus} bireylik bir nüfus var; her nokta bir aday çözüm. Bireyler rastgele üretildi ve arazinin farklı yerlerine dağıldı. En iyisinin uygunluğu {enIyiF}."
+  kromozom:
+    baslik: Her birey bir kromozom
+    kisa: "Kromozom"
+    metin: "Her birey 8 bitlik bir kromozomdur. Kırmızı noktadaki en iyi birey {enIyiK}: bu bitler ikilik tabanda {enIyiTam} sayısı, o da arazide x = {enIyiX} konumu demek. Algoritma konumla değil bitlerle çalışır; bitleri konuma çeviren adıma kod çözme denir."
+  secim:
+    baslik: Turnuvayla ebeveyn seçimi
+    kisa: "Seçim"
+    metin: "Yeni nesil için iki ebeveyn gerekir. Her ebeveyn için rastgele iki birey çekilir ve uygunluğu yüksek olan kazanır. İlk turnuvada {a1} ile {a2} yarıştı, {anneF} kazandı; ikincisinde {b1} ile {b2} yarıştı, {babaF} kazandı. Mavi noktalar kaybedenler, kırmızılar kazananlar."
+  caprazlama:
+    baslik: Tek noktalı çaprazlama
+    kisa: "Çaprazlama"
+    metin: "İki ebeveyn {kesim}. bitten kesildi: {anneK} ve {babaK}. Çocuk ilk ebeveynin baş kısmını, ikincinin son kısmını aldı: {cocukK}. Mavi nokta çocuk, x = {cocukX}, uygunluğu {cocukF}."
+  mutasyon:
+    baslik: Mutasyon
+    kisa: "Mutasyon"
+    metin: "Çocuğun her biti küçük bir olasılıkla ters çevrilir. Bu çocukta {degisen} bit değişti: {sonraK}. Çocuk x = {sonraX} konumuna sıçradı, uygunluğu {sonraF}. Mutasyon, ebeveynlerde olmayan yeni bitleri nüfusa sokar."
+  degismedi:
+    baslik: Mutasyon olmadı
+    kisa: "Mutasyon"
+    metin: "Çocuğun her biti küçük bir olasılıkla ters çevrilir; bu çocukta hiçbir bit değişmedi, çocuk {sonraK} olarak kaldı. Mutasyon diğer çocuklarda olabilir; ebeveynlerde olmayan yeni bitleri nüfusa sokan odur."
+  nesil:
+    baslik: "{nesil}. nesil"
+    kisa: "Nesil {nesil}"
+    metin: "En iyi birey olduğu gibi yeni nesle geçer, kalan yerler seçim, çaprazlama ve mutasyonla doğan çocuklarla dolar. {nesil}. neslin en iyisi {enIyiK}, x = {enIyiX}, uygunluk {enIyiF}. Top en iyi bireyin üstünde."
+  zirve:
+    baslik: Nüfus genel tepeye çıktı
+    kisa: "Zirve"
+    metin: "8 nesil sonra en iyi birey x = {enIyiX}, uygunluk {enIyiF}: genel tepenin zirvesine çok yakın. Nüfus aynı anda arazinin birçok yerine baktığı ve çaprazlama uzak bireylerin parçalarını birleştirdiği için genel tepeyi bulabildi."
+  yamac:
+    baslik: Genel tepede ama zirvenin altında
+    kisa: "Yamaçta"
+    metin: "8 nesil sonra en iyi birey x = {enIyiX}, uygunluk {enIyiF}: doğru tepedeyiz ama zirvenin altındayız. Bireyler birbirine benzeyince çaprazlama zirveye daha yakın bir kromozom üretemez; bu son adımı tek bitleri değiştiren mutasyon atar. Mutasyon oranını artır ya da başka bir tohum dene."
+  takildi:
+    baslik: Nüfus yerel tepede toplandı
+    kisa: "Takıldı"
+    metin: "8 nesil sonra en iyi birey x = {enIyiX}, uygunluk {enIyiF}; bayraktaki genel tepe daha yüksek. Bireyler birbirine benzeyince çaprazlama yeni bir şey üretemez. Mutasyon oranını artır ya da başka bir tohum dene."
+hesap:
+  - "{enIyiK} → {enIyiTam} → x = {enIyiTam} / 255 · 10 = {enIyiX}"
+  - "çaprazlama: {anneK} ve {babaK} → {cocukK}"
+  - "mutasyon: {cocukK} → {sonraK}"
+girdiler:
+  oran:
+    etiket: Mutasyon oranı
+    ipucu: 0 ile 0,2 arasında. Her bitin ters çevrilme olasılığı.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Başlangıç nüfusunu ve bütün rastgele seçimleri değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  mutasyonsuz: Mutasyon kapalı. Nüfus yalnızca başlangıçtaki bitleri karıştırabilir; bireyler birbirine benzeyince arama durur.
+  yuksek: Mutasyon oranı yüksek. Çocuklar ebeveynlerine az benzer ve arama rastgele denemeye yaklaşır.
+etiketler:
+  dip: en yüksek uygunluk
+  grafik: en iyi uygunluk
+cozumluSoru:
+  soru: Ebeveynler 11000110 ve 00111001, kesim noktası 3. bitten sonra. Çocuk ilk ebeveynin baş kısmını alıyor. Çocuk hangi kromozomdur, arazide hangi x'e düşer?
+  adimlar:
+    - İlk ebeveynin ilk 3 biti 110.
+    - İkinci ebeveynin son 5 biti 11001.
+    - Çocuk 11011001.
+    - İkilik tabanda 11011001 = 128 + 64 + 16 + 8 + 1 = 217.
+    - x = 217 / 255 · 10 yaklaşık 8,51.
+  cevap: Çocuk 11011001, x yaklaşık 8,51. Bu nokta genel tepenin yamacında.
+sorular:
+  - soru: Genetik algoritmada mutasyonun görevi nedir?
+    secenekler:
+      - En iyi bireyi korumak
+      - Nüfusta olmayan yeni bitleri ortaya çıkarmak
+      - Ebeveyn seçmek
+    dogru: 1
+    aciklama: Çaprazlama yalnızca var olan bitleri karıştırır. Bir bit konumunda bütün bireyler aynıysa onu yalnızca mutasyon değiştirebilir.
+  - soru: Her nesilde en iyi bireyin olduğu gibi kalmasına ne denir ve neden yapılır?
+    secenekler:
+      - Elitizm; bulunan en iyi çözüm kaybolmasın diye
+      - Mutasyon; çeşitlilik artsın diye
+      - Turnuva; ebeveyn seçilsin diye
+    dogru: 0
+    aciklama: Seçim ve mutasyon rastgele olduğu için en iyi birey bir sonraki nesle geçmeyebilir. Elitizm bunu engeller.
+  - soru: Genetik algoritmanın tepe tırmanmadan en önemli farkı nedir?
+    secenekler:
+      - Tek bir nokta yerine bir nüfusla arar ve iyi çözümlerin parçalarını birleştirir
+      - Hiç rastgele sayı kullanmaz
+      - Yalnızca türevi alınabilen fonksiyonlarda çalışır
+    dogru: 0
+    aciklama: Nüfus arazinin birçok yerine aynı anda bakar; çaprazlama uzak noktaların parçalarından yeni adaylar üretir.
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "4.1.4"
+    baslik: "Evolutionary algorithms"
+---
