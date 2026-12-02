@@ -1,0 +1,231 @@
+import type { SceneState, Value } from '@root101/cekirdek';
+import { useRef, type PointerEvent } from 'react';
+import { RENK } from '@neuron101/cizim';
+import { doldur, sayi } from '@/lib/bicim.ts';
+
+// Piksel tahtası: rakam çizilen ızgara, gizli katmanın küçük ızgarası, bir nöronun ağırlık haritası ve on
+// olasılık çubuğu. Izgaralar üç biçimde boyanır: ikili, dolu hücre mürekkep; gri, değer kadar koyu; ısı, artı
+// değer rota kırmızısı, eksi göl mavisi. Dokunulabilen ızgaraya kalemle dokunup sürükleyerek çizilir.
+export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
+export const YAZI_BOYU = 15;
+
+const sayiOf = (v: Value | undefined, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
+const yaziOf = (v: Value | undefined): string => (typeof v === 'string' ? v : '');
+
+export interface Izgara {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly h: number;
+  readonly n: number;
+  readonly m: number;
+  readonly v: readonly number[];
+  readonly mod: 'ikili' | 'gri' | 'isi';
+  // Verilirse hücreye dokununca boyanan parçanın adı bu önek ve hücrenin sırasıdır, örneğin p17.
+  readonly dokun: string;
+  readonly vurgu: number;
+  readonly opak: number;
+}
+
+export interface Cubuk {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly uzunluk: number;
+  readonly deger: number;
+  readonly etiket: string;
+  readonly vurgu: boolean;
+}
+
+export interface Yazi {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly metin: string;
+}
+
+export const CUBUK_BOYU = 14;
+// Çubuğun solundaki rakam ve sağındaki yüzde için ayrılan yer.
+export const CUBUK_ETIKET = 16;
+export const CUBUK_DEGER = 34;
+
+// Yazının kapladığı kutu: 15 piksellik yazıda karakter başına yaklaşık 0,62 em, ortalanmış.
+export const yaziKutusu = (y: Yazi) => {
+  const genislik = y.metin.length * YAZI_BOYU * 0.62;
+  return { x: y.x - genislik / 2, y: y.y - YAZI_BOYU, width: genislik, height: YAZI_BOYU * 1.3 };
+};
+
+export function pikselYerlesimi(frame: SceneState, etiketler: Readonly<Record<string, string>>, degerler: Readonly<Record<string, Value | undefined>>, dil: 'tr' | 'en') {
+  const varliklar = Object.entries(frame);
+  const izgaralar: Izgara[] = varliklar
+    .filter(([id]) => id.startsWith('izgara-'))
+    .map(([id, e]) => {
+      const n = Math.max(1, Math.round(sayiOf(e['n'], 12)));
+      const mod = yaziOf(e['mod']);
+      return {
+        id,
+        x: sayiOf(e['x']),
+        y: sayiOf(e['y']),
+        h: sayiOf(e['h'], 10),
+        n,
+        m: Math.max(1, Math.round(sayiOf(e['m'], n))),
+        v: yaziOf(e['v']).split(',').filter(Boolean).map(Number),
+        mod: mod === 'gri' || mod === 'isi' ? mod : 'ikili',
+        dokun: yaziOf(e['dokun']),
+        vurgu: Math.round(sayiOf(e['vurgu'], -1)),
+        opak: sayiOf(e['opacity'], 1),
+      };
+    });
+  const cubuklar: Cubuk[] = varliklar
+    .filter(([id]) => id.startsWith('cubuk-'))
+    .map(([id, e]) => ({
+      id,
+      x: sayiOf(e['x']),
+      y: sayiOf(e['y']),
+      uzunluk: sayiOf(e['uzunluk'], 80),
+      deger: Math.min(1, Math.max(0, sayiOf(e['deger']))),
+      etiket: yaziOf(e['etiket']),
+      vurgu: sayiOf(e['vurgu']) >= 0.5,
+    }));
+  const kutular = varliklar
+    .filter(([id]) => id.startsWith('kutu-'))
+    .map(([id, e]) => ({ id, x: sayiOf(e['x']), y: sayiOf(e['y']), w: sayiOf(e['w']), h: sayiOf(e['h']) }));
+  const yazilar: Yazi[] = varliklar
+    .filter(([id]) => id.startsWith('yazi-'))
+    .map(([id, e]) => {
+      const anahtar = yaziOf(e['etiket']);
+      return { id, x: sayiOf(e['x']), y: sayiOf(e['y']), metin: anahtar && etiketler[anahtar] ? doldur(etiketler[anahtar] ?? '', degerler, dil) : anahtar };
+    })
+    .filter((y) => y.metin);
+  return { izgaralar, cubuklar, kutular, yazilar };
+}
+
+interface Props {
+  readonly frame: SceneState;
+  readonly baslik: string;
+  readonly etiketler: Readonly<Record<string, string>>;
+  readonly degerler: Readonly<Record<string, Value | undefined>>;
+  readonly dil: 'tr' | 'en';
+  readonly kalem?: string | null;
+  readonly onBoya?: ((id: string) => void) | undefined;
+}
+
+function hucreRengi(z: Izgara, v: number): { fill: string; opacity: number } {
+  if (z.mod === 'ikili') return { fill: v >= 0.5 ? RENK.murekkep : RENK.levha, opacity: 1 };
+  if (z.mod === 'gri') return { fill: RENK.murekkep, opacity: Math.min(1, Math.max(0, v)) };
+  return { fill: v >= 0 ? RENK.rota : RENK.gol, opacity: Math.min(1, Math.abs(v)) };
+}
+
+export default function PikselSahnesi({ frame, baslik, etiketler, degerler, dil, kalem = null, onBoya }: Props) {
+  const y = pikselYerlesimi(frame, etiketler, degerler, dil);
+  // Bir çizgi boyunca en son boyanan hücre: ızgara ve hücre sırası. Aynı hücre art arda boyanmaz.
+  const son = useRef<{ z: string; r: number; c: number } | null>(null);
+  const dokunulur = y.izgaralar.filter((z) => z.dokun);
+
+  function hucre(e: PointerEvent<SVGSVGElement>) {
+    const m = e.currentTarget.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    for (const z of dokunulur) {
+      const [c, r] = [Math.floor((p.x - z.x) / z.h), Math.floor((p.y - z.y) / z.h)];
+      if (r >= 0 && r < z.m && c >= 0 && c < z.n) return { z, r, c };
+    }
+    return null;
+  }
+
+  // Hızlı sürüklemede iki olay arasında birkaç hücre geçilebilir: aradaki hücreler de sırayla boyanır.
+  function boya(e: PointerEvent<SVGSVGElement>) {
+    const h = hucre(e);
+    if (!h || !onBoya) return;
+    const once = son.current && son.current.z === h.z.id ? son.current : null;
+    if (once && once.r === h.r && once.c === h.c) return;
+    const [r0, c0] = once ? [once.r, once.c] : [h.r, h.c];
+    const adim = Math.max(Math.abs(h.r - r0), Math.abs(h.c - c0));
+    for (let k = once ? 1 : 0; k <= adim; k++) {
+      const t = adim === 0 ? 1 : k / adim;
+      onBoya(`${h.z.dokun}${Math.round(r0 + (h.r - r0) * t) * h.z.n + Math.round(c0 + (h.c - c0) * t)}`);
+    }
+    son.current = { z: h.z.id, r: h.r, c: h.c };
+  }
+
+  function bas(e: PointerEvent<SVGSVGElement>) {
+    if (!kalem || !onBoya || e.button !== 0 || !hucre(e)) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    son.current = null;
+    boya(e);
+  }
+
+  function birak(e: PointerEvent<SVGSVGElement>) {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    son.current = null;
+  }
+
+  return (
+    <svg
+      viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`}
+      role="img"
+      aria-label={baslik}
+      className={kalem && dokunulur.length > 0 ? 'piksel-sahnesi boyanir' : 'piksel-sahnesi'}
+      onPointerDown={bas}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) boya(e);
+      }}
+      onPointerUp={birak}
+      onPointerCancel={birak}
+    >
+      <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
+      {y.izgaralar.map((z) => (
+        <g key={z.id} opacity={z.opak}>
+          {z.v.map((v, i) => {
+            const [r, c] = [Math.floor(i / z.n), i % z.n];
+            if (r >= z.m) return null;
+            const renk = hucreRengi(z, v);
+            return <rect key={i} x={z.x + c * z.h} y={z.y + r * z.h} width={z.h} height={z.h} fill={renk.fill} fillOpacity={renk.opacity} />;
+          })}
+          {/* Hücre çizgileri: yalnızca dokunulabilen ızgarada, çizmeyi kolaylaştırmak için. */}
+          {z.dokun &&
+            Array.from({ length: z.n - 1 }, (_, k) => (
+              <line key={`d${k}`} x1={z.x + (k + 1) * z.h} y1={z.y} x2={z.x + (k + 1) * z.h} y2={z.y + z.m * z.h} stroke={RENK.murekkep} strokeOpacity={0.12} />
+            ))}
+          {z.dokun &&
+            Array.from({ length: z.m - 1 }, (_, k) => (
+              <line key={`y${k}`} x1={z.x} y1={z.y + (k + 1) * z.h} x2={z.x + z.n * z.h} y2={z.y + (k + 1) * z.h} stroke={RENK.murekkep} strokeOpacity={0.12} />
+            ))}
+          <rect x={z.x} y={z.y} width={z.n * z.h} height={z.m * z.h} fill="none" stroke={RENK.murekkep} strokeWidth={1.5} />
+          {z.vurgu >= 0 && z.vurgu < z.n * z.m && (
+            <rect
+              x={z.x + (z.vurgu % z.n) * z.h - 1.5}
+              y={z.y + Math.floor(z.vurgu / z.n) * z.h - 1.5}
+              width={z.h + 3}
+              height={z.h + 3}
+              fill="none"
+              stroke={RENK.pirinc}
+              strokeWidth={3}
+            />
+          )}
+        </g>
+      ))}
+      {y.kutular.map((k) => (
+        <rect key={k.id} x={k.x} y={k.y} width={k.w} height={k.h} fill="none" stroke={RENK.pirinc} strokeWidth={2.5} strokeDasharray="6 4" />
+      ))}
+      {y.cubuklar.map((c) => (
+        <g key={c.id}>
+          <text x={c.x + CUBUK_ETIKET / 2} y={c.y + CUBUK_BOYU - 2} textAnchor="middle" className="ag-agirlik">
+            {c.etiket}
+          </text>
+          <rect x={c.x + CUBUK_ETIKET} y={c.y} width={c.uzunluk} height={CUBUK_BOYU} fill="none" stroke={RENK.murekkep} strokeOpacity={0.25} />
+          <rect x={c.x + CUBUK_ETIKET} y={c.y} width={c.uzunluk * c.deger} height={CUBUK_BOYU} fill={c.vurgu ? RENK.rota : RENK.gol} />
+          <text x={c.x + CUBUK_ETIKET + c.uzunluk + 4} y={c.y + CUBUK_BOYU - 2} className="ag-agirlik">
+            {sayi(Math.round(c.deger * 100), dil)}
+          </text>
+        </g>
+      ))}
+      {y.yazilar.map((t) => (
+        <text key={t.id} x={t.x} y={t.y} textAnchor="middle" className="duzlem-etiketi">
+          {t.metin}
+        </text>
+      ))}
+    </svg>
+  );
+}

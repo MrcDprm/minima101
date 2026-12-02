@@ -80,7 +80,7 @@ export const UI = {
     secimIpucu: 'Sahnede bir parçaya dokununca bilgisi burada açılır.',
     kalem: 'Kalem',
     kalemIpucu: 'Adım kartındaki kalemlerden birini seç, sonra labirentte hücrelere dokun ya da üstlerinden sürükle. Arama yeni labirentte hemen yeniden yapılır. Bilgi kalemiyle dokunulan hücrenin aramadaki durumu açılır.',
-    kalemler: { bilgi: 'Bilgi', duvar: 'Duvar', camur: 'Çamur', duz: 'Düz yol', baslangic: 'Başlangıç', hedef: 'Hedef' },
+    kalemler: { bilgi: 'Bilgi', duvar: 'Duvar', camur: 'Çamur', duz: 'Düz yol', baslangic: 'Başlangıç', hedef: 'Hedef', ciz: 'Çiz', sil: 'Sil' },
     labirent: {
       hucre: 'Satır {r}, sütun {c}',
       duvar: 'Duvar: içinden geçilmez.',
@@ -180,7 +180,7 @@ export const UI = {
     secimIpucu: 'Tap a part of the scene to see its details here.',
     kalem: 'Pen',
     kalemIpucu: 'Pick one of the pens in the step card, then tap cells in the maze or drag across them. The search runs again on the new maze at once. With the Info pen, a tapped cell shows its state in the search.',
-    kalemler: { bilgi: 'Info', duvar: 'Wall', camur: 'Mud', duz: 'Path', baslangic: 'Start', hedef: 'Goal' },
+    kalemler: { bilgi: 'Info', duvar: 'Wall', camur: 'Mud', duz: 'Path', baslangic: 'Start', hedef: 'Goal', ciz: 'Draw', sil: 'Erase' },
     labirent: {
       hucre: 'Row {r}, column {c}',
       duvar: 'Wall: it cannot be crossed.',

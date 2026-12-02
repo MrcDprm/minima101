@@ -9,6 +9,7 @@ export type SahneVerisi =
   | { readonly tur: 'veri'; readonly veri: VeriTanimi }
   | { readonly tur: 'tezgah' }
   | { readonly tur: 'ag' }
+  | { readonly tur: 'piksel' }
   | { readonly tur: 'grafik' }
   | { readonly tur: 'carklar' }
   | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi }

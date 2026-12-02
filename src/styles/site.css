@@ -1930,7 +1930,8 @@ body.masa-sayfasi .ust .nasil-dugmesi + .dil {
   cursor: pointer;
 }
 
-.labirent-sahnesi.boyanir {
+.labirent-sahnesi.boyanir,
+.piksel-sahnesi.boyanir {
   cursor: crosshair;
   touch-action: none;
 }
