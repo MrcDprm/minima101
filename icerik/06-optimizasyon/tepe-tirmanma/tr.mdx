@@ -1,0 +1,98 @@
+---
+baslik: Tepe tırmanma nedir, neden yerel tepede takılır
+terim: Hill climbing
+karsilik: Tepe tırmanma
+tanim: Bulunduğu noktanın komşularına bakıp her seferinde daha yüksek olana geçen, hiçbir komşu daha yüksek değilse duran yerel arama yöntemi.
+zorluk: kolay
+sure: 7
+adimlar:
+  baslangic:
+    baslik: Top bir noktadan başlar
+    kisa: "Başlangıç"
+    metin: "Top x = {x} noktasında, uygunluğu {fx}. Tepe tırmanma arazinin tamamını görmez; yalnızca bulunduğu yerin hemen yanına bakabilir."
+  komsu:
+    baslik: İki komşuya bak
+    kisa: "Komşular"
+    metin: "Adım boyu d = {d}. Soldaki komşu x = {sol}, uygunluğu {fSol}; sağdaki komşu x = {sag}, uygunluğu {fSag}. Kırmızı nokta daha yüksek olan komşu; mavi noktalar daha alçak olanlar."
+  adim:
+    baslik: Daha yüksek komşuya geç
+    kisa: "İlk adım"
+    metin: "Top daha yüksek komşuya geçti: şimdi x = {x}, uygunluk {fx}. Aynı soru yeniden soruluyor: yeni noktanın komşularından biri daha yüksek mi?"
+  tekrar:
+    baslik: "Adım {adim}"
+    kisa: "Adım {adim}"
+    metin: "Top yine yukarı çıktı: x = {x}, uygunluk {fx}. Her adımda yalnızca iki ölçüm yapılıyor, bu yüzden tepe tırmanma çok ucuzdur."
+  devam:
+    baslik: Tırmanış sürüyor
+    kisa: "Devamı"
+    metin: "Tırmanış toplam {hareket} adım sürdü; kalan adımlar tek seferde gösteriliyor. Top x = {x} noktasında durdu, uygunluk {fx}."
+  zirve:
+    baslik: Genel tepeye varıldı
+    kisa: "Zirve"
+    metin: "İki komşu da daha alçak, tırmanış durdu. Top x = {x} noktasında, uygunluk {fx}: genel tepedeyiz. Başlangıç noktası genel tepenin yamacında olduğu için tırmanış doğru tepeye çıktı."
+  yamac:
+    baslik: Genel tepede ama zirvede değil
+    kisa: "Yamaçta"
+    metin: "İki komşu da daha alçak, tırmanış durdu. Top x = {x} noktasında, uygunluk {fx}: doğru tepedeyiz ama zirvenin biraz altındayız. Adım boyu d = {d}, zirvenin üstünden öbür yamaca atlıyor. Daha küçük bir adım boyu zirveye daha çok yaklaşır."
+  takildi:
+    baslik: Yerel tepede takıldı
+    kisa: "Takıldı"
+    metin: "İki komşu da daha alçak, tırmanış durdu. Ama x = {x} noktasının uygunluğu {fx}, bayraktaki genel tepe daha yüksek. Tepe tırmanma aşağı inmeyi hiç kabul etmediği için iki tepe arasındaki vadiyi geçemez."
+  yeniden:
+    baslik: Rastgele yeniden başlatma
+    kisa: "Yeniden başlat"
+    metin: "En basit çare: {yeniden} rastgele noktadan ayrı ayrı tırmanmak ve en yükseği seçmek. Kırmızı noktalar genel tepede, mavi noktalar yerel tepelerde duran denemeler. {yeniden} denemenin {genele} tanesi genel tepede durdu; seçilen sonuç x = {enIyiX}, uygunluk {enIyiF}."
+hesap:
+  - "sol = x − d = {sol}, f(sol) = {fSol}"
+  - "sağ = x + d = {sag}, f(sağ) = {fSag}"
+  - "şimdiki nokta: f({x}) = {fx}"
+girdiler:
+  x0:
+    etiket: Başlangıç noktası, x
+    ipucu: 0 ile 10 arasında. Topu sahnede sürükleyerek de seçebilirsin.
+  d:
+    etiket: Adım boyu, d
+    ipucu: 0,4 ile 2 arasında. Büyük adım tepeleri atlayabilir, küçük adım çok yavaş ilerler.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Yeniden başlatmadaki rastgele noktaları değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  iri: Adım boyu büyük. Top tepenin bir yamacından öbürüne atlayabilir ve tepenin tam üstüne hiç basmayabilir.
+etiketler:
+  dip: en yüksek uygunluk
+  grafik: uygunluk, adım adım
+cozumluSoru:
+  soru: f(x) = −(x − 4)² + 10 fonksiyonunda x = 1'den başlayan tepe tırmanma, adım boyu 1 ile kaç adımda durur, nerede durur?
+  adimlar:
+    - f(1) = 1, komşular f(0) = −6 ve f(2) = 6. Sağ daha yüksek, x = 2.
+    - f(2) = 6, komşular f(1) = 1 ve f(3) = 9. x = 3.
+    - f(3) = 9, komşular f(2) = 6 ve f(4) = 10. x = 4.
+    - f(4) = 10, komşular f(3) = 9 ve f(5) = 9. İkisi de daha alçak, tırmanış durur.
+  cevap: 3 adımda, x = 4'te durur. Bu fonksiyonun tek tepesi olduğu için yerel tepe aynı zamanda genel tepedir.
+sorular:
+  - soru: Tepe tırmanma neden yerel tepede takılır?
+    secenekler:
+      - Çünkü adım boyu her adımda küçülür
+      - Çünkü yalnızca daha yüksek komşuya geçer ve aşağı inmeyi hiç kabul etmez
+      - Çünkü rastgele sayı kullanır
+    dogru: 1
+    aciklama: Genel tepeye gitmek için önce vadiye inmek gerekir. Tepe tırmanma bunu hiçbir zaman yapmaz.
+  - soru: Rastgele yeniden başlatmanın işe yaraması için ne gerekir?
+    secenekler:
+      - Başlangıç noktalarından en az birinin genel tepenin yamacına düşmesi
+      - Adım boyunun sıfır olması
+      - Arazinin tek tepeli olması
+    dogru: 0
+    aciklama: Her deneme kendi yamacındaki tepeye çıkar. Denemelerden biri genel tepenin yamacından başlarsa en iyi sonuç genel tepe olur.
+  - soru: Tepe tırmanma ile gradyan inişi arasındaki benzerlik nedir?
+    secenekler:
+      - İkisi de yalnızca bulunduğu noktanın yakınına bakarak ilerler
+      - İkisi de rastgele noktalar dener
+      - İkisi de bir nüfus kullanır
+    dogru: 0
+    aciklama: Gradyan inişi eğime, tepe tırmanma komşulara bakar. İkisi de yerel bilgiyle ilerler ve yerel bir noktada takılabilir.
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "4.1.1"
+    baslik: "Hill-climbing search"
+---

@@ -1,0 +1,98 @@
+---
+baslik: What hill climbing is and why it gets stuck on a local peak
+terim: Hill climbing
+karsilik: Hill climbing
+tanim: A local search method that looks at the neighbours of its current point, moves to a higher one each time and stops when no neighbour is higher.
+zorluk: kolay
+sure: 7
+adimlar:
+  baslangic:
+    baslik: The ball starts at a point
+    kisa: "Start"
+    metin: "The ball is at x = {x}, with fitness {fx}. Hill climbing does not see the whole landscape; it can only look right next to where it stands."
+  komsu:
+    baslik: Look at the two neighbours
+    kisa: "Neighbours"
+    metin: "The step size is d = {d}. The left neighbour is x = {sol}, with fitness {fSol}; the right neighbour is x = {sag}, with fitness {fSag}. The red dot is the higher neighbour; the blue dots are lower ones."
+  adim:
+    baslik: Move to the higher neighbour
+    kisa: "First step"
+    metin: "The ball moved to the higher neighbour: now x = {x}, fitness {fx}. The same question is asked again: is one of the new point's neighbours higher?"
+  tekrar:
+    baslik: "Step {adim}"
+    kisa: "Step {adim}"
+    metin: "The ball climbed again: x = {x}, fitness {fx}. Each step makes only two measurements, which is why hill climbing is very cheap."
+  devam:
+    baslik: The climb goes on
+    kisa: "The rest"
+    metin: "The climb took {hareket} steps in total; the remaining steps are shown at once. The ball stopped at x = {x}, fitness {fx}."
+  zirve:
+    baslik: The global peak is reached
+    kisa: "Summit"
+    metin: "Both neighbours are lower, so the climb stops. The ball is at x = {x}, fitness {fx}: this is the global peak. The start was on the slope of the global peak, so the climb went up the right hill."
+  yamac:
+    baslik: On the global peak but not at its top
+    kisa: "On the slope"
+    metin: "Both neighbours are lower, so the climb stops. The ball is at x = {x}, fitness {fx}: this is the right hill, but a little below its top. The step size d = {d} jumps over the top to the other slope. A smaller step size gets closer to the top."
+  takildi:
+    baslik: Stuck on a local peak
+    kisa: "Stuck"
+    metin: "Both neighbours are lower, so the climb stops. But the fitness at x = {x} is {fx}, and the global peak at the flag is higher. Hill climbing never accepts going down, so it cannot cross the valley between two peaks."
+  yeniden:
+    baslik: Random restarts
+    kisa: "Restart"
+    metin: "The simplest fix: climb separately from {yeniden} random points and keep the highest. Red dots are runs that stopped on the global peak, blue dots runs that stopped on a local peak. {genele} of the {yeniden} runs stopped on the global peak; the chosen result is x = {enIyiX}, fitness {enIyiF}."
+hesap:
+  - "left = x − d = {sol}, f(left) = {fSol}"
+  - "right = x + d = {sag}, f(right) = {fSag}"
+  - "current point: f({x}) = {fx}"
+girdiler:
+  x0:
+    etiket: Starting point, x
+    ipucu: Between 0 and 10. You can also drag the ball on the scene.
+  d:
+    etiket: Step size, d
+    ipucu: Between 0.4 and 2. A large step can jump over peaks, a small one moves very slowly.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the random points of the restarts. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+uyarilar:
+  iri: The step size is large. The ball can jump from one slope of a peak to the other and never land on its top.
+etiketler:
+  dip: highest fitness
+  grafik: fitness by step
+cozumluSoru:
+  soru: For f(x) = −(x − 4)² + 10, hill climbing starts at x = 1 with step size 1. After how many steps does it stop, and where?
+  adimlar:
+    - f(1) = 1, the neighbours are f(0) = −6 and f(2) = 6. The right one is higher, x = 2.
+    - f(2) = 6, the neighbours are f(1) = 1 and f(3) = 9. x = 3.
+    - f(3) = 9, the neighbours are f(2) = 6 and f(4) = 10. x = 4.
+    - f(4) = 10, the neighbours are f(3) = 9 and f(5) = 9. Both are lower, the climb stops.
+  cevap: It stops after 3 steps, at x = 4. This function has a single peak, so the local peak is also the global one.
+sorular:
+  - soru: Why does hill climbing get stuck on a local peak?
+    secenekler:
+      - Because the step size shrinks at every step
+      - Because it only moves to a higher neighbour and never accepts going down
+      - Because it uses random numbers
+    dogru: 1
+    aciklama: Reaching the global peak first requires going down into the valley. Hill climbing never does that.
+  - soru: What is needed for random restarts to work?
+    secenekler:
+      - At least one starting point must land on the slope of the global peak
+      - The step size must be zero
+      - The landscape must have a single peak
+    dogru: 0
+    aciklama: Each run climbs the peak of its own slope. If one run starts on the slope of the global peak, the best result is the global peak.
+  - soru: What do hill climbing and gradient descent have in common?
+    secenekler:
+      - Both move by looking only near their current point
+      - Both try random points
+      - Both use a population
+    dogru: 0
+    aciklama: Gradient descent looks at the slope, hill climbing at the neighbours. Both move on local information and can get stuck at a local point.
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "4.1.1"
+    baslik: "Hill-climbing search"
+---

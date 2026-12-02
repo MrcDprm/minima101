@@ -1,0 +1,102 @@
+---
+baslik: Tavlama benzetimi nedir, kötü adımı neden kabul eder
+terim: Simulated annealing
+karsilik: Tavlama benzetimi
+tanim: Rastgele komşular öneren, daha iyisini hep, daha kötüsünü sıcaklıkla azalan bir olasılıkla kabul eden ve böylece yerel tepelerden kaçabilen arama yöntemi.
+zorluk: orta
+sure: 9
+adimlar:
+  baslangic:
+    baslik: Sıcak bir başlangıç
+    kisa: "Başlangıç"
+    metin: "Top x = {x} noktasında, uygunluğu {fx}. Sıcaklık T = {sicaklik}. Ad metal işçiliğinden geliyor: tavlanan metal yavaş soğutulursa atomları düzenli bir yapıya oturur. Burada sıcaklık, kötü bir adımı ne kadar kolay kabul edeceğimizi belirler."
+  oneri:
+    baslik: Rastgele bir komşu öner
+    kisa: "Öneri"
+    metin: "Bulunduğumuz noktanın yakınında rastgele bir nokta öneriliyor: x = {oneri}, uygunluğu {fOneri}. Fark {fark:3}. Kırmızı işaret daha iyi, mavi işaret daha kötü bir öneri demek."
+  iyi:
+    baslik: Daha iyi öneri her zaman kabul edilir
+    kisa: "Kabul"
+    metin: "Öneri daha yüksek, top oraya geçti: x = {x}, uygunluk {fx}. Bu kısım tepe tırmanmayla aynı."
+  ayni:
+    baslik: Öneri topun kendi noktası
+    kisa: "Aynı nokta"
+    metin: "Öneri 0 ile 10 aralığının dışına düştü ve sınıra kırpıldı; sınır da topun durduğu nokta. Fark sıfır, top yerinde kaldı: x = {x}, uygunluk {fx}. Sonraki turda yeni bir öneri denenir."
+  kabul:
+    baslik: Daha kötü öneri de kabul edilebilir
+    kisa: "Kötüye kabul"
+    metin: "Öneri daha alçak, ama kabul olasılığı {olasilik:3} idi ve zar bu olasılığın altında geldi. Top aşağı indi: x = {x}, uygunluk {fx}. Tepe tırmanmanın asla yapmadığı şey budur."
+  ret:
+    baslik: Daha kötü öneri reddedildi
+    kisa: "Ret"
+    metin: "Öneri daha alçak ve kabul olasılığı {olasilik:3} idi; zar bu olasılığın üstünde geldi. Top yerinde kaldı: x = {x}."
+  kotu:
+    baslik: "Tur {tur}: aşağı inmek"
+    kisa: "Aşağı iniş"
+    metin: "Bu turda öneri x = {oneri}, şimdiki noktadan {dusus:3} daha alçak. Sıcaklık {sicaklik:3} iken kabul olasılığı {olasilik:3} ve öneri kabul edildi. Vadiye inmek, karşıdaki daha yüksek tepeye ulaşmanın tek yolu."
+  an:
+    baslik: "Tur {tur}"
+    kisa: "Tur {tur}"
+    metin: "Sıcaklık artık {sicaklik:3}. Top x = {x} noktasında, uygunluk {fx}. Şimdiye kadarki en iyi nokta x = {enIyi}, uygunluk {fEnIyi}. Sıcaklık düştükçe kötü adımlar seyrekleşir ve arama tepe tırmanmaya benzemeye başlar."
+  zirve:
+    baslik: Genel tepeye çıkıldı
+    kisa: "Zirve"
+    metin: "80 turun sonunda sıcaklık {sicaklik:3}. Bulunan en iyi nokta x = {enIyi}, uygunluk {fEnIyi}: genel tepenin üstünde. Başta kabul edilen kötü adımlar topu yerel tepeden çıkardı, sonra soğuma onu en yüksek tepede tuttu."
+  takildi:
+    baslik: Yerel tepede kaldı
+    kisa: "Takıldı"
+    metin: "80 turun sonunda bulunan en iyi nokta x = {enIyi}, uygunluk {fEnIyi}; bayraktaki genel tepe daha yüksek. Bu denemede kötü adımlar yetmedi. Başka bir tohum ya da daha yüksek bir başlangıç sıcaklığı dene."
+hesap:
+  - "fark = f(öneri) − f(şimdiki) = {fOneri} − {fOnce} = {fark:3}"
+  - "kabul olasılığı = min(1, e^(fark / T)) = {olasilik:3}"
+  - "T = {sicaklik:3}, her turda 0,94 ile çarpılır"
+girdiler:
+  x0:
+    etiket: Başlangıç noktası, x
+    ipucu: 0 ile 10 arasında. Topu sahnede sürükleyerek de seçebilirsin.
+  t0:
+    etiket: Başlangıç sıcaklığı, T
+    ipucu: 0,01 ile 1 arasında. Sıcaklık yüksekse kötü adımlar sık kabul edilir.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Aynı tohum hep aynı önerileri verir; başka tohum başka bir denemedir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  soguk: Başlangıç sıcaklığı çok düşük. Kötü adımlar neredeyse hiç kabul edilmez, arama tepe tırmanma gibi davranır.
+  sicak: Başlangıç sıcaklığı yüksek. Top uzun süre arazide rastgele dolaşır; soğuma başlayana kadar iyi bir noktada kalamaz.
+etiketler:
+  dip: en yüksek uygunluk
+  grafik: o anki uygunluk
+cozumluSoru:
+  soru: Sıcaklık T = 0,2 iken önerilen nokta şimdikinden 0,1 daha alçak. Bu öneri hangi olasılıkla kabul edilir? Sıcaklık 0,05'e düştüğünde aynı öneri için olasılık ne olur?
+  adimlar:
+    - Fark negatif, olasılık e^(fark / T) ile hesaplanır.
+    - T = 0,2 için e^(−0,1 / 0,2) = e^(−0,5) yaklaşık 0,61.
+    - T = 0,05 için e^(−0,1 / 0,05) = e^(−2) yaklaşık 0,14.
+  cevap: Önce yaklaşık 0,61, soğuyunca yaklaşık 0,14. Aynı kötü adım sıcakken çoğu zaman, soğukken nadiren kabul edilir.
+sorular:
+  - soru: Sıcaklık sıfıra çok yaklaştığında tavlama benzetimi neye benzer?
+    secenekler:
+      - Rastgele aramaya
+      - Tepe tırmanmaya, çünkü kötü adımlar artık neredeyse hiç kabul edilmez
+      - Kaba kuvvet taramasına
+    dogru: 1
+    aciklama: e^(fark / T) negatif farkta T küçüldükçe sıfıra yaklaşır. Yalnızca daha iyi öneriler kabul edilir.
+  - soru: Aynı sıcaklıkta hangi kötü öneri daha kolay kabul edilir?
+    secenekler:
+      - Biraz daha alçak olan
+      - Çok daha alçak olan
+      - İkisi aynı olasılıkla
+    dogru: 0
+    aciklama: Fark küçükse e^(fark / T) 1'e yakındır. Az kötü adım sık, çok kötü adım seyrek kabul edilir.
+  - soru: Tavlama neden en son noktayı değil, bulunan en iyi noktayı sonuç olarak verir?
+    secenekler:
+      - Çünkü son nokta her zaman en kötüsüdür
+      - Çünkü kabul edilen kötü adımlar topu en iyi noktadan uzaklaştırmış olabilir
+      - Çünkü son nokta hesaplanmaz
+    dogru: 1
+    aciklama: Arama kötü adımları da kabul ettiği için gezdiği en yüksek noktayı ayrıca saklar.
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "4.1.2"
+    baslik: "Simulated annealing"
+---
