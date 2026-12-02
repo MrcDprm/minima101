@@ -2712,6 +2712,11 @@ a.dugme {
   fill: #4e5d55;
 }
 
+/* Rulet şeridinde seçilen kırmızı dilimin harfi açık renk; koyu harf kırmızıda okunmuyor. */
+.grafik-centik.secili {
+  fill: #f4f6f1;
+}
+
 .cark-ad {
   font-family: var(--font-ui);
   font-weight: 700;
