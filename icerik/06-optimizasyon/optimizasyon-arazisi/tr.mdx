@@ -1,0 +1,90 @@
+---
+baslik: Optimizasyon arazisi nedir, yerel ve genel tepe ne demek
+terim: Optimization landscape
+karsilik: Optimizasyon arazisi
+tanim: Olası her çözümü bir konuma, o çözümün ne kadar iyi olduğunu bir yüksekliğe çeviren harita; optimizasyon bu haritada en yüksek noktayı aramaktır.
+zorluk: kolay
+sure: 6
+adimlar:
+  arazi:
+    baslik: Her çözüm bir konum, iyiliği bir yükseklik
+    kisa: "Arazi"
+    metin: "Yatay eksen olası çözümler: x 0 ile 10 arasında herhangi bir sayı olabilir. Bir noktanın yüksekliği o çözümün uygunluğu, yani ne kadar iyi olduğu. Bu ünitede hep en yüksek noktayı arıyoruz."
+  aday:
+    baslik: Bir aday çözümü dene
+    kisa: "Aday"
+    metin: "x = {x} bir aday çözüm. Uygunluğunu ölçmek için fonksiyona sorarız: f({x}) = {fx}. Arama yöntemlerinin elindeki tek bilgi budur; arazinin tamamını görmezler, yalnızca sordukları noktanın yüksekliğini öğrenirler."
+  yerel:
+    baslik: Yerel tepeler
+    kisa: "Yerel tepe"
+    metin: "x = {yerel1X} ve x = {yerel2X} birer yerel tepe. Uygunlukları {yerel1F} ve {yerel2F}. Yerel tepede durunca iki yana da bir adım atmak yüksekliği düşürür; yakından bakan biri en yüksek noktaya vardığını sanır."
+  genel:
+    baslik: Genel tepe
+    kisa: "Genel tepe"
+    metin: "Bayrağın dikili olduğu x = {genelX} genel tepe, uygunluğu {genelF}. Arazideki en yüksek nokta budur. Bir yöntemin iyi olup olmadığı, yerel tepelere takılmadan buraya varıp varmadığıyla ölçülür."
+  tarama:
+    baslik: Her yeri denemek, kaba kuvvet
+    kisa: "Tarama"
+    metin: "En kolay yol aralığa eşit aralıklarla {n} aday koyup hepsinin uygunluğunu ölçmek. Kırmızı noktalar bu adaylar. Bu yol tek boyutta çalışır, ama boyut arttıkça aday sayısı katlanarak büyür: 10 boyutta her eksene 10 nokta koymak 10 milyar aday demektir."
+  sonuc:
+    baslik: Taramanın en iyisi
+    kisa: "En iyi aday"
+    metin: "{n} adayın en iyisi x = {enIyiX}, uygunluğu {enIyiF}. Genel tepeden {fark} kadar alçakta: tepe iki aday arasına düştüyse tarama onu göremez. Sıradaki konulardaki yöntemler her yeri denemek yerine nereye bakacaklarını akıllıca seçer."
+  isabet:
+    baslik: Aday tam tepeye düştü
+    kisa: "Tam isabet"
+    metin: "{n} adayın en iyisi x = {enIyiX}, uygunluğu {enIyiF}: adaylardan biri tam genel tepenin üstüne düştü. Bu şans eseri; aday sayısı biraz değişince tepe iki aday arasında kalır. Sıradaki konulardaki yöntemler her yeri denemek yerine nereye bakacaklarını akıllıca seçer."
+  ters:
+    baslik: En küçük ile en büyük aynı iş
+    kisa: "Ters yön"
+    metin: "3. ünitede gradyan inişi kaybı en küçük yapıyordu. Bir kaybı en küçük yapmak, eksisini en büyük yapmakla aynı şeydir: kayıp vadisi ters çevrilince tepe olur. Bu ünitede uygunluk dendiğinde hep büyük olan iyidir."
+hesap:
+  - "f(x) = 0,45 · e^(−(x − 1,5)² / 0,98) + 0,7 · e^(−(x − 4,5)² / 1,28) + e^(−(x − 8)² / 1,62)"
+  - "f({x}) = {fx}"
+  - "{n} adayın en iyisi: f({enIyiX}) = {enIyiF}"
+girdiler:
+  x:
+    etiket: Aday çözüm, x
+    ipucu: 0 ile 10 arasında. Topu sahnede sürükleyerek de seçebilirsin.
+  n:
+    etiket: Tarama aday sayısı, n
+    ipucu: 3 ile 30 arasında. Aday arttıkça tepeye yaklaşılır ama her aday bir ölçüm demektir.
+uyarilar:
+  pahali: Bu kadar aday tek boyutta sorun değil. Aynı sıklık 10 boyutta yapılsaydı aday sayısı on üçüncü kuvvetlere çıkardı.
+etiketler:
+  dip: en yüksek uygunluk
+  yerel: yerel tepe
+cozumluSoru:
+  soru: Bir problemin 4 ayarı var ve her ayar için 10 değer denenecek. Her ölçüm 1 saniye sürüyorsa kaba kuvvet taraması kaç saat sürer?
+  adimlar:
+    - Her ayar için 10 seçenek var ve ayarlar birbirinden bağımsız, toplam aday sayısı 10 · 10 · 10 · 10 = 10.000.
+    - Her aday 1 saniye, toplam 10.000 saniye.
+    - 10.000 / 3600 yaklaşık 2,8 saat eder.
+  cevap: Yaklaşık 2,8 saat. Bir ayar daha eklense 28 saat olurdu; ayar sayısı arttıkça süre katlanarak büyür.
+sorular:
+  - soru: Yerel tepenin genel tepeden farkı nedir?
+    secenekler:
+      - Yerel tepe her zaman daha alçaktır, ama yakın çevresindeki her noktadan yüksektir
+      - Yerel tepe arazinin kenarındadır
+      - Yerel tepenin uygunluğu sıfırdır
+    dogru: 0
+    aciklama: Yerel tepede iki yana atılan her küçük adım yüksekliği düşürür, ama arazinin başka bir yerinde daha yüksek bir nokta vardır.
+  - soru: Bir kayıp fonksiyonunu en küçük yapmak isteyen biri bu ünitedeki yöntemleri nasıl kullanır?
+    secenekler:
+      - Kullanamaz, yöntemler yalnızca en büyüğü arar
+      - Uygunluk olarak kaybın eksisini verir
+      - Kaybı ikiye böler
+    dogru: 1
+    aciklama: Eksi kaybın en büyük olduğu nokta, kaybın en küçük olduğu noktadır.
+  - soru: Kaba kuvvet taraması neden çok boyutlu problemlerde kullanılamaz?
+    secenekler:
+      - Çünkü yerel tepelere takılır
+      - Çünkü aday sayısı boyut sayısıyla katlanarak büyür
+      - Çünkü rastgele sayı kullanır
+    dogru: 1
+    aciklama: Her eksene k nokta konursa d boyutta k üzeri d aday olur. Tarama takılmaz, ama bitmesi çok uzun sürer.
+kaynaklar:
+  - eser: "Russell ve Norvig, Artificial Intelligence: A Modern Approach, 4. baskı, Pearson, 2020"
+    bolum: "4.1"
+    baslik: "Local Search and Optimization Problems"
+---

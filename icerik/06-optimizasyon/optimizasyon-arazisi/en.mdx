@@ -1,0 +1,90 @@
+---
+baslik: What an optimization landscape is, and what local and global peaks mean
+terim: Optimization landscape
+karsilik: Optimization landscape
+tanim: A map that turns every possible solution into a position and how good it is into a height; optimization is the search for the highest point on that map.
+zorluk: kolay
+sure: 6
+adimlar:
+  arazi:
+    baslik: Every solution is a position, its quality a height
+    kisa: "Landscape"
+    metin: "The horizontal axis holds the possible solutions: x can be any number between 0 and 10. The height of a point is the fitness of that solution, how good it is. In this unit we always look for the highest point."
+  aday:
+    baslik: Try one candidate solution
+    kisa: "Candidate"
+    metin: "x = {x} is a candidate solution. To measure its fitness we ask the function: f({x}) = {fx}. This is the only information a search method has; it never sees the whole landscape, only the height of the points it asks about."
+  yerel:
+    baslik: Local peaks
+    kisa: "Local peak"
+    metin: "x = {yerel1X} and x = {yerel2X} are local peaks. Their fitness is {yerel1F} and {yerel2F}. Standing on a local peak, one step to either side lowers the height; someone looking only nearby believes they have reached the top."
+  genel:
+    baslik: The global peak
+    kisa: "Global peak"
+    metin: "x = {genelX}, where the flag stands, is the global peak, with fitness {genelF}. It is the highest point of the landscape. A method is judged by whether it reaches this point without getting stuck on local peaks."
+  tarama:
+    baslik: Trying everywhere, brute force
+    kisa: "Grid search"
+    metin: "The simplest way is to place {n} evenly spaced candidates and measure the fitness of each. The red dots are these candidates. This works in one dimension, but the number of candidates grows exponentially with the dimension: 10 points per axis in 10 dimensions means 10 billion candidates."
+  sonuc:
+    baslik: The best of the grid
+    kisa: "Best candidate"
+    metin: "The best of the {n} candidates is x = {enIyiX}, with fitness {enIyiF}. It is {fark} below the global peak: if the peak falls between two candidates, the grid cannot see it. The methods in the next topics choose where to look instead of trying everywhere."
+  isabet:
+    baslik: A candidate landed on the peak
+    kisa: "Direct hit"
+    metin: "The best of the {n} candidates is x = {enIyiX}, with fitness {enIyiF}: one candidate landed exactly on the global peak. This is luck; with a slightly different number of candidates the peak falls between two of them. The methods in the next topics choose where to look instead of trying everywhere."
+  ters:
+    baslik: Smallest and largest are the same job
+    kisa: "Other way"
+    metin: "In unit 3 gradient descent made the loss as small as possible. Minimizing a loss is the same as maximizing its negative: turn the loss valley upside down and it becomes a peak. In this unit, when we say fitness, larger is always better."
+hesap:
+  - "f(x) = 0.45 · e^(−(x − 1.5)² / 0.98) + 0.7 · e^(−(x − 4.5)² / 1.28) + e^(−(x − 8)² / 1.62)"
+  - "f({x}) = {fx}"
+  - "best of {n} candidates: f({enIyiX}) = {enIyiF}"
+girdiler:
+  x:
+    etiket: Candidate solution, x
+    ipucu: Between 0 and 10. You can also drag the ball on the scene.
+  n:
+    etiket: Number of grid candidates, n
+    ipucu: Between 3 and 30. More candidates get closer to the peak, but every candidate is one more measurement.
+uyarilar:
+  pahali: This many candidates is fine in one dimension. The same density in 10 dimensions would mean a number with thirteen or more digits.
+etiketler:
+  dip: highest fitness
+  yerel: local peak
+cozumluSoru:
+  soru: A problem has 4 settings and 10 values are tried for each. If each measurement takes 1 second, how many hours does a brute-force grid search take?
+  adimlar:
+    - Each setting has 10 options and the settings are independent, so there are 10 · 10 · 10 · 10 = 10,000 candidates.
+    - Each candidate takes 1 second, 10,000 seconds in total.
+    - 10,000 / 3600 is about 2.8 hours.
+  cevap: About 2.8 hours. One more setting would make it 28 hours; the time grows exponentially with the number of settings.
+sorular:
+  - soru: How does a local peak differ from the global peak?
+    secenekler:
+      - A local peak is always lower, but it is higher than every point close to it
+      - A local peak is at the edge of the landscape
+      - The fitness of a local peak is zero
+    dogru: 0
+    aciklama: Every small step away from a local peak lowers the height, but somewhere else on the landscape there is a higher point.
+  - soru: How can someone who wants to minimize a loss function use the methods of this unit?
+    secenekler:
+      - They cannot, the methods only look for the largest value
+      - They use the negative of the loss as the fitness
+      - They divide the loss by two
+    dogru: 1
+    aciklama: The point where the negative loss is largest is the point where the loss is smallest.
+  - soru: Why can a brute-force grid search not be used for problems with many dimensions?
+    secenekler:
+      - Because it gets stuck on local peaks
+      - Because the number of candidates grows exponentially with the number of dimensions
+      - Because it uses random numbers
+    dogru: 1
+    aciklama: With k points per axis, d dimensions give k to the power d candidates. The grid does not get stuck, but it takes far too long to finish.
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "4.1"
+    baslik: "Local Search and Optimization Problems"
+---

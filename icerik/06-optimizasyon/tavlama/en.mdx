@@ -1,0 +1,102 @@
+---
+baslik: What simulated annealing is and why it accepts a worse step
+terim: Simulated annealing
+karsilik: Simulated annealing
+tanim: A search method that proposes random neighbours, always accepts a better one, accepts a worse one with a probability that falls with the temperature, and so can escape local peaks.
+zorluk: orta
+sure: 9
+adimlar:
+  baslangic:
+    baslik: A hot start
+    kisa: "Start"
+    metin: "The ball is at x = {x}, with fitness {fx}. The temperature is T = {sicaklik}. The name comes from metalwork: annealed metal that cools slowly settles into an ordered structure. Here the temperature sets how easily a worse step is accepted."
+  oneri:
+    baslik: Propose a random neighbour
+    kisa: "Proposal"
+    metin: "A random point near the current one is proposed: x = {oneri}, with fitness {fOneri}. The difference is {fark:3}. A red marker means a better proposal, a blue one a worse proposal."
+  iyi:
+    baslik: A better proposal is always accepted
+    kisa: "Accept"
+    metin: "The proposal is higher and the ball moved there: x = {x}, fitness {fx}. This part is the same as hill climbing."
+  ayni:
+    baslik: The proposal is the ball's own point
+    kisa: "Same point"
+    metin: "The proposal fell outside the range 0 to 10 and was clipped to the edge, which is where the ball stands. The difference is zero and the ball stays where it is: x = {x}, fitness {fx}. The next round tries a new proposal."
+  kabul:
+    baslik: A worse proposal can be accepted too
+    kisa: "Accept worse"
+    metin: "The proposal is lower, but the acceptance probability was {olasilik:3} and the dice came out below it. The ball went down: x = {x}, fitness {fx}. Hill climbing never does this."
+  ret:
+    baslik: The worse proposal is rejected
+    kisa: "Reject"
+    metin: "The proposal is lower and the acceptance probability was {olasilik:3}; the dice came out above it. The ball stays where it is: x = {x}."
+  kotu:
+    baslik: "Round {tur}: going down"
+    kisa: "Going down"
+    metin: "In this round the proposal is x = {oneri}, {dusus:3} lower than the current point. At temperature {sicaklik:3} the acceptance probability is {olasilik:3}, and the proposal was accepted. Going down into the valley is the only way to reach the higher peak on the other side."
+  an:
+    baslik: "Round {tur}"
+    kisa: "Round {tur}"
+    metin: "The temperature is now {sicaklik:3}. The ball is at x = {x}, fitness {fx}. The best point so far is x = {enIyi}, fitness {fEnIyi}. As the temperature falls, worse steps become rare and the search starts to look like hill climbing."
+  zirve:
+    baslik: The search reached the global peak
+    kisa: "Summit"
+    metin: "After 80 rounds the temperature is {sicaklik:3}. The best point found is x = {enIyi}, fitness {fEnIyi}: on the global peak. The worse steps accepted early on took the ball off the local peak, then cooling kept it on the highest one."
+  takildi:
+    baslik: It stayed on a local peak
+    kisa: "Stuck"
+    metin: "After 80 rounds the best point found is x = {enIyi}, fitness {fEnIyi}; the global peak at the flag is higher. In this run the worse steps were not enough. Try another seed or a higher starting temperature."
+hesap:
+  - "difference = f(proposal) − f(current) = {fOneri} − {fOnce} = {fark:3}"
+  - "acceptance probability = min(1, e^(difference / T)) = {olasilik:3}"
+  - "T = {sicaklik:3}, multiplied by 0.94 every round"
+girdiler:
+  x0:
+    etiket: Starting point, x
+    ipucu: Between 0 and 10. You can also drag the ball on the scene.
+  t0:
+    etiket: Starting temperature, T
+    ipucu: Between 0.01 and 1. With a high temperature worse steps are accepted often.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. The same seed always gives the same proposals; another seed is another run. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+uyarilar:
+  soguk: The starting temperature is very low. Worse steps are almost never accepted and the search behaves like hill climbing.
+  sicak: The starting temperature is high. The ball wanders randomly for a long time and cannot stay at a good point until cooling begins.
+etiketler:
+  dip: highest fitness
+  grafik: current fitness
+cozumluSoru:
+  soru: At temperature T = 0.2 the proposed point is 0.1 lower than the current one. With what probability is it accepted? What is the probability for the same proposal when the temperature has fallen to 0.05?
+  adimlar:
+    - The difference is negative, so the probability is e^(difference / T).
+    - For T = 0.2, e^(−0.1 / 0.2) = e^(−0.5), about 0.61.
+    - For T = 0.05, e^(−0.1 / 0.05) = e^(−2), about 0.14.
+  cevap: About 0.61 first, about 0.14 after cooling. The same worse step is accepted most of the time when hot and rarely when cold.
+sorular:
+  - soru: What does simulated annealing look like when the temperature gets very close to zero?
+    secenekler:
+      - Random search
+      - Hill climbing, because worse steps are almost never accepted any more
+      - A brute-force grid search
+    dogru: 1
+    aciklama: For a negative difference, e^(difference / T) goes to zero as T shrinks. Only better proposals are accepted.
+  - soru: At the same temperature, which worse proposal is accepted more easily?
+    secenekler:
+      - One that is slightly lower
+      - One that is much lower
+      - Both with the same probability
+    dogru: 0
+    aciklama: When the difference is small, e^(difference / T) is close to 1. Slightly worse steps are accepted often, much worse steps rarely.
+  - soru: Why does annealing return the best point found rather than the last point?
+    secenekler:
+      - Because the last point is always the worst
+      - Because accepted worse steps may have taken the ball away from the best point
+      - Because the last point is not computed
+    dogru: 1
+    aciklama: The search also accepts worse steps, so it keeps the highest point it has visited separately.
+kaynaklar:
+  - eser: "Russell and Norvig, Artificial Intelligence: A Modern Approach, 4th edition, Pearson, 2020"
+    bolum: "4.1.2"
+    baslik: "Simulated annealing"
+---
