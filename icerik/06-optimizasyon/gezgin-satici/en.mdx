@@ -1,0 +1,101 @@
+---
+baslik: What the travelling salesman problem is, and how nearest neighbour and 2-opt work
+terim: Travelling salesman problem
+karsilik: Travelling salesman problem
+tanim: The problem of finding the shortest tour that visits each of the given cities once and returns to the start; the number of possible tours grows very fast with the number of cities.
+zorluk: orta
+sure: 8
+adimlar:
+  sehirler:
+    baslik: Visit each city once, return to the start
+    kisa: "Cities"
+    metin: "The map has 10 Turkish cities; the number inside each circle is the city's number. The salesman leaves the brass city, visits every city once and returns to where he started. The goal is the shortest total distance. Distances are straight-line distances in kilometres."
+  kaba:
+    baslik: Trying every tour
+    kisa: "Brute force"
+    metin: "With the first city fixed, the other 9 cities can be visited in 9! orders. Every tour is counted in both directions, so there are {turSayisi:0} different tours. A computer tries them in under a second. With 20 cities the number of tours passes 60 quadrillion; as cities are added, trying every tour becomes impossible. That is why methods that find a good tour fast are used."
+  komsu:
+    baslik: Go to the nearest neighbour
+    kisa: "Nearest"
+    metin: "A simple rule: from where you are, go to the nearest city not visited yet. The nearest city to the start is {d:0} km away, and the salesman moved there."
+  tekrar:
+    baslik: The rule is applied again
+    kisa: "Next city"
+    metin: "From the new city the nearest unvisited city was chosen again; this edge is {d:0} km. The path is {uzunluk:0} km so far."
+  devam:
+    baslik: The tour is complete
+    kisa: "Tour"
+    metin: "The rule went on until every city was visited, then the salesman returned to the start. The tour is {uzunluk:0} km. Nearest neighbour is fast but greedy: the cities left for the end are often far apart and the way back gets long."
+  ikiopt:
+    baslik: "2-opt: swap two edges"
+    kisa: "2-opt"
+    metin: "Removing two edges and reversing the part between them creates two new edges. 2-opt tries every pair of edges and applies the one that shortens the tour the most. The two brass edges are new; the tour got {kazanc:0} km shorter and is now {uzunluk:0} km. Two crossing edges can always be shortened this way."
+  iyilestir:
+    baslik: "2-opt, step {adim}"
+    kisa: "2-opt {adim}"
+    metin: "Another pair that shortens the new tour was found. The tour got {kazanc:0} km shorter and is now {uzunluk:0} km."
+  eniyi:
+    baslik: The shortest tour is reached
+    kisa: "Shortest tour"
+    metin: "The tour is {uzunluk:0} km and no swap of two edges makes it shorter. It is the same as the shortest tour found by trying every tour. From this start the local search found the best one, but there is no guarantee; try another starting city."
+  yerel:
+    baslik: Stopped at a local optimum
+    kisa: "Local optimum"
+    metin: "The tour is {uzunluk:0} km and no swap of two edges makes it shorter. But the shortest tour is {fark:0} km shorter. 2-opt is a local search: like hill climbing, it only looks at the neighbours of its current tour and can get stuck at a local optimum."
+hesap:
+  - "d(A, B) = √(Δx² + Δy²), km"
+  - "nearest neighbour tour: {nnUzunluk:0} km"
+  - "after 2-opt: {optUzunluk:0} km"
+  - "shortest tour: {enKisa:0} km"
+girdiler:
+  bas:
+    etiket: Starting city
+    ipucu: Between 1 and 10. Each city's number is written inside it on the scene.
+etiketler:
+  ist: Istanbul
+  izm: Izmir
+  ant: Antalya
+  ank: Ankara
+  kay: Kayseri
+  sam: Samsun
+  erz: Erzurum
+  van: Van
+  diy: Diyarbakır
+  gaz: Gaziantep
+  uzunluk: "Length: {uzunluk:0} km"
+cozumluSoru:
+  soru: In a rectangle with corners A(0, 0), B(0, 3), C(4, 3) and D(4, 0), a tour goes A, C, B, D. How long is it? How does 2-opt shorten it?
+  adimlar:
+    - AC = 5, CB = 4, BD = 5, DA = 4; 18 in total.
+    - AC and BD are the diagonals of the rectangle and cross each other.
+    - Removing these two edges and reversing the part C, B between them gives the tour A, B, C, D.
+    - AB = 3, BC = 4, CD = 3, DA = 4; 14 in total.
+  cevap: The tour drops from 18 to 14. 2-opt removed two crossing edges and put two non-crossing edges in their place.
+sorular:
+  - soru: With 5 cities and the first city fixed, how many different tours are there?
+    secenekler:
+      - "12"
+      - "24"
+      - "120"
+    dogru: 0
+    aciklama: The other 4 cities can be visited in 4! = 24 orders; every tour is counted in both directions, which leaves 12 different tours.
+  - soru: Why does nearest neighbour not guarantee the shortest tour?
+    secenekler:
+      - Because it uses random numbers
+      - At each step it only looks at the nearest city right now and ignores the cost of later steps
+      - Because it measures distances only roughly
+    dogru: 1
+    aciklama: A greedy choice pays off now but can leave the last cities far away.
+  - soru: What can be said about the tour when 2-opt stops?
+    secenekler:
+      - It is surely the shortest tour
+      - No swap of two edges makes it shorter, but a shorter tour may exist
+      - It still has crossing edges
+    dogru: 1
+    aciklama: 2-opt is a local search. The tour it stops at is a local optimum; start from Erzurum to see this on the scene.
+kaynaklar:
+  - eser: "Croes, A method for solving traveling-salesman problems, Operations Research 6(6), 1958"
+    baslik: "2-opt"
+  - eser: "Rosenkrantz, Stearns and Lewis, An analysis of several heuristics for the traveling salesman problem, SIAM Journal on Computing 6(3), 1977"
+    baslik: "Nearest neighbor"
+---
