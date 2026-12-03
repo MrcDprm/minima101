@@ -1,0 +1,97 @@
+---
+baslik: Gri kurt optimizasyonu nedir, nasıl çalışır
+terim: Grey wolf optimizer
+karsilik: Gri kurt optimizasyonu
+tanim: Kurt sürüsünün avı kuşatmasından esinlenen bir arama yöntemi; en iyi üç kurt alfa, beta ve deltadır, diğer kurtlar yerlerini bu üç liderin tahminlerinin ortalamasıyla belirler.
+zorluk: orta
+sure: 9
+adimlar:
+  kurtlar:
+    baslik: Yüzeye dağılan kurtlar
+    kisa: "Sürü"
+    metin: "Harita bir yüzeyi yukarıdan gösteriyor: koyu tonlar daha yüksek. 10 kurt yüzeye rastgele dağıldı. Av en yüksek nokta, üçgen onu gösteriyor. Kurtlar avın yerini bilmiyor, yalnızca bulundukları yerin yüksekliğini ölçebiliyor."
+  lider:
+    baslik: Alfa, beta ve delta
+    kisa: "Liderler"
+    metin: "Şimdiye kadar bulunan en yüksek üç nokta sürünün liderleri: alfa kırmızı, yüksekliği {fAlfa:3}; beta mavi, {fBeta:3}; delta koyu, {fDelta:3}. Avın yeri bilinmediği için kurtlar liderlerin ona en yakın olduğunu varsayar ve onlara göre hareket eder."
+  kusatma:
+    baslik: Üç liderden üç tahmin
+    kisa: "Kuşatma"
+    metin: "Kalın çizgili kurt her liderden bir tahmin yapar: liderin yeri, kurtla lider arasındaki uzaklığın rastgele bir katı kadar kaydırılır. Soluk noktalar bu üç tahmin, her biri kendi liderinin renginde; haritanın dışına düşen bir tahmin kenarda gösterilir. Kurdun yeni yeri üç tahminin ortalaması, {adim:2} birim öteye geçti. İlk turda a = {a:2}: kat −a ile a arasında olduğu için tahmin liderin öbür yanına da düşebilir."
+  tur:
+    baslik: "{tur}. tur"
+    kisa: "Tur {tur}"
+    metin: "Bütün kurtlar yer değiştirdi ve liderler güncellendi. Bu turda a = {a:2}. Alfa {enIyiDeger:3}; kurtlar alfadan ortalama {dagilim:2} birim uzakta. a 1'in üstündeyken kurtlar liderlerden uzaklaşıp arar, 1'in altına inince liderlerin çevresinde toplanır."
+  zirve:
+    baslik: Sürü avı yakaladı
+    kisa: "Zirve"
+    metin: "Alfa {enIyiDeger:3}; en yüksek noktanın yüksekliği 1 ve alfa onun yakınında. Sürü oraya ilk kez {bulundugu}. turda vardı. a sıfıra indikçe kurtlar alfanın çevresine toplandı."
+  bastan:
+    baslik: Bir kurt zirvenin yakınında başladı
+    kisa: "Baştan"
+    metin: "Rastgele dağılımda bir kurt daha başlangıçta en yüksek noktanın yakınına düştü ve alfa oldu. Alfa {enIyiDeger:3}, en yüksek noktanın yüksekliği 1. Sürünün avı nasıl aradığını görmek için başka bir tohum dene."
+  yaklasti:
+    baslik: Sürü en yüksek tepenin yamacında kaldı
+    kisa: "Yamaç"
+    metin: "40 tur sonunda alfa {enIyiDeger:3}. Alfa en yüksek tepenin yamacında; oradan yokuş yukarı çıkılınca en yüksek noktaya varılır, ama a küçülüp kurtlar alfanın çevresine toplanınca arama durdu. Başka bir tohum dene."
+  takildi:
+    baslik: Sürü bir yerel tepeyi kuşattı
+    kisa: "Yerel tepe"
+    metin: "40 tur sonunda alfa {enIyiDeger:3}. Alfa en yüksek tepede değil, daha alçak bir tepede; oradan yokuş yukarı çıkılınca en yüksek noktaya değil, bu tepenin üstüne varılır. a küçülünce kurtlar bu tepenin çevresinde toplandı. Başka bir tohum dene."
+hesap:
+  - "A = 2 a r₁ − a,  C = 2 r₂"
+  - "D = |C L − X|,  X_L = L − A D,  X = ortalama X_L"
+  - "a, {a0}'dan 0'a doğrusal iner; {kurt} kurt"
+girdiler:
+  yuzey:
+    etiket: Yüzey
+    ipucu: 1 tek tepe, 2 iki tepe, 3 çok tepe. Çok tepeli yüzey Rastrigin fonksiyonuna benzer.
+  a0:
+    etiket: Başlangıç a
+    ipucu: 0,5 ile 4 arasında. Makaledeki değer 2. a büyükken kurtlar daha geniş arar.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Başlangıç yerlerini ve bütün rastgele sayıları değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  erken: a baştan 1'in altında. Kurtlar az dağılır, ilk turdan liderlerin çevresinde toplanır; sürü yeni tepeleri az yoklar.
+  savruk: a büyük. İlk turlarda tahminler liderlerden çok uzağa düşer ve birçok kurt haritanın kenarına dayanır.
+etiketler:
+  yukseklik: Yükseklik
+  grafik: Alfanın yüksekliği
+  tur: "Tur {tur}"
+  enIyi: "Alfa: {enIyiDeger:3}"
+  a: "a = {a:2}"
+cozumluSoru:
+  soru: Tek boyutta bir kurt X = 1'de, alfa L = 3'te. a = 1, r₁ = 0,75 ve r₂ = 0,5 ise alfadan yapılan tahmin nedir?
+  adimlar:
+    - A = 2 · 1 · 0,75 − 1 = 0,5.
+    - C = 2 · 0,5 = 1.
+    - D = |1 · 3 − 1| = 2.
+    - X_L = 3 − 0,5 · 2 = 2.
+  cevap: Tahmin 2; kurt alfaya doğru yarı yolda bir noktaya yönelir. A negatif olsaydı tahmin alfanın öbür yanına, 3'ün ötesine düşerdi.
+sorular:
+  - soru: a turdan tura neden küçültülür?
+    secenekler:
+      - Önce geniş arayıp sonra liderlerin çevresinde toplanmak için
+      - Kurtları hızlandırmak için
+      - Liderleri değiştirmek için
+    dogru: 0
+    aciklama: Büyük a ile |A| 1'i aşabilir ve kurtlar dağılır. a küçüldükçe |A| 1'in altına iner ve sürü liderlere yaklaşır.
+  - soru: Bir kurdun yeni yeri nasıl bulunur?
+    secenekler:
+      - Alfanın yerine gider
+      - Alfa, beta ve deltadan yapılan üç tahminin ortalaması alınır
+      - Rastgele bir yere gider
+    dogru: 1
+    aciklama: Her lider bir tahmin verir. Ortalama, tek bir liderin hatasının etkisini azaltır.
+  - soru: Gri kurtta liderler neyi temsil eder?
+    secenekler:
+      - Şimdiye kadar bulunan en yüksek üç noktayı
+      - Haritanın köşelerini
+      - Rastgele seçilen üç kurdu
+    dogru: 0
+    aciklama: Av yani en yüksek nokta bilinmez. Liderler ona en yakın olduğu varsayılan, en iyi üç bulunmuş noktadır.
+kaynaklar:
+  - eser: "Mirjalili, Mirjalili ve Lewis, Grey wolf optimizer, Advances in Engineering Software 69, 2014"
+    baslik: "Grey wolf optimizer"
+---
