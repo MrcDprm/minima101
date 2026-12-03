@@ -29,6 +29,9 @@ interface Props {
   readonly onTus: (id: string, dx: number, dy: number) => void;
 }
 
+// Bu sayıdan çok halka tutamacı varsa halkalar soluk çizilir.
+export const KALABALIK = 12;
+
 const TUSLAR: Readonly<Record<string, readonly [number, number]>> = {
   ArrowRight: [1, 0],
   ArrowLeft: [-1, 0],
@@ -100,6 +103,9 @@ export default function Tutamaclar({ donusum, tutamaclar, secili, dar, onSec, on
     onTus(t.id, yon[0], yon[1]);
   }
 
+  // Çok sayıda nokta tutamacı, örneğin kümelemedeki 25 müşteri, kırmızı halkalarıyla noktaların renklerini bastırır;
+  // bu durumda halkalar soluk durur.
+  const kalabalik = tutamaclar.length > KALABALIK;
   return (
     <svg ref={katman} className="tutamac-katmani" viewBox={`0 0 ${donusum.genislik} ${donusum.yukseklik}`} aria-hidden={tutamaclar.length === 0}>
       {tutamaclar.map((t) => {
@@ -136,7 +142,7 @@ export default function Tutamaclar({ donusum, tutamaclar, secili, dar, onSec, on
             ) : (
               <>
                 <circle r={alan} className="tutamac-alani" />
-                <circle r={halka} className="tutamac-halkasi" fill="none" stroke={RENK.rota} />
+                <circle r={halka} className={kalabalik ? 'tutamac-halkasi kalabalik' : 'tutamac-halkasi'} fill="none" stroke={RENK.rota} />
               </>
             )}
           </g>

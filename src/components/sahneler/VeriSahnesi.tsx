@@ -2,6 +2,7 @@ import type { SceneState, Value } from '@root101/cekirdek';
 import { RENK } from '@neuron101/cizim';
 import { doldur, sayi } from '@/lib/bicim.ts';
 import type { VeriTanimi } from '@/lib/konu.ts';
+import { KUME_RENK } from '@/lib/kumeleme.ts';
 import { AKTIVASYON } from '@/lib/sinir.ts';
 import { ayir, ETIKET_BOYU, ETIKET_BOYU_DAR, sigdir, type Etiket } from './DuzlemSahnesi.tsx';
 
@@ -135,16 +136,18 @@ export function veriYerlesimi(
     opak: sayiOf(e['opacity'], 1),
   }));
   // Karar bölgeleri: grafik alanı nx × ny hücreye bölünür; s yazısının her harfi bir hücrenin sınıfıdır, soldan
-  // sağa ve yukarıdan aşağıya. 1 rota kırmızısı, 0 göl mavisi, başka harf boş.
+  // sağa ve yukarıdan aşağıya. 0 göl mavisi, 1 rota kırmızısı, 2 pirinç, 3 toprak; küme renkleriyle aynı sıra.
+  // Başka harf boş kalır.
   const zeminE = frame['zemin'];
   const zemin = zeminE
     ? (() => {
         const [nx, ny] = [Math.max(1, Math.round(sayiOf(zeminE['nx'], 1))), Math.max(1, Math.round(sayiOf(zeminE['ny'], 1)))];
         const s = yaziOf(zeminE['s']);
         const [w, h] = [o.alan.genislik / nx, o.alan.yukseklik / ny];
-        const hucreler = [...s].flatMap((ch, k) =>
-          ch === '0' || ch === '1' ? [{ k, x: o.alan.x + (k % nx) * w, y: o.alan.y + Math.floor(k / nx) * h, w, h, renk: ch === '1' ? RENK.rota : RENK.gol }] : [],
-        );
+        const hucreler = [...s].flatMap((ch, k) => {
+          const renk = KUME_RENK[Number(ch)];
+          return renk ? [{ k, x: o.alan.x + (k % nx) * w, y: o.alan.y + Math.floor(k / nx) * h, w, h, renk: RENKLER[renk] ?? RENK.gol }] : [];
+        });
         return { hucreler, opak: sayiOf(zeminE['opacity'], 1) };
       })()
     : null;
@@ -167,7 +170,9 @@ export function veriYerlesimi(
     const y = ky(o, sayiOf(e['y']));
     const metin = metinOf(yaziOf(e['etiket']));
     if (metin) etiketlerOut.push({ id, metin, boy, x: x + 10, y: yaziOf(e['yer']) === 'alt' ? y + boy * 1.5 : y - 10, hiza: 'start' });
-    return { id, x, y, renk: renkOf(e['renk'], RENK.murekkep), bos: sayiOf(e['bos']) === 1, kare: yaziOf(e['sekil']) === 'kare', opak: sayiOf(e['opacity'], 1) };
+    // merkez: küme merkezi, noktalardan ayrılsın diye büyük ve kalın kenarlı bir kare.
+    const merkez = sayiOf(e['merkez']) === 1;
+    return { id, x, y, renk: renkOf(e['renk'], RENK.murekkep), bos: sayiOf(e['bos']) === 1, kare: merkez || yaziOf(e['sekil']) === 'kare', merkez, opak: sayiOf(e['opacity'], 1) };
   });
   for (const [id, e] of tur('yazi-')) {
     const metin = metinOf(yaziOf(e['etiket']));
@@ -339,7 +344,16 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
           {/* Dokunma alanı noktadan geniş: parmakla da tutturulur. */}
           {dokunur && <circle cx={n.x} cy={n.y} r={dar ? 26 : 16} fill="transparent" />}
           {n.kare ? (
-            <rect x={n.x - 5.5} y={n.y - 5.5} width={11} height={11} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+            <rect
+              x={n.x - (n.merkez ? 8.5 : 5.5)}
+              y={n.y - (n.merkez ? 8.5 : 5.5)}
+              width={n.merkez ? 17 : 11}
+              height={n.merkez ? 17 : 11}
+              fill={n.bos ? RENK.levha : n.renk}
+              stroke={RENK.murekkep}
+              strokeWidth={n.merkez ? 2.6 : 1.5}
+              opacity={n.opak}
+            />
           ) : (
             <circle cx={n.x} cy={n.y} r={6} fill={n.bos ? RENK.levha : n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
           )}
