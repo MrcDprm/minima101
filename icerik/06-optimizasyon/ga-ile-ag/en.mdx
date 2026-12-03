@@ -1,0 +1,100 @@
+---
+baslik: How a neural network is trained with a genetic algorithm
+terim: Neuroevolution
+karsilik: Neuroevolution
+tanim: Finding the weights of a neural network not with gradients but by evolving a population of weight lists with selection, crossover and mutation.
+zorluk: orta
+sure: 8
+adimlar:
+  ag:
+    baslik: Training the network by evolution
+    kisa: "Network"
+    metin: "The small network from unit 5: two inputs, two hidden neurons, one output. It has 9 numbers: 6 weights on the edges and 3 biases on the nodes. Backpropagation set these numbers with gradients. This time there is no gradient: an individual is the list of these 9 numbers, so its chromosome is made of numbers instead of bits. The network on the scene is the first random individual, with fitness {uygunluk:3}."
+  nufus:
+    baslik: A random population
+    kisa: "Population"
+    metin: "The population has 20 individuals, every number random between −1 and 1. Fitness is 1 minus the mean squared error on the four XOR inputs, at most 1. The scene shows the best of the population: fitness {uygunluk:3}, and {dogru} of the four inputs are classified correctly."
+  cocuk:
+    baslik: Crossover and mutation
+    kisa: "Child"
+    metin: "Two parents were chosen by tournament, with fitness {anneF:3} and {babaF:3}. The child took the first {kesim} numbers from the first parent and the rest from the second. Mutation does not flip bits; it adds a small number from a normal distribution to the chosen gene. Genes changed in this child: {degisen}; its fitness is {uygunluk:3}."
+  nesil:
+    baslik: "Generation {nesil}"
+    kisa: "Gen. {nesil}"
+    metin: "The best individual of generation {nesil} is on the scene: fitness {uygunluk:3}, and {dogru} of the four inputs are correct. The best individual is kept as it is every generation, so the best fitness never drops."
+  cozdu:
+    baslik: The network learned XOR
+    kisa: "Learned"
+    metin: "The network first classified all four inputs correctly in generation {cozdugu}. After 100 generations the fitness is {uygunluk:3}. No derivative was taken; only selection, crossover and mutation were used."
+  cozemedi:
+    baslik: The network did not learn XOR
+    kisa: "Not learned"
+    metin: "After 100 generations the fitness is {uygunluk:3} and {dogru} of the four inputs are correct. The population gathered around a good but incomplete solution and could not move away from it. This is common in such a small population; try another seed."
+  kaybetti:
+    baslik: The network learned XOR and lost it
+    kisa: "Lost"
+    metin: "The network classified all four inputs correctly in generation {cozdugu}, but in generation 100 only {dogru} are correct and the fitness is {uygunluk:3}. Elitism keeps fitness, not the number of correct answers: an individual with a smaller mean error that leaves one input on the wrong side of the 0.5 threshold became the best. Try another seed."
+  karsilastir:
+    baslik: Gradient or evolution
+    kisa: "Comparison"
+    metin: "Backpropagation computes at every step in which direction each weight should change; evolution does not know this and moves by trial and error. That is why backpropagation is much faster for networks with millions of weights. The strength of evolution is that it needs no derivative: it is used for models that cannot be differentiated and in reinforcement learning, where the reward only comes at the end of a game."
+hesap:
+  - "fitness = 1 − mean (ŷ − t)²"
+  - "h = σ(w · x + b), ŷ = σ(v · h + c)"
+  - "population {nufus}, mutation rate {oran}, spread {sapma}"
+girdiler:
+  oran:
+    etiket: Mutation rate
+    ipucu: Between 0 and 0.5. The probability that each gene mutates.
+  sapma:
+    etiket: Mutation spread
+    ipucu: Between 0.1 and 2. The standard deviation of the number added to a gene by mutation.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the starting population and every random choice. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+uyarilar:
+  mutasyonsuz: Mutation is off. The population can only mix the numbers it started with and cannot create a new value.
+  iri: The spread is large. One mutation can ruin a good individual, and the search gets close to random guessing.
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  h1: "h₁, b₁ = {b1}"
+  h2: "h₂, b₂ = {b2}"
+  y: "ŷ, c = {c}"
+  ciktilar: "ŷ = {y00:2}, {y01:2}, {y10:2}, {y11:2}; target 0, 1, 1, 0"
+cozumluSoru:
+  soru: An individual's outputs on the four XOR inputs are 0.1, 0.8, 0.9 and 0.4; the targets are 0, 1, 1 and 0. What is its fitness, and how many inputs does it classify correctly?
+  adimlar:
+    - The squared errors are 0.01, 0.04, 0.01 and 0.16.
+    - Their mean is 0.22 / 4 = 0.055.
+    - The fitness is 1 − 0.055 = 0.945.
+    - With the 0.5 threshold the outputs are 0, 1, 1 and 0; all four match the targets.
+  cevap: The fitness is 0.945 and all four inputs are correct. The last output is 0.4, so its error is large, but the class is still right.
+sorular:
+  - soru: How is mutation done on a chromosome made of numbers?
+    secenekler:
+      - The gene is flipped
+      - A small random number is added to the gene
+      - The gene is set to zero
+    dogru: 1
+    aciklama: Flipping only makes sense for bits. A number gene is shifted a little.
+  - soru: What is the advantage of training by evolution over backpropagation?
+    secenekler:
+      - It is always faster
+      - It needs no derivative
+      - It uses fewer weights
+    dogru: 1
+    aciklama: Evolution only looks at fitness. A model or a reward that cannot be differentiated can still be trained by evolution.
+  - soru: Why does elitism stop the best fitness from dropping?
+    secenekler:
+      - Because the best individual passes to the next generation unchanged
+      - Because it turns off mutation
+      - Because it grows the population
+    dogru: 0
+    aciklama: Crossover and mutation can ruin a good individual. Elitism keeps an untouched copy of the best one.
+kaynaklar:
+  - eser: "Montana and Davis, Training feedforward neural networks using genetic algorithms, IJCAI, 1989"
+    baslik: "Neuroevolution"
+  - eser: "Such et al., Deep Neuroevolution: Genetic Algorithms Are a Competitive Alternative for Training Deep Neural Networks for Reinforcement Learning, arXiv 1712.06567, 2017"
+    baslik: "Deep neuroevolution"
+---

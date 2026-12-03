@@ -1,0 +1,100 @@
+---
+baslik: Sinir ağı genetik algoritmayla nasıl eğitilir
+terim: Neuroevolution
+karsilik: Ağı genetik algoritmayla eğitmek
+tanim: Bir sinir ağının ağırlıklarını gradyanla değil, ağırlık listelerinden oluşan bir nüfusu seçim, çaprazlama ve mutasyonla evrilterek bulma yöntemi.
+zorluk: orta
+sure: 8
+adimlar:
+  ag:
+    baslik: Ağı evrimle eğitmek
+    kisa: "Ağ"
+    metin: "5. ünitedeki küçük ağ: iki girdi, iki gizli nöron, bir çıktı. Ağın 9 sayısı var: kenarlardaki 6 ağırlık ve düğümlerdeki 3 sabit. Geri yayılım bu sayıları gradyanla ayarlıyordu. Bu kez gradyan yok: bir birey bu 9 sayının listesi, kromozomu bitlerden değil sayılardan oluşuyor. Sahnedeki ağ ilk rastgele birey, uygunluğu {uygunluk:3}."
+  nufus:
+    baslik: Rastgele bir nüfus
+    kisa: "Nüfus"
+    metin: "Nüfusta 20 birey var, her sayısı −1 ile 1 arasında rastgele. Uygunluk 1 eksi XOR'un dört girdisindeki ortalama kare hata, en büyük değeri 1. Sahnede nüfusun en iyisi var: uygunluğu {uygunluk:3}, dört girdiden {dogru} tanesini doğru sınıflıyor."
+  cocuk:
+    baslik: Çaprazlama ve mutasyon
+    kisa: "Çocuk"
+    metin: "Turnuvayla iki ebeveyn seçildi, uygunlukları {anneF:3} ve {babaF:3}. Çocuk ilk {kesim} sayıyı birinci ebeveynden, kalanını ikinciden aldı. Mutasyon bit çevirmez; seçilen gene normal dağılımdan küçük bir sayı ekler. Bu çocukta {degisen} gen değişti ve uygunluğu {uygunluk:3}."
+  nesil:
+    baslik: "Nesil {nesil}"
+    kisa: "Nesil {nesil}"
+    metin: "Nesil {nesil} en iyi bireyi sahnede: uygunluk {uygunluk:3}, dört girdiden {dogru} tanesi doğru. Her nesilde en iyi birey olduğu gibi kalır, bu yüzden en iyi uygunluk hiç düşmez."
+  cozdu:
+    baslik: Ağ XOR'u öğrendi
+    kisa: "Öğrendi"
+    metin: "Ağ dört girdinin hepsini ilk kez {cozdugu}. nesilde doğru sınıfladı. 100 nesil sonra uygunluk {uygunluk:3}. Hiç türev alınmadı; yalnızca seçim, çaprazlama ve mutasyon kullanıldı."
+  cozemedi:
+    baslik: Ağ XOR'u öğrenemedi
+    kisa: "Öğrenemedi"
+    metin: "100 nesil sonra uygunluk {uygunluk:3} ve dört girdiden {dogru} tanesi doğru. Nüfus iyi ama eksik bir çözümde toplandı ve oradan çıkamadı. Bu kadar küçük bir nüfusta bu sık olur; başka bir tohum dene."
+  kaybetti:
+    baslik: Ağ XOR'u öğrenip kaybetti
+    kisa: "Kaybetti"
+    metin: "Ağ {cozdugu}. nesilde dört girdinin hepsini doğru sınıflamıştı, ama 100. nesilde {dogru} tanesi doğru ve uygunluk {uygunluk:3}. Elitizm doğru sayısını değil uygunluğu korur: ortalama hatası daha küçük ama bir girdiyi 0,5 eşiğinin yanlış tarafında bırakan bir birey en iyi oldu. Başka bir tohum dene."
+  karsilastir:
+    baslik: Gradyan mı, evrim mi
+    kisa: "Karşılaştırma"
+    metin: "Geri yayılım her adımda her ağırlığın hangi yöne değişmesi gerektiğini hesaplar; evrim bunu bilmez ve deneme yanılmayla ilerler. Bu yüzden milyonlarca ağırlıklı ağlarda geri yayılım çok daha hızlıdır. Evrimin üstünlüğü türeve ihtiyaç duymamasıdır: türevi alınamayan modellerde ve ödülün bir oyunun sonunda geldiği pekiştirmeli öğrenmede kullanılır."
+hesap:
+  - "uygunluk = 1 − ortalama (ŷ − t)²"
+  - "h = σ(w · x + b), ŷ = σ(v · h + c)"
+  - "nüfus {nufus}, mutasyon oranı {oran}, sapma {sapma}"
+girdiler:
+  oran:
+    etiket: Mutasyon oranı
+    ipucu: 0 ile 0,5 arasında. Her genin mutasyona uğrama olasılığı.
+  sapma:
+    etiket: Mutasyon sapması
+    ipucu: 0,1 ile 2 arasında. Mutasyonda gene eklenen sayının standart sapması.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Başlangıç nüfusunu ve bütün rastgele seçimleri değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  mutasyonsuz: Mutasyon kapalı. Nüfus yalnızca başlangıçtaki sayıları karıştırabilir, yeni bir değer üretemez.
+  iri: Sapma büyük. Mutasyon iyi bir bireyi tek adımda bozabilir ve arama rastgele denemeye yaklaşır.
+etiketler:
+  x1: "x₁"
+  x2: "x₂"
+  h1: "h₁, b₁ = {b1}"
+  h2: "h₂, b₂ = {b2}"
+  y: "ŷ, c = {c}"
+  ciktilar: "ŷ = {y00:2}, {y01:2}, {y10:2}, {y11:2}; hedef 0, 1, 1, 0"
+cozumluSoru:
+  soru: Bir bireyin dört XOR girdisindeki çıktıları sırasıyla 0,1, 0,8, 0,9 ve 0,4; hedefler 0, 1, 1 ve 0. Uygunluğu kaç ve kaç girdiyi doğru sınıflıyor?
+  adimlar:
+    - Kare hatalar 0,01, 0,04, 0,01 ve 0,16.
+    - Ortalaması 0,22 / 4 = 0,055.
+    - Uygunluk 1 − 0,055 = 0,945.
+    - 0,5 eşiğine göre çıktılar 0, 1, 1 ve 0; dördü de hedefle aynı.
+  cevap: Uygunluk 0,945 ve dört girdinin hepsi doğru. Son çıktı 0,4 olduğu için hata büyük ama sınıf yine doğru.
+sorular:
+  - soru: Sayılardan oluşan bir kromozomda mutasyon nasıl yapılır?
+    secenekler:
+      - Gen ters çevrilir
+      - Gene küçük rastgele bir sayı eklenir
+      - Gen sıfırlanır
+    dogru: 1
+    aciklama: Ters çevirmek yalnızca bitlerde anlamlıdır. Sayılarda gen biraz kaydırılır.
+  - soru: Evrimle eğitimin geri yayılıma göre üstünlüğü nedir?
+    secenekler:
+      - Her zaman daha hızlıdır
+      - Türev gerektirmez
+      - Daha az ağırlık kullanır
+    dogru: 1
+    aciklama: Evrim yalnızca uygunluğa bakar. Türevi alınamayan bir model ya da ödül de evrimle eğitilebilir.
+  - soru: Elitizm en iyi uygunluğun düşmesini neden engeller?
+    secenekler:
+      - En iyi birey bir sonraki nesle olduğu gibi geçtiği için
+      - Mutasyonu kapattığı için
+      - Nüfusu büyüttüğü için
+    dogru: 0
+    aciklama: Çaprazlama ve mutasyon iyi bir bireyi bozabilir. Elitizm en iyisinin bir kopyasını dokunmadan saklar.
+kaynaklar:
+  - eser: "Montana ve Davis, Training feedforward neural networks using genetic algorithms, IJCAI, 1989"
+    baslik: "Neuroevolution"
+  - eser: "Such ve diğerleri, Deep Neuroevolution: Genetic Algorithms Are a Competitive Alternative for Training Deep Neural Networks for Reinforcement Learning, arXiv 1712.06567, 2017"
+    baslik: "Deep neuroevolution"
+---
