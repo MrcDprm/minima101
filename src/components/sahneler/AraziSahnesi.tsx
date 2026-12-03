@@ -1,6 +1,7 @@
 import type { SceneState } from '@root101/cekirdek';
 import { egimOku, gorunur, KATMAN_KAYMASI, kesitYolu, RENK, topMerkezi, xOf, yOf, type Olcek } from '@neuron101/cizim';
 import { useMemo } from 'react';
+import { etiketGenisligi } from './DuzlemSahnesi.tsx';
 
 // Konudan gelen, sayfaya gönderilebilen arazi tanımı: fonksiyonun kendisi değil, eşit aralıklı örnekleri.
 export interface AraziVerisi {
@@ -60,6 +61,8 @@ const sayiOf = (v: unknown, varsayilan = 0): number => (typeof v === 'number' ? 
 export const OK_KAYMASI = 34;
 // Bayrak etiketi direğin tepesinin üstünde, ortalanmış durur; yamaçtan geçen top ona değmez.
 export const ETIKET_YUKSEKLIGI = 60;
+// Bayrak etiketinin yazı boyu, sahne-etiketi sınıfıyla aynı.
+export const BAYRAK_ETIKETI_BOYU = 13;
 export const OK_YARIM = 32;
 
 const turev = (f: (w: number) => number, w: number) => (f(w + 1e-3) - f(w - 1e-3)) / 2e-3;
@@ -165,6 +168,21 @@ export function kameraX(topX: number | null, bayrakX: number): number {
   return Math.min(SAHNE.genislik - DAR_PENCERE.genislik, Math.max(0, odak - DAR_PENCERE.genislik / 2));
 }
 
+// Telefonda kameranın sol kenarı. Bayrak yoksa kamera topu ya da ilk işaretli noktayı ortalar.
+export function kameraOf(topX: number | null, isaretX: number | null, bayrakX: number, bayrakVar: boolean): number {
+  const odakX = topX ?? isaretX;
+  return bayrakVar ? kameraX(odakX, bayrakX) : kameraX(odakX, odakX ?? bayrakX);
+}
+
+// Bayrak etiketinin ortası. Etiket direğin üstüne ortalanır; direk görünen pencerenin kenarına yakınsa etiket
+// pencerenin içine kayar. Telefonda kamera arazinin bir bölümünü gösterir: direk pencerenin dışındaysa etiket
+// yazılmaz, null döner.
+export function bayrakEtiketiX(fx: number, metin: string, pencereX: number, pencereGenislik: number): number | null {
+  if (fx < pencereX || fx > pencereX + pencereGenislik) return null;
+  const yarim = etiketGenisligi(metin, BAYRAK_ETIKETI_BOYU) / 2;
+  return Math.min(pencereX + pencereGenislik - 4 - yarim, Math.max(pencereX + 4 + yarim, fx));
+}
+
 // Kayıp vadisinin kesiti: katmanlı toprak, dipte bayrak, top, teğet, geçilen adımların izi ve köşede kayıp grafiği.
 export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = false }: Props) {
   const o = useMemo(() => olcekOf(arazi), [arazi]);
@@ -188,9 +206,9 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
   const gy = (k: number) => g.y + g.yukseklik - 10 - (Math.min(Math.max(k, 0), ust) / ust) * (g.yukseklik - 32);
 
   const { fx, fy } = bayrakYeri(o, f, bayrakW);
-  // Bayrak yoksa kamera topu ya da ilk işaretli noktayı ortalar.
-  const odakX = merkez?.x ?? isaretler[0]?.x ?? null;
-  const kamera = bayrakVar ? kameraX(odakX, fx) : kameraX(odakX, odakX ?? fx);
+  const kamera = kameraOf(merkez?.x ?? null, isaretler[0]?.x ?? null, fx, bayrakVar);
+  const dipMetni = etiketler['dip'] ?? '';
+  const dipX = dipMetni ? (dar ? bayrakEtiketiX(fx, dipMetni, kamera, DAR_PENCERE.genislik) : bayrakEtiketiX(fx, dipMetni, 0, SAHNE.genislik)) : null;
   const gorunum = dar
     ? `${kamera.toFixed(1)} ${DAR_PENCERE.y} ${DAR_PENCERE.genislik} ${DAR_PENCERE.yukseklik}`
     : `0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`;
@@ -225,9 +243,9 @@ export default function AraziSahnesi({ arazi, frame, baslik, etiketler, dar = fa
         strokeWidth={1.5}
         strokeLinejoin="round"
       />
-      {etiketler['dip'] && (
-        <text x={fx} y={fy - ETIKET_YUKSEKLIGI} textAnchor="middle" className="sahne-etiketi">
-          {etiketler['dip']}
+      {dipX !== null && (
+        <text x={dipX} y={fy - ETIKET_YUKSEKLIGI} textAnchor="middle" className="sahne-etiketi">
+          {dipMetni}
         </text>
       )}
         </g>
