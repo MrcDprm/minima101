@@ -1,0 +1,106 @@
+---
+baslik: Yapay arı kolonisi algoritması nedir, nasıl çalışır
+terim: Artificial bee colony
+karsilik: Yapay arı kolonisi
+tanim: Besin kaynaklarını işçi, gözcü ve kaşif arıların paylaştığı bir arama yöntemi; işçiler kaynaklarını yakından iyileştirir, gözcüler iyi kaynaklara yönelir, kaşifler gelişmeyen kaynakları bırakıp yenisini arar.
+zorluk: orta
+sure: 9
+adimlar:
+  kaynaklar:
+    baslik: Besin kaynakları
+    kisa: "Kaynaklar"
+    metin: "Harita bir yüzeyi yukarıdan gösteriyor: koyu tonlar daha yüksek. Yüzeye rastgele 10 besin kaynağı kondu. Bir kaynağın kalitesi bulunduğu yerin yüksekliği. Üçgen en yüksek noktayı gösteriyor; koloni onun yerini bilmiyor."
+  isci:
+    baslik: İşçi arı kaynağını iyileştirir
+    kisa: "İşçi"
+    metin: "Her kaynağın bir işçi arısı var. Arı kaynağın yakınında yeni bir nokta dener: rastgele bir ekseni, başka bir kaynağa olan farkın rastgele bir katı kadar kaydırır. Kalın çizgili kaynağın yüksekliği {fKaynak:3}, mavi adayınki {fAday:3}. Aday daha yüksek olduğu için kaynak oraya taşınır. İlk turda {kabulSayisi} işçinin adayı kabul edildi; reddedilenlerin deneme sayacı 1 arttı."
+  ret:
+    baslik: İşçi arının adayı reddedildi
+    kisa: "İşçi"
+    metin: "Her kaynağın bir işçi arısı var. Arı kaynağın yakınında yeni bir nokta dener: rastgele bir ekseni, başka bir kaynağa olan farkın rastgele bir katı kadar kaydırır. Kalın çizgili kaynağın yüksekliği {fKaynak:3}, mavi adayınki {fAday:3}. Aday daha alçak olduğu için kaynak yerinde kalır ve deneme sayacı 1 artar. İlk turda hiçbir işçinin adayı kabul edilmedi."
+  gozcu:
+    baslik: Gözcüler iyi kaynaklara gider
+    kisa: "Gözcü"
+    metin: "Gözcü arılar kovanda bekler ve işçilerin dansına bakarak kaynak seçer. Bir kaynağın seçilme olasılığı yüksekliğinin bütün kaynakların toplam yüksekliğine oranı. Kalın çizgili kaynak {pEnBuyuk:2} olasılıkla en çok seçilen, en alçak kaynağın olasılığı {pEnKucuk:2}. Gözcü de seçtiği kaynak için bir aday dener; iyi kaynaklar böylece daha sık yoklanır."
+  kasif:
+    baslik: Kaşif arı yeni kaynak bulur
+    kisa: "Kaşif"
+    metin: "{kasifTur}. turda bir kaynağın deneme sayacı {limit} sınırını aştı: kaynak uzun süredir gelişmiyordu. İşçisi onu bıraktı, kaşif oldu ve haritada rastgele yeni bir kaynak buldu. Eski kaynağın yüksekliği {fEski:3}, yenisininki {fYeni:3}. Kaşifler koloninin takıldığı tepelerden çıkmasını sağlar."
+  tur:
+    baslik: "{tur}. tur"
+    kisa: "Tur {tur}"
+    metin: "Her tur işçi, gözcü ve kaşif evrelerinden oluşur. Şimdiye kadar bulunan en iyi kaynak {enIyiDeger:3}; kırmızı halka orada. Bu tura kadar {kasifSayisi} kaynak terk edildi."
+  zirve:
+    baslik: Koloni en yüksek noktayı buldu
+    kisa: "Zirve"
+    metin: "En iyi kaynak {enIyiDeger:3}; en yüksek noktanın yüksekliği 1 ve en iyi kaynak onun yakınında. Koloni oraya ilk kez {bulundugu}. turda vardı. 40 turda {kasifSayisi} kaynak terk edildi ve yerlerine rastgele kaynaklar geldi."
+  bastan:
+    baslik: Bir kaynak zirvenin yakınında başladı
+    kisa: "Baştan"
+    metin: "Rastgele dağılımda bir kaynak daha başlangıçta en yüksek noktanın yakınına düştü. En iyi kaynak {enIyiDeger:3}, en yüksek noktanın yüksekliği 1. Koloninin zirveyi nasıl aradığını görmek için başka bir tohum dene."
+  yaklasti:
+    baslik: Koloni en yüksek tepenin yamacında kaldı
+    kisa: "Yamaç"
+    metin: "40 tur sonunda en iyi kaynak {enIyiDeger:3}. Bu kaynak en yüksek tepenin yamacında; oradan yokuş yukarı çıkılınca en yüksek noktaya varılır, ama 40 turda hiçbir kaynak zirvenin yakınına gelmedi. 40 turda {kasifSayisi} kaynak terk edildi. Başka bir tohum dene."
+  takildi:
+    baslik: Koloni bir yerel tepede kaldı
+    kisa: "Yerel tepe"
+    metin: "40 tur sonunda en iyi kaynak {enIyiDeger:3}. Bu kaynak en yüksek tepede değil, daha alçak bir tepede; oradan yokuş yukarı çıkılınca en yüksek noktaya değil, bu tepenin üstüne varılır. 40 turda {kasifSayisi} kaynak terk edildi. Başka bir tohum dene."
+hesap:
+  - "aday: v_j = x_j + φ (x_j − k_j), φ −1 ile 1 arası"
+  - "gözcünün seçme olasılığı: p_i = f_i / Σ f"
+  - "{kaynak} kaynak, deneme sınırı {limit}"
+girdiler:
+  yuzey:
+    etiket: Yüzey
+    ipucu: 1 tek tepe, 2 iki tepe, 3 çok tepe. İki tepeli yüzeyde alçak tepe geniş ve merkeze yakın, yüksek tepe dar ve köşede.
+  limit:
+    etiket: Deneme sınırı
+    ipucu: 0 ile 50 arasında. Bir kaynak bu kadar denemeden fazla gelişmezse terk edilir.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Başlangıç kaynaklarını ve bütün rastgele sayıları değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  sabirsiz: Deneme sınırı çok küçük. Kaynaklar birkaç başarısız denemede terk edilir; koloni iyi bir kaynağı geliştirmeden bırakır ve arama rastgele denemeye yaklaşır.
+  inatci: Deneme sınırı çok büyük. Kaşif neredeyse hiç çıkmaz; takılan bir kaynak bırakılmaz ve koloni yeni yerlere bakmaz.
+etiketler:
+  yukseklik: Yükseklik
+  grafik: En iyi kaynak
+  tur: "Tur {tur}"
+  enIyi: "En iyi: {enIyiDeger:3}"
+cozumluSoru:
+  soru: Üç kaynağın yüksekliği 0,2, 0,3 ve 0,5. Bir gözcünün her kaynağı seçme olasılığı kaç? Gözcünün rastgele sayısı 0,45 ise hangi kaynağı seçer?
+  adimlar:
+    - Toplam yükseklik 0,2 + 0,3 + 0,5 = 1.
+    - Olasılıklar 0,2, 0,3 ve 0,5.
+    - Birikimli olasılıklar 0,2, 0,5 ve 1.
+    - 0,45 ilk kez ikinci birikimli değerin altında kalıyor.
+  cevap: Olasılıklar 0,2, 0,3 ve 0,5; gözcü ikinci kaynağı seçer. Bu, seçim yöntemleri konusundaki rulet çarkıdır.
+sorular:
+  - soru: Kaşif arı ne zaman çıkar?
+    secenekler:
+      - Her turda bir kez
+      - Bir kaynağın deneme sayacı sınırı aşınca
+      - En iyi kaynak bulununca
+    dogru: 1
+    aciklama: Bir kaynak sınırdan fazla denemede gelişmezse işçisi onu bırakır ve rastgele yeni bir kaynak arar.
+  - soru: Gözcüler kaynakları neye göre seçer?
+    secenekler:
+      - Kaynağın kovana uzaklığına göre
+      - Yüksekliğiyle orantılı olasılıkla
+      - Hepsini sırayla
+    dogru: 1
+    aciklama: Seçim rulet çarkıyla yapılır. Yüksek kaynaklar daha sık seçilir ama alçak kaynakların da şansı vardır.
+  - soru: Deneme sınırı çok küçük olursa ne olur?
+    secenekler:
+      - Koloni iyi kaynakları da çabuk bırakır ve arama rastgele denemeye yaklaşır
+      - Hiç kaşif çıkmaz
+      - Kaynaklar hiç değişmez
+    dogru: 0
+    aciklama: Küçük sınır keşfi artırır ama iyi bir kaynağın çevresini yeterince yoklamadan bırakır.
+kaynaklar:
+  - eser: "Karaboğa, An idea based on honey bee swarm for numerical optimization, Erciyes Üniversitesi teknik rapor TR06, 2005"
+    baslik: "Artificial bee colony"
+  - eser: "Karaboğa ve Baştürk, A powerful and efficient algorithm for numerical function optimization: artificial bee colony algorithm, Journal of Global Optimization 39, 2007"
+    baslik: "ABC"
+---
