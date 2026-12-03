@@ -1,27 +1,16 @@
-import { findOverlaps, rectPolygon, resolveStates, type Shape } from '@root101/cekirdek';
+import { resolveStates } from '@root101/cekirdek';
 import { icinde } from '@neuron101/cizim';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
-import { duzlemYerlesimi, etiketGenisligi, olcekOf, PENCERE, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
+import { duzlemYerlesimi, EKSEN_ADI_BOYU, GORUNUR, halkaOf, NOKTA_R, olcekOf } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { YAZILMIS } from '@/lib/katalog';
 import { uydur, varsayilanGirdi } from '@/lib/konu';
-import { konuMetniSemasi } from '@/lib/metin-semasi';
-
-function kutu(e: Etiket) {
-  const genislik = etiketGenisligi(e.metin, e.boy);
-  const x = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - genislik : e.x - genislik / 2;
-  return { x, y: e.y - e.boy, width: genislik, height: e.boy * 1.3 };
-}
-
-const icerde = (r: { x: number; y: number; width: number; height: number }, p: { x: number; y: number; genislik: number; yukseklik: number }) =>
-  r.x >= p.x && r.y >= p.y && r.x + r.width <= p.x + p.genislik && r.y + r.height <= p.y + p.yukseklik;
+import { daire, etiketSorunlari, okBasi, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
+import { dilMetinleri } from './etiket-metinleri';
 
 const duzlemKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'duzlem' ? [{ ...y, tanim: y.konu.sahne.duzlem }] : []));
+const DURUMLAR = (['tr', 'en'] as const).flatMap((dil) => [false, true].map((dar) => [dil, dar] as const));
 
 describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, { konu, klasor, tanim }) => {
-  const ham = readFileSync(new URL(`../icerik/${klasor}/tr.mdx`, import.meta.url), 'utf8');
-  const metin = konuMetniSemasi.parse(parse(/^---\r?\n([\s\S]*?)\r?\n---/.exec(ham)?.[1] ?? ''));
   const o = olcekOf(tanim);
 
   // Varsayılan girdi ve her girdinin uçları ile ara değerleri.
@@ -41,16 +30,23 @@ describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, 
     }
   }
 
-  it.each([false, true])('etiketler birbirine binmez ve sahnede kalır, çizilen her şey düzlemde; telefon boyunda: %s', (dar) => {
+  it.each(DURUMLAR)('etiketler hiçbir şeye binmez ve sahnede kalır, çizilen her şey düzlemde; dil %s, telefon boyunda: %s', (dil, dar) => {
+    const metinler = dilMetinleri(klasor, dil);
     for (const girdi of girdiler) {
-      const durumlar = resolveStates(konu.uret(girdi).timeline);
-      durumlar.forEach((d, i) => {
+      resolveStates(konu.uret(girdi).timeline).forEach((d, i) => {
         const yer = `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`;
         const degerler = { ...d['deger'], ...d['hesap'] };
-        const y = duzlemYerlesimi(tanim, d, metin.etiketler, degerler, 'tr', dar);
-        const sekiller: Shape[] = y.etiketler.map((e) => ({ id: e.id, parts: [rectPolygon(kutu(e))] }));
-        expect(findOverlaps(sekiller), yer).toEqual([]);
-        for (const e of y.etiketler) expect(icerde(kutu(e), PENCERE), `${yer}: ${e.id} ${e.metin}`).toBe(true);
+        const tutamaclar = tutamaclarOf(konu, girdi, d);
+        const y = duzlemYerlesimi(tanim, d, metinler, degerler, dil, dar, tutamaclar);
+        const cizimler: Cizim[] = [
+          ...[y.eksenAdlari.x, y.eksenAdlari.y].flatMap((a) => (a ? [yaziCizimi({ ...a, id: `eksen ${a.metin}`, boy: EKSEN_ADI_BOYU })] : [])),
+          ...y.noktalar.filter((n) => n.opak >= GORUNUR).map((n) => ({ id: n.id, parca: daire(n.x, n.y, NOKTA_R + 0.75) })),
+          ...y.oklar
+            .filter((a) => a.opak >= GORUNUR && Math.hypot(a.x1 - a.x0, a.y1 - a.y0) > 2)
+            .map((a) => ({ id: `${a.id} başı`, parca: okBasi(a.x0, a.y0, a.x1, a.y1) })),
+        ];
+        const capalar = new Map([...y.noktalar.map((n) => [n.id, n] as const), ...y.oklar.map((a) => [a.id, { x: a.x1, y: a.y1 }] as const)]);
+        expect(etiketSorunlari(y.etiketler, cizimler, capalar, halkaOf(dar), tutamaclar), yer).toEqual([]);
         for (const [id, v] of Object.entries(d)) {
           if (!/^(ok|nokta|kesik)-/.test(id)) continue;
           const x = v['x'];

@@ -1,3 +1,4 @@
+import type { SceneState } from '@root101/cekirdek';
 import { px, py, birim, topMerkezi, wOf, xOf, yOf } from '@neuron101/cizim';
 import { fonksiyonOf, olcekOf as araziOlcegi, SAHNE as ARAZI_SAHNESI, TOP_YARICAP } from '@/components/sahneler/AraziSahnesi.tsx';
 import { SAHNE as AGAC_SAHNESI } from '@/components/sahneler/AgacSahnesi.tsx';
@@ -9,7 +10,7 @@ import { SAHNE as PIKSEL_SAHNESI } from '@/components/sahneler/PikselSahnesi.tsx
 import { SAHNE as TEZGAH_SAHNESI } from '@/components/sahneler/TezgahSahnesi.tsx';
 import { geriX, geriY, olcekOf as veriOlcegi, SAHNE as VERI_SAHNESI, vx, vy } from '@/components/sahneler/VeriSahnesi.tsx';
 import { geriHx, geriHy, hx, hy, SAHNE as YUZEY_SAHNESI } from '@/components/sahneler/YuzeySahnesi.tsx';
-import type { AletYeri } from './konu.ts';
+import type { Alet, AletYeri } from './konu.ts';
 import type { SahneVerisi } from './sahne.ts';
 
 // Sahne birimi ile sahne pikseli arasındaki çeviri. Tutamaçlar sahnenin üstündeki aynı boyutlu bir katmanda
@@ -66,4 +67,30 @@ export function donusumOf(sahne: SahneVerisi): Donusum | null {
     return { ...piksel[sahne.tur], ileri: ayni, capa: ayni, geri: (x, y) => ({ x, y }) };
   }
   return null;
+}
+
+// Bir tutamacın o karedeki yeri, sahne pikselinde.
+export interface TutamacYeri {
+  readonly x: number;
+  readonly y: number;
+  // Sürüklemenin çapası; çoğu parçada çizildiği yerle aynıdır.
+  readonly cx: number;
+  readonly cy: number;
+  // Kutu biçimli tutamacın boyu, sahne pikselinde; yoksa tutamaç halkadır.
+  readonly genislik?: number;
+  readonly yukseklik?: number;
+}
+
+// Parçanın tutamacının yeri; parça o karede çizili değilse null. Oynatıcı tutamacı buraya çizer, sahne de
+// etiketlerini bu tutamaçların dışına yazar.
+export function tutamacYeri(a: Alet, donusum: Donusum, girdi: Readonly<Record<string, number>>, frame: SceneState): TutamacYeri | null {
+  const yer = a.yer(girdi, frame);
+  if (!yer) return null;
+  const p = donusum.ileri(yer);
+  const c = donusum.capa(yer);
+  if (![p.x, p.y, c.x, c.y].every(Number.isFinite)) return null;
+  if (yer.genislik === undefined || yer.yukseklik === undefined) return { x: p.x, y: p.y, cx: c.x, cy: c.y };
+  // Kutunun boyu sahne biriminden piksele: köşesinin yeri ile merkezinin farkı.
+  const k = donusum.ileri({ x: yer.x + yer.genislik / 2, y: (yer.y ?? 0) + yer.yukseklik / 2 });
+  return { x: p.x, y: p.y, cx: c.x, cy: c.y, genislik: Math.abs(k.x - p.x) * 2, yukseklik: Math.abs(k.y - p.y) * 2 };
 }

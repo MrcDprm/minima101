@@ -1,7 +1,9 @@
-import type { SceneState, Value } from '@root101/cekirdek';
-import { etiketYeri, icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type DuzlemOlcek } from '@neuron101/cizim';
+import type { Rect, SceneState, Value } from '@root101/cekirdek';
+import { icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type DuzlemOlcek } from '@neuron101/cizim';
 import { doldur } from '@/lib/bicim.ts';
+import type { TutamacYeri } from '@/lib/donusum.ts';
 import type { DuzlemTanimi } from '@/lib/konu.ts';
+import { HALKA } from '../oynatici/Tutamaclar.tsx';
 
 // Sahne masadaki sahne alanının oranındadır; düzlem sahnenin neredeyse tamamını kaplar.
 export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
@@ -13,6 +15,9 @@ export const PENCERE = { x: 0, y: 0, genislik: SAHNE.genislik, yukseklik: SAHNE.
 // Telefonda sahne küçüldüğü için etiketler büyük yazılır ki okunur boyda kalsın.
 export const ETIKET_BOYU = 15;
 export const ETIKET_BOYU_DAR = 21;
+// Eksen adlarının yazı boyu, sahne-etiketi sınıfıyla aynı.
+export const EKSEN_ADI_BOYU = 13;
+export const NOKTA_R = 5.5;
 
 const RENKLER: Readonly<Record<string, string>> = {
   murekkep: RENK.murekkep,
@@ -27,6 +32,16 @@ export const olcekOf = (d: DuzlemTanimi): DuzlemOlcek => ({ ...d, alan: BOLGE.du
 const sayi = (v: Value | undefined, varsayilan = 0): number => (typeof v === 'number' ? v : varsayilan);
 const yazi = (v: Value | undefined): string => (typeof v === 'string' ? v : '');
 
+// Etiketin bağlı olduğu yer: bir nokta, okun ucu ya da bir doğrunun üstünde bir yer. Etiket bu yere r'den çok
+// yaklaşmaz, böylece noktayı ve çevresindeki tutamaç halkasını örtmez. yon, etiketin tercih ettiği taraf; sahnede
+// y aşağı doğru artar, sağ üst [1, -1].
+export interface Capa {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+  readonly yon: readonly [number, number];
+}
+
 export interface Etiket {
   readonly id: string;
   readonly metin: string;
@@ -34,59 +49,238 @@ export interface Etiket {
   readonly y: number;
   readonly hiza: 'start' | 'middle' | 'end';
   readonly boy: number;
+  // Tercih sırasıyla çapalar. Bir nokta ya da okun ucu tek çapadır; doğru ve parça etiketleri boylarınca kayabilir.
+  readonly capalar?: readonly Capa[];
+}
+
+// Etiketin kaçındığı şey: eksen adı, çentik sayısı, nokta. Yumuşak engel bir tutamaç halkasıdır; etiket önce
+// halkaların dışında yer arar, hiç yer yoksa halkaya değebilir ama noktanın kendisine binmez.
+export interface Engel {
+  readonly kutu: Rect;
+  readonly yumusak?: boolean;
 }
 
 // Etiket genişliğinin tahmini: italik etiket için karakter başına 0,62 em, bilerek geniş.
 export const etiketGenisligi = (metin: string, boy = ETIKET_BOYU): number => metin.length * boy * 0.62;
 
-// Etiket telefon penceresinden taşacaksa öteki tarafa döner ve okun ucunun biraz altına iner.
+// Sabit bir yazının kutusu; eksen adı gibi yazılar etiketlerle aynı ölçüyle engel olur.
+export function yaziKutusu(metin: string, x: number, y: number, hiza: Etiket['hiza'], boy: number): Rect {
+  const genislik = etiketGenisligi(metin, boy);
+  return { x: hiza === 'start' ? x : hiza === 'end' ? x - genislik : x - genislik / 2, y: y - boy, width: genislik, height: boy * 1.3 };
+}
+
+// Bir noktanın çevresindeki kare kutu.
+export const noktaKutusu = (x: number, y: number, r: number): Rect => ({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
+
+// Tutamaç halkasının yarıçapı ve etiketin halkadan uzaklığı: halka çizgisi ve biraz boşluk.
+export const halkaOf = (dar: boolean) => (dar ? HALKA.dar : HALKA.genis);
+export const capaUzakligi = (dar: boolean) => halkaOf(dar) + 3;
+
+// Bundan soluk bir parça henüz belirmemiş ya da kaybolmakta olan parçadır; etiketlere engel sayılmaz.
+export const GORUNUR = 0.15;
+
+// Görünen bir nokta ya da okun ucu: çizilen işareti etiketlerin kesin engeli, çevresindeki tutamaç halkası
+// yumuşak engeli.
+export const noktaEngelleri = (x: number, y: number, isaret: Rect, dar: boolean): Engel[] => [
+  { kutu: isaret },
+  { kutu: noktaKutusu(x, y, halkaOf(dar) + 1), yumusak: true },
+];
+
+// Sahnenin üstündeki tutamaçlar da yumuşak engeldir: halkanın ya da kutunun kapladığı yer. Bir doğrunun ya da
+// bir bölgenin tutamacı hiçbir noktada durmayabilir; etiket onun halkasına da binmez.
+export const tutamacEngelleri = (tutamaclar: readonly TutamacYeri[], dar: boolean): Engel[] =>
+  tutamaclar.map((t) => ({
+    kutu:
+      t.genislik !== undefined && t.yukseklik !== undefined
+        ? { x: t.x - t.genislik / 2, y: t.y - t.yukseklik / 2, width: t.genislik, height: t.yukseklik }
+        : noktaKutusu(t.x, t.y, halkaOf(dar) + 1),
+    yumusak: true,
+  }));
+
+// Yazıyı pencerenin içine alır. Ortalanmış yazı yalnızca yana kayar, böylece altındaki ya da üstündeki şeyin
+// hizasında kalır; üst ya da alt kenardan taşan yazı içeri çekilir.
+function pencereyeAl(e: Etiket): Etiket {
+  let x = e.x;
+  if (e.hiza === 'middle') {
+    const yarim = etiketGenisligi(e.metin, e.boy) / 2;
+    x = Math.min(PENCERE.x + PENCERE.genislik - 4 - yarim, Math.max(PENCERE.x + 4 + yarim, x));
+  }
+  const y = Math.min(PENCERE.y + PENCERE.yukseklik - 3 - e.boy * 0.3, Math.max(PENCERE.y + 3 + e.boy, e.y));
+  return x === e.x && y === e.y ? e : { ...e, x, y };
+}
+
+// Etiket pencereden yana taşacaksa öteki tarafa döner ve biraz aşağı iner. Bir noktaya, okun ucuna ya da bir
+// doğruya bağlı etiket bunu kullanmaz; çapasının çevresindeki yerlerden pencereye sığanı seçer.
 export function sigdir(e: Etiket): Etiket {
+  if (e.hiza === 'middle') return pencereyeAl(e);
   const g = etiketGenisligi(e.metin, e.boy);
-  const sol = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - g : e.x - g / 2;
-  const sag = sol + g;
+  const sol = e.hiza === 'start' ? e.x : e.x - g;
   const pencereSag = PENCERE.x + PENCERE.genislik - 4;
   const pencereSol = PENCERE.x + 4;
-  let sonuc = e;
-  if (e.hiza === 'middle') {
-    // Ortalanmış yazı yalnızca yana kayar, böylece altındaki ya da üstündeki şeyin hizasında kalır.
-    if (sag > pencereSag) sonuc = { ...e, x: e.x - (sag - pencereSag) };
-    else if (sol < pencereSol) sonuc = { ...e, x: e.x + (pencereSol - sol) };
-  } else if (sag > pencereSag) sonuc = { ...e, hiza: 'end', x: Math.min(e.x, pencereSag), y: e.y + 20 };
-  else if (sol < pencereSol) sonuc = { ...e, hiza: 'start', x: Math.max(e.x, pencereSol), y: e.y + 20 };
-  // Dikeyde de pencerenin içinde kalsın: alt kenarı geçen yukarı, üst kenarı geçen aşağı çekilir.
-  const alt = PENCERE.y + PENCERE.yukseklik - 3 - e.boy * 0.3;
-  const ust = PENCERE.y + 3 + e.boy;
-  if (sonuc.y > alt) sonuc = { ...sonuc, y: alt };
-  if (sonuc.y < ust) sonuc = { ...sonuc, y: ust };
-  return sonuc;
+  if (sol + g > pencereSag) return pencereyeAl({ ...e, hiza: 'end', x: Math.min(e.x, pencereSag), y: e.y + 20 });
+  if (sol < pencereSol) return pencereyeAl({ ...e, hiza: 'start', x: Math.max(e.x, pencereSol), y: e.y + 20 });
+  return pencereyeAl(e);
 }
 
 // Etiketin kapladığı kutu; çakışma testi de aynı ölçüyü kullanır.
-export function etiketKutusu(e: Etiket) {
-  const genislik = etiketGenisligi(e.metin, e.boy);
-  const x = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - genislik : e.x - genislik / 2;
-  return { x, y: e.y - e.boy, width: genislik, height: e.boy * 1.3 };
+export function etiketKutusu(e: Etiket): Rect {
+  return yaziKutusu(e.metin, e.x, e.y, e.hiza, e.boy);
 }
 
-const biniyor = (a: Etiket, b: Etiket) => {
-  const [p, q] = [etiketKutusu(a), etiketKutusu(b)];
-  return p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
-};
+// İki kutunun ortak alanı; değmeyen kutularda 0.
+const ortakAlan = (p: Rect, q: Rect) =>
+  Math.max(0, Math.min(p.x + p.width, q.x + q.width) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.height, q.y + q.height) - Math.max(p.y, q.y));
+
+// Kutunun bir noktaya en yakın yerinin uzaklığı; nokta kutunun içindeyse 0.
+function kutuUzakligi(k: Rect, x: number, y: number): number {
+  return Math.hypot(Math.max(k.x - x, 0, x - k.x - k.width), Math.max(k.y - y, 0, y - k.y - k.height));
+}
+
+// Etiketin pencerenin içinde, kenarlardan biraz içeride durduğu; sigdir de aynı payları bırakır.
+const pencerede = (k: Rect) =>
+  k.x >= PENCERE.x + 4 - 1e-6 &&
+  k.x + k.width <= PENCERE.x + PENCERE.genislik - 4 + 1e-6 &&
+  k.y >= PENCERE.y + 3 - 1e-6 &&
+  k.y + k.height <= PENCERE.y + PENCERE.yukseklik - 3 + 1e-6;
+
+// Çapanın çevresindeki sekiz yer: sağ üst, sağ, sağ alt, alt, sol alt, sol, sol üst, üst.
+const YONLER: readonly (readonly [number, number])[] = [
+  [1, -1],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+  [-1, 1],
+  [-1, 0],
+  [-1, -1],
+  [0, -1],
+];
+
+// Çapanın bir yanındaki yer; ek, çapadan fazladan uzaklık. Yandaki yerlerde kutu çapadan yatayda r kadar
+// uzaktır; üstte ve altta ortalanır, dikeyde r kadar uzaktır. Kutunun üstü taban çizgisinden bir boy yukarıda,
+// altı 0,3 boy aşağıdadır. Yer pencereden taşıyorsa içeri kayar; kayınca çapaya fazla yaklaşırsa ayir onu atlar.
+function capaYeri(e: Etiket, c: Capa, [dx, dy]: readonly [number, number], ek: number): Etiket {
+  const d = c.r + ek;
+  const b = e.boy;
+  if (dx === 0) return pencereyeAl({ ...e, hiza: 'middle', x: c.x, y: dy < 0 ? c.y - d - b * 0.3 : c.y + d + b });
+  const y = dy < 0 ? c.y - 4 - ek - b * 0.3 : dy > 0 ? c.y + 4 + ek + b : c.y + b * 0.35;
+  return pencereyeAl({ ...e, hiza: dx > 0 ? 'start' : 'end', x: c.x + dx * d, y });
+}
+
+// Sekiz yön, verilen yöne en yakın olandan başlayarak.
+function yonSirasi([ux, uy]: readonly [number, number]): (readonly [number, number])[] {
+  const n = Math.hypot(ux, uy) || 1;
+  const benzerlik = ([dx, dy]: readonly [number, number]) => (dx * ux + dy * uy) / (n * Math.hypot(dx, dy));
+  return [...YONLER].sort((p, q) => benzerlik(q) - benzerlik(p));
+}
+
+interface Aday {
+  readonly etiket: Etiket;
+  readonly capa?: Capa;
+}
+
+// Bir etiketin denenecek yerleri, tercih sırasıyla. Çapası olan etiket tercih ettiği yönü bütün çapalarında dener,
+// sonra bir sonraki yönü; en son aynı yerleri biraz daha uzakta. Böylece bir doğrunun etiketi yön değiştirmeden
+// önce doğru boyunca kayar. Çapası olmayan etiket, örneğin bir bölgenin adı, önce olduğu yerde, sonra yukarı ya da
+// aşağı, en son yana kayar.
+function adaylar(e: Etiket): Aday[] {
+  const capalar = e.capalar ?? [];
+  if (capalar.length === 0) {
+    const s = e.boy * 1.35;
+    const kaymalar = [[0, 0], [0, -s], [0, s], [0, -2 * s], [0, 2 * s], [-3 * e.boy, 0], [3 * e.boy, 0], [0, -3 * s], [0, 3 * s]] as const;
+    return kaymalar.map(([dx, dy]) => ({ etiket: sigdir({ ...e, x: e.x + dx, y: e.y + dy }) }));
+  }
+  const siralar = capalar.map((c) => yonSirasi(c.yon));
+  return [0, e.boy * 1.2, e.boy * 2.4].flatMap((ek) =>
+    YONLER.flatMap((_, k) => capalar.map((c, i) => ({ etiket: capaYeri(e, c, siralar[i]![k]!, ek), capa: c }))),
+  );
+}
+
+// Çapalı etiketin yedek yerleri: çapanın çevresinde yarım boy aralıklı bir ızgara, etiket ortalanmış. Yerler
+// çapaya yakınlığına göre sıralanır; yaklaşık aynı uzaklıktakilerden tercih edilen yöne yakın olan önce gelir.
+// Çapadan dört boydan uzak yer denenmez ki etiket ait olduğu şeyden kopmasın.
+function izgara(e: Etiket): Aday[] {
+  const adim = e.boy / 2;
+  const yari = { x: etiketGenisligi(e.metin, e.boy) / 2, y: e.boy * 0.65 };
+  const yerler: { aday: Aday; uzaklik: number; benzerlik: number }[] = [];
+  for (const c of e.capalar ?? []) {
+    const enUzak = c.r + 4 * e.boy;
+    const n = Math.hypot(c.yon[0], c.yon[1]) || 1;
+    const [nx, ny] = [Math.ceil((yari.x + enUzak) / adim), Math.ceil((yari.y + enUzak) / adim)];
+    for (let i = -nx; i <= nx; i++) {
+      for (let j = -ny; j <= ny; j++) {
+        // Kutunun ortası çapadan i adım sağda, j adım aşağıda; taban çizgisi ortanın 0,35 boy altındadır.
+        const etiket: Etiket = { ...e, hiza: 'middle', x: c.x + i * adim, y: c.y + j * adim + e.boy * 0.35 };
+        const uzaklik = kutuUzakligi(etiketKutusu(etiket), c.x, c.y);
+        if (uzaklik > enUzak) continue;
+        const benzerlik = (i * c.yon[0] + j * c.yon[1]) / (n * (Math.hypot(i, j) || 1));
+        // Uzaklık yarım boy biriminde yuvarlanır; böylece yakın uzaklıklarda yön belirleyici olur.
+        yerler.push({ aday: { etiket, capa: c }, uzaklik: Math.round(uzaklik / adim), benzerlik });
+      }
+    }
+  }
+  return yerler.sort((p, q) => p.uzaklik - q.uzaklik || q.benzerlik - p.benzerlik).map((y) => y.aday);
+}
+
+// Bir yerin bedeli: etiketin başka etiketlere, kesin engellere ve tutamaç halkalarına binen alanı. Önce gelen
+// ağır basar; bir etikete az binmek, bir noktaya çok binmekten pahalıdır.
+type Bedel = [number, number, number];
+const dahaAz = (p: Bedel, q: Bedel) => (p[0] !== q[0] ? p[0] < q[0] : p[1] !== q[1] ? p[1] < q[1] : p[2] < q[2]);
+const bos = (b: Bedel) => b[0] + b[1] + b[2] === 0;
+
+// Listedeki yerlerden pencereye sığan, çapasına fazla yaklaşmayan ve bedeli en az olanı. Bedeli sıfır olan ilk
+// yer hemen seçilir.
+function enIyiYer(liste: readonly Aday[], yerlesen: readonly Etiket[], engeller: readonly Engel[]) {
+  let secilen: Etiket | undefined;
+  let enAz: Bedel = [Infinity, Infinity, Infinity];
+  for (const { etiket: a, capa } of liste) {
+    const k = etiketKutusu(a);
+    if (!pencerede(k) || (capa && kutuUzakligi(k, capa.x, capa.y) < capa.r - 0.5)) continue;
+    const bedel: Bedel = [0, 0, 0];
+    for (const b of yerlesen) bedel[0] += ortakAlan(k, etiketKutusu(b));
+    for (const g of engeller) bedel[g.yumusak ? 2 : 1] += ortakAlan(k, g.kutu);
+    if (dahaAz(bedel, enAz)) {
+      enAz = bedel;
+      secilen = a;
+      if (bos(bedel)) break;
+    }
+  }
+  return { secilen, enAz };
+}
 
 // Kullanıcı parçaları istediği yere sürükleyebildiği için iki etiket aynı yere düşebilir, örneğin aynı yöne
-// bakan iki okun ucunda. Sonra gelen etiket, öncekilere binmeyen en yakın yere, önce yukarı ya da aşağı,
-// sonra yana kayar; pencerenin içinde kalır.
-export function ayir(etiketler: readonly Etiket[]): Etiket[] {
+// bakan iki okun ucunda. Her etiket sırayla, pencereye sığan, çapasına fazla yaklaşmayan ve öncekilere ve engellere
+// binmeyen ilk yerine yazılır. Çapalı bir etiketin sekiz yerinin hepsi doluysa ızgaradaki en yakın boş yere
+// yazılır. Hiç boş yer yoksa bedeli en az olan yer seçilir. Çakışma testleri hiçbir girdide binen kalmadığını
+// denetler.
+export function ayir(etiketler: readonly Etiket[], engeller: readonly Engel[] = []): Etiket[] {
   const yerlesen: Etiket[] = [];
   for (const e of etiketler) {
-    const s = e.boy * 1.35;
-    const adaylar = [[0, 0], [0, -s], [0, s], [0, -2 * s], [0, 2 * s], [-3 * e.boy, 0], [3 * e.boy, 0], [0, -3 * s], [0, 3 * s]] as const;
-    const bos = adaylar
-      .map(([dx, dy]) => sigdir({ ...e, x: e.x + dx, y: e.y + dy }))
-      .find((a) => !yerlesen.some((b) => biniyor(a, b)));
-    yerlesen.push(bos ?? e);
+    const liste = adaylar(e);
+    const ilk = enIyiYer(liste, yerlesen, engeller);
+    const yedek = !bos(ilk.enAz) && e.capalar?.length ? enIyiYer(izgara(e), yerlesen, engeller) : null;
+    const secilen = yedek && dahaAz(yedek.enAz, ilk.enAz) ? yedek.secilen : ilk.secilen;
+    yerlesen.push(secilen ?? sigdir(liste[0]?.etiket ?? e));
   }
   return yerlesen;
+}
+
+// Bir doğru parçasının etiketinin çapaları: sağ uçtan başlayıp parça boyunca geriye birkaç yer. Etiket uçta sol
+// üste, öteki yerlerde doğrunun üstüne yazılmayı yeğler. Parçanın sol ucu x1'dedir.
+export function dogruCapalari(x1: number, y1: number, x2: number, y2: number): Capa[] {
+  const u = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const [dx, dy] = [(x2 - x1) / u, (y2 - y1) / u];
+  // Doğruya dik, yukarı bakan yön.
+  const ust: readonly [number, number] = [dy, -dx];
+  return [1, 0.82, 0.64, 0.46].map((t, i) => ({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t, r: 6, yon: i === 0 ? [ust[0] - dx, ust[1] - dy] : ust }));
+}
+
+// Kısa bir parçanın, örneğin bir hata çizgisinin etiketinin çapaları: ortası, sonra iki yanı. Etiket parçaya dik
+// yönde, sağda; parça yataysa üstünde durmayı yeğler.
+export function parcaCapalari(x1: number, y1: number, x2: number, y2: number): Capa[] {
+  const u = Math.hypot(x2 - x1, y2 - y1);
+  const [dx, dy] = u > 1e-6 ? [(x2 - x1) / u, (y2 - y1) / u] : [0, 1];
+  const yon: readonly [number, number] = Math.abs(dy) < 1e-9 ? [0, -1] : dy > 0 ? [dy, -dx] : [-dy, dx];
+  return [0.5, 0.3, 0.7].map((t) => ({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t, r: 8, yon }));
 }
 
 // Bir karedeki çizilecek her şeyin sahnedeki yeri. Sahne de çakışma testi de bunu kullanır.
@@ -97,21 +291,40 @@ export function duzlemYerlesimi(
   degerler: Readonly<Record<string, Value | undefined>>,
   dil: 'tr' | 'en',
   dar = false,
+  tutamaclar: readonly TutamacYeri[] = [],
 ) {
   const o = olcekOf(d);
   const boy = dar ? ETIKET_BOYU_DAR : ETIKET_BOYU;
-  // Etiket ile ucu arasındaki boşluk da yazı boyuyla büyür.
-  const aralik = boy + 1;
+  // Etiket, noktası ya da okun ucu ile arasında tutamaç halkasının sığacağı kadar boşluk bırakır.
+  const uzak = capaUzakligi(dar);
   const varliklar = Object.entries(frame);
   const tur = (on: string) => varliklar.filter(([id]) => id.startsWith(on));
   const etiketMetni = (anahtar: string) => (anahtar && etiketler[anahtar] ? doldur(etiketler[anahtar] ?? '', degerler, dil) : '');
   const etiketlerOut: Etiket[] = [];
+  const engeller: Engel[] = tutamacEngelleri(tutamaclar, dar);
+
+  // Eksen adları: yatay eksenin sağ ucunun altında, dikey eksenin üst ucunun sağında. Etiketler bunlara binmez.
+  const eksenX = px(o, 0);
+  const eksenY = py(o, 0);
+  const eksenAdi = (metin: string | undefined, x: number, y: number, hiza: 'start' | 'end') =>
+    d.eksenler !== false && metin ? { metin, x, y, hiza } : null;
+  const eksenAdlari = {
+    x: eksenAdi(etiketler['x'], o.alan.x + o.alan.genislik, eksenY + 22, 'end'),
+    y: eksenAdi(etiketler['y'], eksenX + 10, o.alan.y + 12, 'start'),
+  };
+  for (const a of [eksenAdlari.x, eksenAdlari.y]) if (a) engeller.push({ kutu: yaziKutusu(a.metin, a.x, a.y, a.hiza, EKSEN_ADI_BOYU) });
 
   const oklar = tur('ok-').map(([id, e]) => {
     const [x0, y0, x1, y1] = [px(o, sayi(e['x0'])), py(o, sayi(e['y0'])), px(o, sayi(e['x'])), py(o, sayi(e['y']))];
     const metin = etiketMetni(yazi(e['etiket']));
-    if (metin) etiketlerOut.push({ id, metin, boy, ...etiketYeri(x0, y0, x1, y1, aralik) });
-    return { id, x0, y0, x1, y1, renk: RENKLER[yazi(e['renk'])] ?? RENK.murekkep, opak: sayi(e['opacity'], 1) };
+    // Okun etiketi ucunun ötesinde, okun baktığı yönde; orası doluysa ucun çevresinde başka bir yerde.
+    const u = Math.hypot(x1 - x0, y1 - y0);
+    const [ux, uy] = u > 1e-6 ? [(x1 - x0) / u, (y1 - y0) / u] : [0, 0];
+    if (metin) etiketlerOut.push({ id, metin, boy, x: x1, y: y1, hiza: 'start', capalar: [{ x: x1, y: y1, r: uzak, yon: u > 1e-6 ? [ux, uy] : [1, -1] }] });
+    // Ok başı uçtan geriye 13 piksel uzanan bir üçgendir; ortasındaki kare onu örter.
+    const opak = sayi(e['opacity'], 1);
+    if (opak >= GORUNUR) engeller.push(...noktaEngelleri(x1, y1, noktaKutusu(x1 - ux * 5, y1 - uy * 5, 8), dar));
+    return { id, x0, y0, x1, y1, renk: RENKLER[yazi(e['renk'])] ?? RENK.murekkep, opak };
   });
   const kesikler = tur('kesik-').map(([id, e]) => ({
     id,
@@ -126,10 +339,12 @@ export function duzlemYerlesimi(
     const x = px(o, sayi(e['x']));
     const y = py(o, sayi(e['y']));
     const metin = etiketMetni(yazi(e['etiket']));
-    // Etiket noktanın sağ üstünde; yer: 'alt' ise sağ altında.
+    // Etiket noktanın sağ üstünde; yer: 'alt' ise sağ altında. Orası doluysa noktanın çevresinde başka bir yerde.
     const alt = yazi(e['yer']) === 'alt';
-    if (metin) etiketlerOut.push({ id, metin, boy, x: x + 10, y: alt ? y + boy * 1.9 : y - 10, hiza: 'start' });
-    return { id, x, y, renk: RENKLER[yazi(e['renk'])] ?? RENK.rota, opak: sayi(e['opacity'], 1) };
+    if (metin) etiketlerOut.push({ id, metin, boy, x, y, hiza: 'start', capalar: [{ x, y, r: uzak, yon: alt ? [1, 1] : [1, -1] }] });
+    const opak = sayi(e['opacity'], 1);
+    if (opak >= GORUNUR) engeller.push(...noktaEngelleri(x, y, noktaKutusu(x, y, NOKTA_R + 1.5), dar));
+    return { id, x, y, renk: RENKLER[yazi(e['renk'])] ?? RENK.rota, opak };
   });
   const cokgenler = tur('cokgen-').map(([id, e]) => {
     const n = sayi(e['n']);
@@ -167,7 +382,7 @@ export function duzlemYerlesimi(
     if (metin) etiketlerOut.push({ id, metin, boy, x: px(o, sayi(e['x'])), y: py(o, sayi(e['y'])) + boy * 0.35, hiza: 'middle' });
   }
 
-  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, etiketler: ayir(etiketlerOut.map(sigdir)) };
+  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, eksenAdlari, engeller, etiketler: ayir(etiketlerOut, engeller) };
 }
 
 interface Props {
@@ -178,12 +393,13 @@ interface Props {
   readonly degerler: Readonly<Record<string, Value | undefined>>;
   readonly dil: 'tr' | 'en';
   readonly dar?: boolean;
+  readonly tutamaclar?: readonly TutamacYeri[];
 }
 
 // Vektör düzlemi: eksenler, oklar, kesik yardımcı çizgiler, çokgenler, açı yayları ve etiketler.
 // Arkada ızgara yoktur; yalnızca eksenler ve birim çentikleri çizilir.
-export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerler, dil, dar = false }: Props) {
-  const y = duzlemYerlesimi(duzlem, frame, etiketler, degerler, dil, dar);
+export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerler, dil, dar = false, tutamaclar = [] }: Props) {
+  const y = duzlemYerlesimi(duzlem, frame, etiketler, degerler, dil, dar, tutamaclar);
   const { o } = y;
   const yUst = yMaxOf(o);
   const x0 = px(o, 0);
@@ -225,15 +441,13 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
       {dikCentikler.map((k) => (
         <line key={`y${k}`} x1={x0 - 4} y1={py(o, k)} x2={x0 + 4} y2={py(o, k)} stroke={RENK.murekkep} strokeWidth={1.2} />
       ))}
-      {etiketler['x'] && (
-        <text x={o.alan.x + o.alan.genislik} y={y0 + 22} textAnchor="end" className="sahne-etiketi">
-          {etiketler['x']}
-        </text>
-      )}
-      {etiketler['y'] && (
-        <text x={x0 + 10} y={o.alan.y + 12} className="sahne-etiketi">
-          {etiketler['y']}
-        </text>
+      {[y.eksenAdlari.x, y.eksenAdlari.y].map(
+        (a) =>
+          a && (
+            <text key={a.hiza} x={a.x} y={a.y} textAnchor={a.hiza} className="sahne-etiketi">
+              {a.metin}
+            </text>
+          ),
       )}
         </g>
       )}
@@ -256,7 +470,7 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
         );
       })}
       {y.noktalar.map((n) => (
-        <circle key={n.id} cx={n.x} cy={n.y} r={5.5} fill={n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
+        <circle key={n.id} cx={n.x} cy={n.y} r={NOKTA_R} fill={n.renk} stroke={RENK.murekkep} strokeWidth={1.5} opacity={n.opak} />
       ))}
       {y.etiketler.map((e) => (
         <text key={e.id} x={e.x} y={e.y} textAnchor={e.hiza} className={dar ? 'duzlem-etiketi buyuk' : 'duzlem-etiketi'}>
