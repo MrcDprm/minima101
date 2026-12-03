@@ -1,0 +1,102 @@
+---
+baslik: Karınca kolonisi algoritması nedir, feromon kısa yolu nasıl bulur
+terim: Ant colony optimization
+karsilik: Karınca kolonisi optimizasyonu
+tanim: Karıncaların feromon iziyle yol bulmasını taklit eden arama yöntemi; kısa turların kenarlarına daha çok iz bırakılır, izler buharlaşır ve sonraki karıncalar güçlü izleri daha sık seçer.
+zorluk: orta
+sure: 9
+adimlar:
+  feromon:
+    baslik: Karıncalar yolu nasıl bulur
+    kisa: "Feromon"
+    metin: "Gerçek karıncalar yürürken yere feromon denen kokulu bir iz bırakır ve izi kuvvetli olan yolu daha sık seçer. Kısa yoldan dönen karınca izini daha sık tazelediği için kısa yolun izi güçlenir. Algoritma bunu taklit eder: her il çifti arasında pirinç renkli bir feromon izi var, başta hepsi eşit ve {tau0:4}."
+  olasilik:
+    baslik: Bir sonraki ili seçmek
+    kisa: "Olasılık"
+    metin: "İlk karınca İstanbul'da. Gideceği ili rastgele seçer, ama bir ilin olasılığı oraya giden feromon izi ve ilin yakınlığıyla artar. Kırmızı kenar ne kadar kalınsa o il o kadar olası. En olası il {pEnBuyuk:3}, en az olası il {pEnKucuk:3} olasılıkla seçilir."
+  esit:
+    baslik: Bir sonraki ili seçmek
+    kisa: "Olasılık"
+    metin: "İlk karınca İstanbul'da. Gideceği ili rastgele seçer. β sıfır olduğu için yakınlık hesaba girmez ve ilk turda bütün kenarlardaki feromon aynı. Bu yüzden kalan 9 ilin her biri {pEnBuyuk:3} olasılıkla seçilir ve bütün kırmızı kenarlar aynı kalınlıkta."
+  karinca:
+    baslik: Bir karıncanın turu
+    kisa: "Bir karınca"
+    metin: "Karınca her adımda aynı kuralla gidilmemiş illerden birini seçti ve başa döndü. Turu {uzunluk:0} km. Seçimler rastgele olduğu için karınca en yakın komşu gibi hep en yakın ile gitmez."
+  biriktir:
+    baslik: Feromon bırakılır
+    kisa: "İz bırakma"
+    metin: "Her ilden bir karınca, 10 karınca turunu bitirdi. Önce bütün izler buharlaşır: her iz 1 − ρ ile çarpılır. Sonra her karınca geçtiği kenarlara 1 / L kadar feromon bırakır; L karıncanın tur uzunluğu. En kısa karınca turu {enKisaKarinca:0} km, en uzunu {enUzunKarinca:0} km. Kısa turun kenarları daha çok feromon alır."
+  tur:
+    baslik: "Tur {tur}"
+    kisa: "Tur {tur}"
+    metin: "Feromon kısa turların kenarlarında birikiyor, kullanılmayan izler buharlaşıp inceliyor; karıncalar güçlü izleri daha sık seçiyor. Şimdiye kadarki en iyi tur kırmızı, {enIyi:0} km. Bu turdaki karıncaların ortalaması {ortalama:0} km."
+  eniyi:
+    baslik: En kısa tur bulundu
+    kisa: "En kısa tur"
+    metin: "{tur} turun sonunda en iyi tur {enIyi:0} km; bütün turlar denenerek bulunan en kısa turla aynı. Koloni bu tura {bulundugu}. turda ulaştı. Hiçbir karınca bütün turları denemedi; feromon iyi kenarların bilgisini karıncadan karıncaya taşıdı."
+  yakin:
+    baslik: En kısa tura yaklaştı
+    kisa: "Yakın"
+    metin: "{tur} turun sonunda en iyi tur {enIyi:0} km, en kısa turdan {fark:0} km uzun. Koloni iyi bir tura yerleşti ama en iyisini bulamadı. Başka bir tohum dene."
+hesap:
+  - "p(i → j) = τᵢⱼ^α · (1 / dᵢⱼ)^β / Σ"
+  - "α = 1, β = {beta}, ρ = {rho}"
+  - "buharlaşma τ ← (1 − ρ) · τ, bırakılan 1 / L"
+  - "en kısa tur: {enKisa:0} km"
+girdiler:
+  beta:
+    etiket: Uzaklığın ağırlığı, β
+    ipucu: 0 ile 5 arasında. β büyüdükçe karıncalar yakın illeri daha çok tercih eder; 0'da yalnızca feromona bakarlar.
+  rho:
+    etiket: Buharlaşma oranı, ρ
+    ipucu: 0,1 ile 0,9 arasında. Her turun sonunda izlerin ne kadarının uçtuğu.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Karıncaların rastgele seçimlerini değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  kor: β sıfır. Karıncalar uzaklığa hiç bakmaz, ilk tur tamamen rastgele olur ve koloni iyi bir tur bulmakta zorlanır.
+  unutkan: Buharlaşma yüksek. İzlerin çoğu her turda uçar; koloni neredeyse yalnızca son turun karıncalarından öğrenir.
+etiketler:
+  ist: İstanbul
+  izm: İzmir
+  ant: Antalya
+  ank: Ankara
+  kay: Kayseri
+  sam: Samsun
+  erz: Erzurum
+  van: Van
+  diy: Diyarbakır
+  gaz: Gaziantep
+cozumluSoru:
+  soru: Karınca A ilinde. B'ye giden izde feromon 2, uzaklık 1; C'ye giden izde feromon 1, uzaklık 2. α = 1 ve β = 1 iken karınca B'yi hangi olasılıkla seçer?
+  adimlar:
+    - B'nin ağırlığı 2 · 1 / 1 = 2.
+    - C'nin ağırlığı 1 · 1 / 2 = 0,5.
+    - Olasılık ağırlığın toplama oranı, 2 / 2,5.
+  cevap: 0,8. B hem daha yakın hem daha kuvvetli izli olduğu için beş seçimin dördünde seçilir.
+sorular:
+  - soru: Buharlaşma olmasaydı ne olurdu?
+    secenekler:
+      - İlk turlarda bırakılan izler hiç silinmez, kötü turların izi de kalıcı olurdu
+      - Karıncalar hiç tur tamamlayamazdı
+      - Algoritma kaba kuvvete dönüşürdü
+    dogru: 0
+    aciklama: Buharlaşma eski ve kötü izleri zamanla siler; böylece koloni yeni bulduğu kısa turlara yönelebilir.
+  - soru: Kısa turun kenarları neden daha çok feromon alır?
+    secenekler:
+      - Kısa turda daha çok karınca olduğu için
+      - Bırakılan feromon 1 / L olduğu ve kısa turda L küçük olduğu için
+      - Kısa tur her zaman ilk bulunduğu için
+    dogru: 1
+    aciklama: Her karınca turunun uzunluğuyla ters orantılı feromon bırakır. Kısa tur birim başına daha güçlü bir iz demektir.
+  - soru: β sıfırken karınca bir sonraki ili neye göre seçer?
+    secenekler:
+      - Yalnızca feromona göre
+      - Yalnızca uzaklığa göre
+      - Hep en yakın ile gider
+    dogru: 0
+    aciklama: (1 / d)^0 = 1 olur, uzaklığın etkisi kaybolur. Başta bütün izler eşit olduğu için ilk tur tamamen rastgeledir.
+kaynaklar:
+  - eser: "Dorigo, Maniezzo ve Colorni, Ant system: optimization by a colony of cooperating agents, IEEE Transactions on Systems, Man, and Cybernetics, Part B 26(1), 1996"
+    baslik: "Ant System"
+---

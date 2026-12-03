@@ -1,0 +1,102 @@
+---
+baslik: What ant colony optimization is, and how pheromone finds the short way
+terim: Ant colony optimization
+karsilik: Ant colony optimization
+tanim: A search method that imitates how ants find paths with pheromone trails; short tours leave more pheromone on their edges, trails evaporate, and later ants choose strong trails more often.
+zorluk: orta
+sure: 9
+adimlar:
+  feromon:
+    baslik: How ants find the way
+    kisa: "Pheromone"
+    metin: "Real ants leave a scented trail called pheromone as they walk and choose paths with a strong trail more often. An ant on a short path comes back sooner and refreshes its trail more often, so the short path's trail grows stronger. The algorithm imitates this: between every pair of cities there is a brass pheromone trail, all equal at the start, {tau0:4}."
+  olasilik:
+    baslik: Choosing the next city
+    kisa: "Probability"
+    metin: "The first ant is in Istanbul. It chooses the next city at random, but a city's probability grows with the pheromone on the trail to it and with how close it is. The thicker a red edge, the more likely that city. The most likely city is chosen with probability {pEnBuyuk:3}, the least likely with {pEnKucuk:3}."
+  esit:
+    baslik: Choosing the next city
+    kisa: "Probability"
+    metin: "The first ant is in Istanbul. It chooses the next city at random. Because β is zero, closeness plays no part, and in the first round the pheromone on every edge is the same. So each of the 9 remaining cities is chosen with probability {pEnBuyuk:3}, and all red edges have the same thickness."
+  karinca:
+    baslik: One ant's tour
+    kisa: "One ant"
+    metin: "At every step the ant chose one of the unvisited cities with the same rule, then returned to the start. Its tour is {uzunluk:0} km. Because the choices are random, the ant does not always go to the nearest city the way nearest neighbour does."
+  biriktir:
+    baslik: Pheromone is laid
+    kisa: "Laying trails"
+    metin: "One ant from each city, 10 ants finished their tours. First every trail evaporates: each one is multiplied by 1 − ρ. Then each ant lays 1 / L of pheromone on the edges it used, where L is its tour length. The shortest ant tour is {enKisaKarinca:0} km, the longest {enUzunKarinca:0} km. The edges of a short tour get more pheromone."
+  tur:
+    baslik: "Round {tur}"
+    kisa: "Round {tur}"
+    metin: "Pheromone builds up on the edges of short tours while unused trails evaporate and thin out; the ants choose the strong trails more often. The best tour so far is red, {enIyi:0} km. The average of this round's ants is {ortalama:0} km."
+  eniyi:
+    baslik: The shortest tour is found
+    kisa: "Shortest tour"
+    metin: "After {tur} rounds the best tour is {enIyi:0} km, the same as the shortest tour found by trying every tour. The colony reached it in round {bulundugu}. No ant tried every tour; the pheromone carried the knowledge of good edges from ant to ant."
+  yakin:
+    baslik: Close to the shortest tour
+    kisa: "Close"
+    metin: "After {tur} rounds the best tour is {enIyi:0} km, {fark:0} km longer than the shortest tour. The colony settled on a good tour but did not find the best one. Try another seed."
+hesap:
+  - "p(i → j) = τᵢⱼ^α · (1 / dᵢⱼ)^β / Σ"
+  - "α = 1, β = {beta}, ρ = {rho}"
+  - "evaporation τ ← (1 − ρ) · τ, laid 1 / L"
+  - "shortest tour: {enKisa:0} km"
+girdiler:
+  beta:
+    etiket: Weight of distance, β
+    ipucu: Between 0 and 5. The larger β, the more the ants prefer nearby cities; at 0 they only look at the pheromone.
+  rho:
+    etiket: Evaporation rate, ρ
+    ipucu: Between 0.1 and 0.9. How much of every trail evaporates at the end of each round.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the ants' random choices. random.seed in the code gives other numbers; the last cell of the notebook reproduces the scene's numbers.
+uyarilar:
+  kor: β is zero. The ants ignore distance, the first round is completely random and the colony struggles to find a good tour.
+  unutkan: Evaporation is high. Most of every trail is gone after each round; the colony learns almost only from the ants of the last round.
+etiketler:
+  ist: Istanbul
+  izm: Izmir
+  ant: Antalya
+  ank: Ankara
+  kay: Kayseri
+  sam: Samsun
+  erz: Erzurum
+  van: Van
+  diy: Diyarbakır
+  gaz: Gaziantep
+cozumluSoru:
+  soru: An ant is in city A. The trail to B has pheromone 2 and distance 1; the trail to C has pheromone 1 and distance 2. With α = 1 and β = 1, with what probability does the ant choose B?
+  adimlar:
+    - B's weight is 2 · 1 / 1 = 2.
+    - C's weight is 1 · 1 / 2 = 0.5.
+    - The probability is the weight's share of the total, 2 / 2.5.
+  cevap: 0.8. B is both closer and has a stronger trail, so it is chosen four times out of five.
+sorular:
+  - soru: What would happen without evaporation?
+    secenekler:
+      - Trails laid in the first rounds would never fade, so bad tours would leave permanent trails too
+      - The ants could never finish a tour
+      - The algorithm would turn into brute force
+    dogru: 0
+    aciklama: Evaporation wipes out old and bad trails over time, so the colony can turn to the short tours it finds later.
+  - soru: Why do the edges of a short tour get more pheromone?
+    secenekler:
+      - Because more ants use a short tour
+      - Because the pheromone laid is 1 / L, and L is small on a short tour
+      - Because a short tour is always found first
+    dogru: 1
+    aciklama: Each ant lays pheromone in inverse proportion to its tour length. A short tour means a stronger trail per edge.
+  - soru: With β at zero, how does an ant choose the next city?
+    secenekler:
+      - Only by the pheromone
+      - Only by the distance
+      - It always goes to the nearest city
+    dogru: 0
+    aciklama: (1 / d)^0 = 1, so distance has no effect. All trails are equal at the start, so the first round is completely random.
+kaynaklar:
+  - eser: "Dorigo, Maniezzo and Colorni, Ant system: optimization by a colony of cooperating agents, IEEE Transactions on Systems, Man, and Cybernetics, Part B 26(1), 1996"
+    baslik: "Ant System"
+---
