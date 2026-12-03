@@ -1,0 +1,101 @@
+---
+baslik: What particle swarm optimization is and how it works
+terim: Particle swarm optimization
+karsilik: Particle swarm optimization
+tanim: The velocity of each particle moving over a surface is set by its old velocity, the best point it has found and the best point the swarm has found; with these three pulls the swarm gathers toward the highest point.
+zorluk: orta
+sure: 9
+adimlar:
+  suru:
+    baslik: Particles spread over the surface
+    kisa: "Swarm"
+    metin: "The map shows a surface from above: darker tones are higher. 12 particles were spread over the surface at random, each with a random velocity. The triangle marks the highest point. The particles do not know where it is; they can only measure the height where they stand."
+  kisisel:
+    baslik: Personal best and swarm best
+    kisa: "Bests"
+    metin: "Each particle remembers the highest point it has found so far, its personal best. The swarm shares the best of all particles; the red ring is at that point, with height {enIyiDeger:3}. As in a flock of birds, each particle looks both at its own experience and at the swarm."
+  hiz:
+    baslik: Three pulls set the velocity
+    kisa: "Velocity"
+    metin: "The new velocity of the outlined particle is the sum of three terms. Inertia, w times the old velocity: {atalet:2} units. Pull toward its own best: {bilissel:2}, because in the first round the personal best is where the particle stands. Pull toward the swarm best: {sosyal:2} units; each of the two pulls is multiplied by a random number r. The particle moved to the blue point, {adim:2} units away."
+  tur:
+    baslik: "Round {tur}"
+    kisa: "Round {tur}"
+    metin: "All particles moved; the thin lines are their paths in the last rounds. The swarm best is {enIyiDeger:3}. The particles are on average {dagilim:2} units from the swarm best. Inertia carries them past the best point, so while gathering they also probe the area around it."
+  zirve:
+    baslik: The swarm found the highest point
+    kisa: "Summit"
+    metin: "The swarm best is {enIyiDeger:3}; the highest point has height 1 and the swarm best is close to it. The swarm first got there in round {bulundugu}. The particles used no derivative; they only measured heights and told each other."
+  bastan:
+    baslik: A particle started near the summit
+    kisa: "From start"
+    metin: "In the random spread one particle already landed near the highest point at the start, and the swarm gathered around it. The swarm best is {enIyiDeger:3}, the highest point has height 1. Try another seed to see how the swarm searches for the summit."
+  yaklasti:
+    baslik: The swarm stayed on the slope of the highest peak
+    kisa: "Slope"
+    metin: "After 40 rounds the swarm best is {enIyiDeger:3}. This point is on the slope of the highest peak; going uphill from it leads to the highest point, but in 40 rounds no particle came close to the summit. Try another seed."
+  takildi:
+    baslik: The swarm stayed on a local peak
+    kisa: "Local peak"
+    metin: "After 40 rounds the swarm best is {enIyiDeger:3}. This point is not on the highest peak but on a lower one; going uphill from it leads to the top of that peak, not to the highest point. Try another seed."
+hesap:
+  - "v = w v + c₁ r₁ (p − x) + c₂ r₂ (g − x)"
+  - "x = x + v, |v| at most 2"
+  - "w = {w}, c₁ = {c1}, c₂ = {c2}, {parcacik} particles"
+girdiler:
+  yuzey:
+    etiket: Surface
+    ipucu: 1 one peak, 2 two peaks, 3 many peaks. The many-peak surface is like the Rastrigin function.
+  w:
+    etiket: Inertia w
+    ipucu: Between 0 and 1.2. How much of the old velocity is kept.
+  c2:
+    etiket: Social coefficient c₂
+    ipucu: Between 0 and 3. Strength of the pull toward the swarm best; c₁ is fixed at 1.5.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the starting positions and every random number. random.seed in the code gives other numbers; the last cell of the notebook produces the numbers on the scene.
+uyarilar:
+  savrulma: Inertia is 1 or more. The velocity does not die down; the particles swing around the best point and do not gather.
+  yalniz: The social coefficient is zero. The particles hear nothing from each other; each one only returns to its own best.
+etiketler:
+  yukseklik: Height
+  grafik: Swarm best
+  tur: "Round {tur}"
+  enIyi: "Best: {enIyiDeger:3}"
+cozumluSoru:
+  soru: A particle is at x = 2 with velocity v = 1. Its personal best is p = 3 and the swarm best is g = 0. With w = 0.5, c₁ = c₂ = 1.5 and random numbers r₁ = 0.4, r₂ = 0.2, what are the new velocity and the new position?
+  adimlar:
+    - Inertia 0.5 · 1 = 0.5.
+    - Pull toward its own best 1.5 · 0.4 · (3 − 2) = 0.6.
+    - Pull toward the swarm best 1.5 · 0.2 · (0 − 2) = −0.6.
+    - New velocity 0.5 + 0.6 − 0.6 = 0.5; new position 2 + 0.5 = 2.5.
+  cevap: Velocity 0.5, position 2.5. The pulls toward the own best and the swarm best cancelled out this round; inertia carried the particle.
+sorular:
+  - soru: What happens as the inertia weight w grows?
+    secenekler:
+      - The particles gather faster
+      - The particles keep their old direction longer and probe a wider area
+      - The swarm best does not change
+    dogru: 1
+    aciklama: w is the share of the old velocity that is kept. A large w widens the search, a small w gathers the particles quickly.
+  - soru: How does the swarm behave if the social coefficient c₂ is zero?
+    secenekler:
+      - Each particle searches alone and does not know the point the swarm found
+      - All particles rush to the same point
+      - The particles stop
+    dogru: 0
+    aciklama: c₂ is the pull toward the swarm best. When it is zero the particles only return to their own bests.
+  - soru: How does particle swarm differ from gradient descent?
+    secenekler:
+      - It uses no derivative, only the values at points
+      - It always finds the highest point
+      - It works with a single point
+    dogru: 0
+    aciklama: The particles only measure heights. That is why it also works on functions that cannot be differentiated, but there is no guarantee of finding the best.
+kaynaklar:
+  - eser: "Kennedy and Eberhart, Particle swarm optimization, IEEE International Conference on Neural Networks, 1995"
+    baslik: "Particle swarm"
+  - eser: "Shi and Eberhart, A modified particle swarm optimizer, IEEE International Conference on Evolutionary Computation, 1998"
+    baslik: "Inertia weight"
+---

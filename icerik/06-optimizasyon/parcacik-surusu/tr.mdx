@@ -1,0 +1,101 @@
+---
+baslik: Parçacık sürüsü optimizasyonu nedir, nasıl çalışır
+terim: Particle swarm optimization
+karsilik: Parçacık sürüsü optimizasyonu
+tanim: Bir yüzeyde dolaşan parçacıkların her birinin hızını eski hızı, kendi bulduğu en iyi nokta ve sürünün bulduğu en iyi nokta belirler; sürü bu üç çekimle en yüksek noktaya doğru toplanır.
+zorluk: orta
+sure: 9
+adimlar:
+  suru:
+    baslik: Yüzeye dağılan parçacıklar
+    kisa: "Sürü"
+    metin: "Harita bir yüzeyi yukarıdan gösteriyor: koyu tonlar daha yüksek. 12 parçacık yüzeye rastgele dağıldı, her birinin rastgele bir hızı var. Üçgen en yüksek noktayı gösteriyor. Parçacıklar onun yerini bilmiyor, yalnızca bulundukları yerin yüksekliğini ölçebiliyor."
+  kisisel:
+    baslik: Kişisel en iyi ve sürünün en iyisi
+    kisa: "En iyiler"
+    metin: "Her parçacık şimdiye kadar bulduğu en yüksek noktayı, yani kişisel en iyisini hatırlar. Sürü de bütün parçacıkların en iyisini paylaşır; kırmızı halka o noktada, yüksekliği {enIyiDeger:3}. Kuş sürülerinde olduğu gibi her parçacık hem kendi deneyimine hem sürüye bakar."
+  hiz:
+    baslik: Hızı üç çekim belirler
+    kisa: "Hız"
+    metin: "Kalın çizgili parçacığın yeni hızı üç terimin toplamı. Atalet, yani eski hızın w katı: {atalet:2} birim. Kendi en iyisine çekim: {bilissel:2}, çünkü ilk turda kişisel en iyi parçacığın bulunduğu yer. Sürünün en iyisine çekim: {sosyal:2} birim; iki çekim terimi rastgele bir r sayısıyla çarpılır. Parçacık mavi noktaya, {adim:2} birim öteye geçti."
+  tur:
+    baslik: "{tur}. tur"
+    kisa: "Tur {tur}"
+    metin: "Bütün parçacıklar yer değiştirdi; ince çizgiler son turlarda geçtikleri yollar. Sürünün en iyisi {enIyiDeger:3}. Parçacıklar sürünün en iyisinden ortalama {dagilim:2} birim uzakta. Atalet onları en iyi noktanın ötesine taşıdığı için toplanırken çevreyi de yokluyorlar."
+  zirve:
+    baslik: Sürü en yüksek noktayı buldu
+    kisa: "Zirve"
+    metin: "Sürünün en iyisi {enIyiDeger:3}; en yüksek noktanın yüksekliği 1 ve sürünün en iyisi onun yakınında. Sürü oraya ilk kez {bulundugu}. turda vardı. Parçacıklar türev kullanmadı, yalnızca yükseklik ölçtü ve birbirine haber verdi."
+  bastan:
+    baslik: Bir parçacık zirvenin yakınında başladı
+    kisa: "Baştan"
+    metin: "Rastgele dağılımda bir parçacık daha başlangıçta en yüksek noktanın yakınına düştü ve sürü onun çevresinde toplandı. Sürünün en iyisi {enIyiDeger:3}, en yüksek noktanın yüksekliği 1. Sürünün zirveyi nasıl aradığını görmek için başka bir tohum dene."
+  yaklasti:
+    baslik: Sürü en yüksek tepenin yamacında kaldı
+    kisa: "Yamaç"
+    metin: "40 tur sonunda sürünün en iyisi {enIyiDeger:3}. Bu nokta en yüksek tepenin yamacında; oradan yokuş yukarı çıkılınca en yüksek noktaya varılır, ama 40 turda hiçbir parçacık zirvenin yakınına gelmedi. Başka bir tohum dene."
+  takildi:
+    baslik: Sürü bir yerel tepede kaldı
+    kisa: "Yerel tepe"
+    metin: "40 tur sonunda sürünün en iyisi {enIyiDeger:3}. Bu nokta en yüksek tepede değil, daha alçak bir tepede; oradan yokuş yukarı çıkılınca en yüksek noktaya değil, bu tepenin üstüne varılır. Başka bir tohum dene."
+hesap:
+  - "v = w v + c₁ r₁ (p − x) + c₂ r₂ (g − x)"
+  - "x = x + v, |v| en fazla 2"
+  - "w = {w}, c₁ = {c1}, c₂ = {c2}, {parcacik} parçacık"
+girdiler:
+  yuzey:
+    etiket: Yüzey
+    ipucu: 1 tek tepe, 2 iki tepe, 3 çok tepe. Çok tepeli yüzey Rastrigin fonksiyonuna benzer.
+  w:
+    etiket: Atalet w
+    ipucu: 0 ile 1,2 arasında. Eski hızın ne kadarının korunduğu.
+  c2:
+    etiket: Sosyal katsayı c₂
+    ipucu: 0 ile 3 arasında. Sürünün en iyisine çekimin gücü; c₁ 1,5'te sabit.
+  tohum:
+    etiket: Tohum
+    ipucu: 1 ile 99 arasında. Başlangıç yerlerini ve bütün rastgele sayıları değiştirir. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir.
+uyarilar:
+  savrulma: Atalet 1 ya da daha büyük. Hız her turda sönmez; parçacıklar en iyi noktanın çevresinde savrulur ve toplanmaz.
+  yalniz: Sosyal katsayı sıfır. Parçacıklar birbirinden haber almaz; her biri yalnızca kendi en iyisine döner.
+etiketler:
+  yukseklik: Yükseklik
+  grafik: Sürünün en iyisi
+  tur: "Tur {tur}"
+  enIyi: "En iyi: {enIyiDeger:3}"
+cozumluSoru:
+  soru: Bir parçacık x = 2'de, hızı v = 1. Kişisel en iyisi p = 3, sürünün en iyisi g = 0. w = 0,5, c₁ = c₂ = 1,5 ve rastgele sayılar r₁ = 0,4, r₂ = 0,2 ise yeni hız ve yeni konum ne olur?
+  adimlar:
+    - Atalet 0,5 · 1 = 0,5.
+    - Kendi en iyisine çekim 1,5 · 0,4 · (3 − 2) = 0,6.
+    - Sürünün en iyisine çekim 1,5 · 0,2 · (0 − 2) = −0,6.
+    - Yeni hız 0,5 + 0,6 − 0,6 = 0,5; yeni konum 2 + 0,5 = 2,5.
+  cevap: Hız 0,5, konum 2,5. Kendi en iyisine ve sürünün en iyisine çekimler bu turda birbirini götürdü, parçacığı atalet taşıdı.
+sorular:
+  - soru: Atalet katsayısı w büyüdükçe ne olur?
+    secenekler:
+      - Parçacıklar daha hızlı toplanır
+      - Parçacıklar eski yönlerinde daha uzun gider ve daha geniş bir alanı yoklar
+      - Sürünün en iyisi değişmez
+    dogru: 1
+    aciklama: w eski hızın korunan payıdır. Büyük w aramayı genişletir, küçük w parçacıkları çabuk toplar.
+  - soru: Sosyal katsayı c₂ sıfır olursa sürü nasıl davranır?
+    secenekler:
+      - Her parçacık tek başına arar, sürünün bulduğu noktadan haberi olmaz
+      - Bütün parçacıklar aynı noktaya koşar
+      - Parçacıklar durur
+    dogru: 0
+    aciklama: c₂ sürünün en iyisine çekimdir. Sıfır olunca parçacıklar yalnızca kendi en iyilerine döner.
+  - soru: Parçacık sürüsü gradyan inişinden hangi açıdan farklıdır?
+    secenekler:
+      - Türev kullanmaz, yalnızca noktaların değerine bakar
+      - Her zaman en yüksek noktayı bulur
+      - Tek bir noktayla çalışır
+    dogru: 0
+    aciklama: Parçacıklar yalnızca yükseklik ölçer. Bu yüzden türevi alınamayan fonksiyonlarda da çalışır, ama en iyiyi bulma garantisi yoktur.
+kaynaklar:
+  - eser: "Kennedy ve Eberhart, Particle swarm optimization, IEEE International Conference on Neural Networks, 1995"
+    baslik: "Particle swarm"
+  - eser: "Shi ve Eberhart, A modified particle swarm optimizer, IEEE International Conference on Evolutionary Computation, 1998"
+    baslik: "Inertia weight"
+---
