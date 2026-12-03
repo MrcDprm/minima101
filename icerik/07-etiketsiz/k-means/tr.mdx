@@ -1,0 +1,106 @@
+---
+baslik: "k-means algoritması nedir, kümeleri nasıl bulur"
+terim: "k-means clustering"
+karsilik: "k-ortalamalar kümelemesi"
+tanim: "Veriyi k kümeye ayıran yöntem. Her nokta en yakın merkeze atanır, her merkez kendi noktalarının ortalamasına kayar; atamalar değişmeyene kadar bu iki adım tekrarlanır."
+zorluk: orta
+sure: 9
+adimlar:
+  veri:
+    baslik: "{k} küme istiyoruz"
+    kisa: "Veri"
+    metin: "Kafenin 25 müşterisi yine yerinde, hiçbirinin etiketi yok. k-means'e yalnızca küme sayısını veriyoruz: k = {k}. Algoritma her kümeyi bir merkezle temsil edecek ve her müşteriyi bir kümeye koyacak."
+  baslangic-rastgele:
+    baslik: "Rastgele başlangıç"
+    kisa: "Başlangıç"
+    metin: "Müşterilerden {k} tanesi rastgele seçildi ve ilk merkezler oldu. Kareler merkezleri gösteriyor, renkleri kümelerin rengi. Başlangıç rastgele olduğu için başka bir tohum başka merkezlerle başlar ve sonuç da değişebilir."
+  baslangic-arti:
+    baslik: "k-means++ başlangıcı"
+    kisa: "k-means++"
+    metin: "İlk merkez rastgele bir müşteri. Sonraki her merkez, seçilmiş merkezlere uzaklığının karesiyle orantılı bir olasılıkla seçildi; uzaktaki müşteriler daha çok şans aldı. Böylece merkezler verinin farklı yerlerinden başlar."
+  ata:
+    baslik: "Her müşteri en yakın merkeze"
+    kisa: "Atama"
+    metin: "Her müşteri kendisine en yakın merkezin rengini aldı. Zemin, grafiğin her yerinin hangi merkeze yakın olduğunu gösteriyor. Müşterilerin merkezlerine uzaklıklarının kareleri toplanınca {kareler:1} çıkıyor; k-means bu toplamı küçültmeye çalışır."
+  guncelle:
+    baslik: "Merkezler ortalamaya kayar"
+    kisa: "Güncelleme"
+    metin: "Her merkez kendi müşterilerinin ortalamasına kaydı; kesik çizgiler merkezlerin yolu. Toplam {kareler:1} oldu. Ortalama, bir kümedeki kareler toplamını en küçük yapan noktadır, bu yüzden toplam hiç artmaz. Zemin de değişti: bir müşteri artık başka bir merkeze daha yakınsa sonraki turda o merkezin kümesine geçer."
+  tur:
+    baslik: "{tur}. tur"
+    kisa: "Tur {tur}"
+    metin: "Atama ve güncelleme tekrarlandı. Bu turda {degisen} müşteri küme değiştirdi, merkezler yeni ortalamalara kaydı. Toplam {kareler:1}."
+  iyi:
+    baslik: "Atamalar değişmedi, k-means durdu"
+    kisa: "Bitti"
+    metin: "{turSayisi} turdan sonra hiçbir müşteri küme değiştirmedi ve algoritma durdu. Toplam {kareler:1}; k-means++ ile 20 ayrı başlangıç bundan küçük bir toplam bulamadı. Yeni gelen bir müşteri en yakın merkeze bakılarak bir kümeye konabilir."
+  yerel:
+    baslik: "k-means kötü bir çözümde durdu"
+    kisa: "Yerel çözüm"
+    metin: "{turSayisi} turdan sonra atamalar değişmedi ve algoritma durdu, ama toplam {kareler:1}. k-means++ ile 20 ayrı başlangıçtan bulunan en küçük toplam {enIyi:1}. k-means her adımda toplamı küçültür, ama başladığı yere bağlı bir yerel çözümde kalabilir. Bu yüzden kütüphaneler algoritmayı birkaç başlangıçla çalıştırıp en iyisini alır. Başka bir tohum dene."
+hesap:
+  - "atama: x en yakın μⱼ merkezine"
+  - "güncelleme: μⱼ = kümedeki noktaların ortalaması"
+  - "W = Σ ‖x − μ‖² = {kareler:1}"
+girdiler:
+  k:
+    etiket: "Küme sayısı k"
+    ipucu: "1 ile 4 arasında. Sahnede her kümenin bir rengi var."
+  baslangic:
+    etiket: "Başlangıç"
+    ipucu: "1 rastgele, 2 k-means++. k = 3 iken 99 tohumun 17'si rastgele başlangıçta, 5'i k-means++'ta kötü bir çözümde kalıyor."
+  tohum:
+    etiket: "Tohum"
+    ipucu: "1 ile 99 arasında. Rastgele başlangıçta 1. tohum kötü bir çözümde kalıyor. Koddaki random.seed başka sayılar verir; sahnedeki sayıları defterin son hücresi üretir."
+uyarilar:
+  bos: "Bir küme bir turda hiç müşteri almadı ve merkezi yerinde bekledi. Bu, k büyükken ya da merkezler kötü başlayınca olur."
+etiketler:
+  x: "hafta içi ziyaret"
+  y: "hafta sonu ziyaret"
+dene: "Müşterileri sürükleyip kümelerin nasıl yeniden kurulduğunu görebilirsin. k'yı ve tohumu değiştirerek aynı verinin farklı çözümlerini dene."
+cozumluSoru:
+  soru: "Bir sayı doğrusunda dört nokta var: 1, 2, 9 ve 10. k = 2 ve ilk merkezler 1 ile 2. Algoritma nasıl ilerler?"
+  adimlar:
+    - "İlk atama: 1, merkez 1'e en yakın. 2, 9 ve 10 merkez 2'ye daha yakın."
+    - "Güncelleme: birinci merkez 1'de kalır, ikinci merkez 2, 9 ve 10'un ortalaması olan 7'ye kayar."
+    - "İkinci atama: 2 artık merkez 1'e daha yakın. Kümeler 1 ile 2, 9 ile 10 olur; merkezler 1,5 ve 9,5'e kayar."
+    - "Üçüncü atamada hiçbir nokta küme değiştirmez ve algoritma durur."
+  cevap: "Kümeler 1 ile 2, 9 ile 10; merkezler 1,5 ve 9,5. Kareler toplamı 4 · 0,25 = 1."
+sorular:
+  - soru: "k-means her turda hangi iki adımı tekrarlar?"
+    secenekler:
+      - "Noktaları en yakın merkeze atar, merkezleri ortalamaya kaydırır"
+      - "Noktaları siler, yerlerine yenilerini ekler"
+      - "Her noktayı ayrı bir küme yapar, sonra en yakın ikisini birleştirir"
+    dogru: 0
+    aciklama: "Atama ve güncelleme sırayla tekrarlanır. Son seçenek hiyerarşik kümelemenin yaptığıdır."
+  - soru: "k-means farklı başlangıçlarla neden farklı sonuç verebilir?"
+    secenekler:
+      - "Her adım toplamı küçültür ama algoritma bir yerel çözümde durabilir"
+      - "Rastgele sayılar uzaklık hesabını değiştirir"
+      - "Her çalıştırmada veri değişir"
+    dogru: 0
+    aciklama: "Algoritma toplamın artık küçülmediği ilk yerde durur; bu en iyi çözüm olmayabilir."
+  - soru: "k-means++ ilk merkezleri nasıl seçer?"
+    secenekler:
+      - "Hepsini eşit olasılıkla rastgele"
+      - "İlkini rastgele, sonrakileri seçilmiş merkezlerden uzak noktalara daha çok şans vererek"
+      - "Verinin ortalamasından başlayarak"
+    dogru: 1
+    aciklama: "Olasılık en yakın merkeze uzaklığın karesiyle orantılıdır; merkezler birbirinden uzak başlar."
+  - soru: "k-means hangi tür kümeleri iyi bulur?"
+    secenekler:
+      - "Yuvarlak ve benzer büyüklükte kümeleri"
+      - "Kıvrılan, uzun kümeleri"
+      - "İç içe geçmiş halkaları"
+    dogru: 0
+    aciklama: "Her nokta en yakın merkeze gider, bu yüzden kümelerin sınırları düz çizgilerdir. Kıvrılan kümelerde yanılır; DBSCAN konusunda bunu göreceğiz."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "12.4.1"
+    baslik: "K-Means Clustering"
+  - eser: "Lloyd, Least squares quantization in PCM, IEEE Transactions on Information Theory, 1982"
+    baslik: "Lloyd algoritması"
+  - eser: "Arthur ve Vassilvitskii, k-means++: The advantages of careful seeding, ACM-SIAM Symposium on Discrete Algorithms, 2007"
+    baslik: "k-means++"
+---

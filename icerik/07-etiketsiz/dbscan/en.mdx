@@ -1,0 +1,117 @@
+---
+baslik: "What DBSCAN is and how density-based clustering works"
+terim: "DBSCAN"
+karsilik: "Density-based clustering"
+tanim: "A method that counts crowded regions as clusters and points in sparse regions as noise. It finds the number of clusters by itself and can also separate curving clusters."
+zorluk: orta
+sure: 9
+adimlar:
+  veri:
+    baslik: "Two paths in a park"
+    kisa: "Data"
+    metin: "The positions of walkers in a park were recorded, the axes are in metres. The points line up along two curving footpaths, and a few points are off the paths. You can pick out the two paths by eye at once."
+  kmeans:
+    baslik: "k-means splits the paths wrongly"
+    kisa: "k-means"
+    metin: "k-means was run with k = 2. Each point goes to the nearest centre, so the two clusters are split by a straight border, while the paths curve into each other. {yanlis} points fell into the other path's cluster."
+  secili-cekirdek:
+    baslik: "Point {no} is a core point"
+    kisa: "Neighbourhood"
+    metin: "The circle is around point {no}, with a radius of ε = {eps} metres. It holds {komsu} points, counting the point itself; that is no fewer than minPts = {minPts}. So point {no} is a core point: it sits in a crowded place."
+  secili-sinir:
+    baslik: "Point {no} is a border point"
+    kisa: "Neighbourhood"
+    metin: "The circle is around point {no}, with a radius of ε = {eps} metres. It holds {komsu} points, counting the point itself; that is fewer than minPts = {minPts}, so the point is not a core point. But one of its neighbours is: the point sits on the edge of a cluster, and is called a border point."
+  secili-gurultu:
+    baslik: "Point {no} is noise"
+    kisa: "Neighbourhood"
+    metin: "The circle is around point {no}, with a radius of ε = {eps} metres. It holds {komsu} points, counting the point itself; that is fewer than minPts = {minPts}, and none of its neighbours is a core point. This point will join no cluster; it will count as noise."
+  cekirdekler:
+    baslik: "Core points"
+    kisa: "Core points"
+    metin: "The same count was done for every point. The filled points are core points, with at least {minPts} points in their ε neighbourhood; there are {cekirdek} of them. The hollow points are in sparse places."
+  kumeler:
+    baslik: "Clusters grow from core to core"
+    kisa: "Clusters"
+    metin: "A core point opens a new cluster. The cluster grows by moving from core points to the core points within ε. Points that neighbour a core point but are not core points themselves join as border points; they are the {sinir} pale points. {kume} clusters came out."
+  gurultu:
+    baslik: "Noise"
+    kisa: "Noise"
+    metin: "The {gurultu} points that fall in no core point's ε neighbourhood count as noise. k-means has to put every point into a cluster; DBSCAN can leave the points off the paths apart."
+  yollar:
+    baslik: "Two paths, two clusters"
+    kisa: "Two paths"
+    metin: "DBSCAN found the two paths as two separate clusters; the {yanlis} points k-means split wrongly are on their own path too. We did not give the number of clusters; it came out of ε and minPts. The price: ε and minPts must suit the data. Try making ε smaller and bigger."
+  cok:
+    baslik: "{kume} clusters"
+    kisa: "Many clusters"
+    metin: "DBSCAN found {kume} clusters, but the two paths did not come out as two separate clusters. With a small ε the gaps between the points of a path cut the neighbourhood and the path breaks into pieces; with a large minPts the points at the end of a path cannot be core points. Try a bigger ε or a smaller minPts."
+  tek:
+    baslik: "Both paths in one cluster"
+    kisa: "One cluster"
+    metin: "DBSCAN put points of both paths into the same cluster. Once ε is bigger than the gap between the paths, points of the two paths become neighbours and the clusters merge. Try a smaller ε."
+  hic:
+    baslik: "No clusters"
+    kisa: "No clusters"
+    metin: "No point could become a core point: no point has {minPts} points in its ε neighbourhood. All points counted as noise. Try a bigger ε or a smaller minPts."
+hesap:
+  - "core point: at least minPts points within ε"
+  - "ε = {eps}, minPts = {minPts}"
+  - "{cekirdek} core, {sinir} border, {gurultu} noise"
+girdiler:
+  eps:
+    etiket: "Radius ε"
+    ipucu: "Between 4 and 40 metres. Neighbouring points on a path are 6.3 to 12.2 metres apart, and the shortest distance between the two paths is 24 metres. With minPts 3, ε from 13 to 24 separates the two paths."
+  minPts:
+    etiket: "Minimum points, minPts"
+    ipucu: "Between 2 and 8. How many points, counting itself, a point needs within ε to count as a core point."
+  nokta:
+    etiket: "Explained point"
+    ipucu: "Between 1 and 33. The point whose circle is drawn in the neighbourhood step; 31, 32 and 33 are off the paths."
+uyarilar:
+  iki: "minPts 2: even a point with a single neighbour counts as a core point. DBSCAN then gives the same clusters as joining every two points no more than ε apart; single linkage in hierarchical clustering works this way too."
+etiketler:
+  x: "east, metres"
+  y: "north, metres"
+dene: "You can drag the points to bring the two paths closer or to make new noise points. Make ε smaller and bigger to see when the paths break apart and when they merge."
+cozumluSoru:
+  soru: "There are five points on a line: 0, 1, 2, 6 and 20. ε = 1.5 and minPts = 3. Which points are core, border or noise?"
+  adimlar:
+    - "The ε neighbourhood of 0 holds 0 and 1: 2 points, not a core point."
+    - "The neighbourhood of 1 holds 0, 1 and 2: 3 points, a core point."
+    - "The neighbourhood of 2 holds 1 and 2, not a core point. The neighbourhoods of 6 and 20 hold only themselves."
+    - "0 and 2 neighbour the core point 1, so they are border points. 6 and 20 neighbour no core point."
+  cevap: "1 is a core point; 0 and 2 are border points, and the three form a cluster. 6 and 20 are noise."
+sorular:
+  - soru: "What makes a point a core point in DBSCAN?"
+    secenekler:
+      - "Having at least minPts points within ε"
+      - "Sitting in the middle of the cluster"
+      - "Being closer than ε to the nearest centre"
+    dogru: 0
+    aciklama: "A core point is a point in a crowded place. Clusters grow from core points."
+  - soru: "What is one advantage of DBSCAN over k-means?"
+    secenekler:
+      - "It does not ask for the number of clusters and can separate curving clusters"
+      - "It always runs faster"
+      - "It has no parameters"
+    dogru: 0
+    aciklama: "DBSCAN gets the number of clusters from ε and minPts. These two parameters still have to suit the data."
+  - soru: "What happens if ε is chosen too large?"
+    secenekler:
+      - "Clusters merge, and in the end all points gather into one cluster"
+      - "All points become noise"
+      - "The result does not change"
+    dogru: 0
+    aciklama: "A large ε makes distant points neighbours too. The gap between separate clusters is bridged."
+  - soru: "Which point is a noise point?"
+    secenekler:
+      - "A point that is neither a core point nor a neighbour of one"
+      - "A point that neighbours a core point but is not one itself"
+      - "A point in the most crowded region"
+    dogru: 0
+    aciklama: "The second option is a border point; it joins a cluster. Noise joins no cluster."
+kaynaklar:
+  - eser: "Ester, Kriegel, Sander and Xu, A density-based algorithm for discovering clusters in large spatial databases with noise, KDD, 1996"
+    baslik: "DBSCAN"
+---

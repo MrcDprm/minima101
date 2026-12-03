@@ -1,0 +1,102 @@
+---
+baslik: "What is unlabeled data, and what does clustering look for"
+terim: "Unlabeled data"
+karsilik: "Unlabeled data"
+tanim: "Data made only of features, with no correct answer written down. Unsupervised learning looks for groups, structure and outliers in it."
+zorluk: kolay
+sure: 7
+adimlar:
+  veri:
+    baslik: "25 customers, no labels"
+    kisa: "Data"
+    metin: "A café counted how often each customer came in one month: weekday visits across, weekend visits up. In unit 4 every day had a class; here there is none. Nobody wrote which customer belongs to which group; the algorithm only has these {n} points."
+  uzaklik:
+    baslik: "Similarity is measured as distance"
+    kisa: "Distance"
+    metin: "The distance between customer {a} and customer {b} is {uzak:2}. Without labels, the only thing that says how alike two examples are is the difference in their features. A small distance means the two customers come to the café about as often."
+  komsuluk:
+    baslik: "A neighbourhood of {r} units"
+    kisa: "Neighbourhood"
+    metin: "The circle is around customer {a}, with a radius of {r} units. {komsu} more customers fall inside it. A point with a crowded neighbourhood sits inside a cluster; DBSCAN works on this idea."
+  baglar:
+    baslik: "Joining the close ones"
+    kisa: "Groups"
+    metin: "Every two customers no more than {r} units apart are joined by a line. Customers joined to each other form a group, and {grup} groups came out. The largest groups with two or more customers are coloured, at most four of them. With no labels given, the data showed its own groups; this is called clustering."
+  aykiri:
+    baslik: "The loneliest customer"
+    kisa: "Outlier"
+    metin: "The nearest neighbour of customer {yalnizNo} is {yalnizUzak:2} units away; no other customer is this alone. A point this far from the rest is either a measurement error or an interesting case. Systems that catch card fraud and machine faults look for points like this."
+  olcek:
+    baslik: "The unit of distance"
+    kisa: "Scale"
+    metin: "Both axes are visit counts. So one unit is drawn the same length in both directions, and the distance you see matches the distance computed. With two features in metres and grams, the one with bigger numbers dominates the distance; the features are then brought to the same scale first. We will do that in the PCA topic."
+  ozet:
+    baslik: "What unsupervised learning does"
+    kisa: "Summary"
+    metin: "Unsupervised learning has three jobs: splitting similar examples into clusters, reducing many features to a few, and finding outliers. This unit covers k-means, hierarchical clustering and DBSCAN for clustering, and PCA for reducing dimensions. They all ask the same question: which examples are close to each other?"
+hesap:
+  - "distance = √((x₁ − x₂)² + (y₁ − y₂)²) = {uzak:2}"
+  - "{komsu} customers within {r} units, {grup} groups"
+girdiler:
+  a:
+    etiket: "First customer"
+    ipucu: "Between 1 and 25. The customer whose distance and neighbourhood are measured."
+  b:
+    etiket: "Second customer"
+    ipucu: "Between 1 and 25. The customer whose distance to the first one is measured."
+  r:
+    etiket: "Radius r"
+    ipucu: "Between 0.5 and 6. The radius of the neighbourhood circle; customers this close are joined."
+uyarilar:
+  ayni: "The two customers are the same: a point is 0 away from itself."
+etiketler:
+  x: "weekday visits"
+  y: "weekend visits"
+  uzaklik: "{uzak:2}"
+  yalnizlik: "{yalnizUzak:2}"
+dene: "You can drag each of the 25 customers; the distance, the groups and the loneliest customer are recomputed at once."
+cozumluSoru:
+  soru: "There are three customers: A (2, 1), B (5, 5) and C (3, 1). Which two customers are most alike, and how many groups come out with r = 2?"
+  adimlar:
+    - "AB = √(3² + 4²) = 5."
+    - "AC = √(1² + 0²) = 1."
+    - "BC = √(2² + 4²) ≈ 4.47."
+    - "With r = 2 only A and C are joined; B stays alone."
+  cevap: "A and C are most alike. With r = 2 there are two groups: A and C together, B alone."
+sorular:
+  - soru: "What sets unlabeled data apart from labeled data?"
+    secenekler:
+      - "It has no features"
+      - "The correct answer of the examples is not written down"
+      - "It is made only of whole numbers"
+    dogru: 1
+    aciklama: "Unlabeled data has features, but the examples have no class or target value."
+  - soru: "Without labels, how is the similarity of two examples measured?"
+    secenekler:
+      - "By the distance between their features"
+      - "By whether their classes match"
+      - "By the number of examples in the data set"
+    dogru: 0
+    aciklama: "Two examples with close features count as similar; every clustering algorithm rests on a distance measure."
+  - soru: "One feature is in metres, the other in centimetres. What is done before clustering?"
+    secenekler:
+      - "Nothing"
+      - "The features are brought to the same scale"
+      - "The feature in centimetres is dropped"
+    dogru: 1
+    aciklama: "The feature with bigger numbers decides the distance alone. Once the features share a scale, both count."
+  - soru: "Which of these is not a job for unsupervised learning?"
+    secenekler:
+      - "Grouping customers by their habits"
+      - "Finding the odd one among card transactions"
+      - "Learning from labeled examples whether an email is spam"
+    dogru: 2
+    aciklama: "Spam examples are labeled; that is classification, a supervised learning task."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "12.1"
+    baslik: "The Challenge of Unsupervised Learning"
+  - eser: "Goodfellow, Bengio and Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.8"
+    baslik: "Unsupervised Learning Algorithms"
+---

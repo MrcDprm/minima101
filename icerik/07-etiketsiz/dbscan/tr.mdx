@@ -1,0 +1,117 @@
+---
+baslik: "DBSCAN nedir, yoğunluğa göre kümeleme nasıl çalışır"
+terim: "DBSCAN"
+karsilik: "Yoğunluğa dayalı kümeleme"
+tanim: "Kalabalık bölgeleri küme, seyrek bölgelerdeki noktaları gürültü sayan yöntem. Küme sayısını kendisi bulur ve kıvrılan kümeleri de ayırabilir."
+zorluk: orta
+sure: 9
+adimlar:
+  veri:
+    baslik: "Parktaki iki yol"
+    kisa: "Veri"
+    metin: "Bir parkta yürüyüşçülerin konumları kaydedildi, eksenler metre. Noktalar kıvrılan iki yürüyüş yolu boyunca diziliyor, birkaç nokta yolların dışında. Gözle iki yol hemen seçiliyor."
+  kmeans:
+    baslik: "k-means yolları yanlış bölüyor"
+    kisa: "k-means"
+    metin: "k-means k = 2 ile çalıştırıldı. Her nokta en yakın merkeze gittiği için iki küme düz bir sınırla ayrılıyor, yollar ise kıvrılarak birbirine sokuluyor. {yanlis} nokta öteki yolun kümesine düştü."
+  secili-cekirdek:
+    baslik: "{no}. nokta bir çekirdek"
+    kisa: "Komşuluk"
+    metin: "Çember {no}. noktanın çevresinde, yarıçapı ε = {eps} metre. İçinde noktanın kendisi dahil {komsu} nokta var; bu sayı minPts = {minPts} sınırına ulaşıyor. Bu yüzden {no}. nokta bir çekirdek nokta: kalabalık bir yerde duruyor."
+  secili-sinir:
+    baslik: "{no}. nokta bir sınır noktası"
+    kisa: "Komşuluk"
+    metin: "Çember {no}. noktanın çevresinde, yarıçapı ε = {eps} metre. İçinde noktanın kendisi dahil {komsu} nokta var; bu sayı minPts = {minPts} sınırının altında, bu yüzden nokta çekirdek değil. Ama komşularından biri çekirdek: nokta bir kümenin kenarında duruyor, buna sınır noktası denir."
+  secili-gurultu:
+    baslik: "{no}. nokta gürültü"
+    kisa: "Komşuluk"
+    metin: "Çember {no}. noktanın çevresinde, yarıçapı ε = {eps} metre. İçinde noktanın kendisi dahil {komsu} nokta var; bu sayı minPts = {minPts} sınırının altında ve hiçbir komşusu çekirdek değil. Bu nokta hiçbir kümeye girmeyecek, gürültü sayılacak."
+  cekirdekler:
+    baslik: "Çekirdek noktalar"
+    kisa: "Çekirdekler"
+    metin: "Her nokta için aynı sayım yapıldı. Dolu noktalar çekirdek, ε komşuluklarında en az {minPts} nokta var; toplam {cekirdek} tane. İçi boş noktalar seyrek yerlerde."
+  kumeler:
+    baslik: "Çekirdekten çekirdeğe büyüyen kümeler"
+    kisa: "Kümeler"
+    metin: "Bir çekirdek yeni bir küme açar. Küme, ε içindeki çekirdeklerden çekirdeklere geçerek büyür. Çekirdeğin komşusu olan ama çekirdek olmayan noktalar kümeye sınır noktası olarak girer; soluk görünen {sinir} nokta onlar. {kume} küme çıktı."
+  gurultu:
+    baslik: "Gürültü"
+    kisa: "Gürültü"
+    metin: "Hiçbir çekirdeğin ε komşuluğuna girmeyen {gurultu} nokta gürültü sayıldı. k-means her noktayı bir kümeye koymak zorundadır; DBSCAN yolların dışındaki noktaları ayrı bırakabilir."
+  yollar:
+    baslik: "İki yol, iki küme"
+    kisa: "İki yol"
+    metin: "DBSCAN iki yolu iki ayrı küme olarak buldu; k-means'in yanlış böldüğü {yanlis} nokta da kendi yolunda. Küme sayısını vermedik, ε ve minPts'ten kendiliğinden çıktı. Bedeli şu: ε ve minPts veriye göre seçilmeli. ε'u küçültüp büyütmeyi dene."
+  cok:
+    baslik: "{kume} küme"
+    kisa: "Çok küme"
+    metin: "DBSCAN {kume} küme buldu ama iki yol iki ayrı küme olarak çıkmadı. ε küçükse bir yolun noktaları arasındaki boşluklar komşuluğu keser ve yol parçalara bölünür; minPts büyükse yolun ucundaki noktalar çekirdek olamaz. ε'u büyütmeyi ya da minPts'i küçültmeyi dene."
+  tek:
+    baslik: "İki yol tek kümede"
+    kisa: "Tek küme"
+    metin: "DBSCAN iki yolun noktalarını aynı kümede topladı. ε iki yol arasındaki boşluktan büyük olunca iki yolun noktaları birbirinin komşusu olur ve kümeler birleşir. ε'u küçültmeyi dene."
+  hic:
+    baslik: "Hiç küme yok"
+    kisa: "Küme yok"
+    metin: "Hiçbir nokta çekirdek olamadı: hiçbir noktanın ε komşuluğunda {minPts} nokta yok. Bütün noktalar gürültü sayıldı. ε'u büyütmeyi ya da minPts'i küçültmeyi dene."
+hesap:
+  - "çekirdek: ε komşuluğunda en az minPts nokta"
+  - "ε = {eps}, minPts = {minPts}"
+  - "{cekirdek} çekirdek, {sinir} sınır, {gurultu} gürültü"
+girdiler:
+  eps:
+    etiket: "Yarıçap ε"
+    ipucu: "4 ile 40 metre arasında. Bir yol üstünde ardışık noktalar 6,3 ile 12,2 metre arayla, iki yol arasındaki en kısa uzaklık 24 metre. minPts 3 iken ε 13 ile 24 arasında iki yol ayrılıyor."
+  minPts:
+    etiket: "En az nokta, minPts"
+    ipucu: "2 ile 8 arasında. Bir noktanın çekirdek sayılması için ε komşuluğunda, kendisi dahil, bulunması gereken nokta sayısı."
+  nokta:
+    etiket: "Anlatılan nokta"
+    ipucu: "1 ile 33 arasında. Komşuluk adımında çemberi çizilen nokta; 31, 32 ve 33 yolların dışında."
+uyarilar:
+  iki: "minPts 2: tek bir komşusu olan nokta bile çekirdek sayılır. DBSCAN bu durumda, aralarındaki uzaklık ε'u geçmeyen noktaları birleştirmekle aynı kümeleri verir; hiyerarşik kümelemenin tek bağlantısı da böyle çalışır."
+etiketler:
+  x: "doğu, metre"
+  y: "kuzey, metre"
+dene: "Noktaları sürükleyip iki yolu birbirine yaklaştırabilir ya da yeni gürültü noktaları yapabilirsin. ε'u küçültüp büyüterek yolların ne zaman bölündüğünü ve birleştiğini gör."
+cozumluSoru:
+  soru: "Bir doğru üstünde beş nokta var: 0, 1, 2, 6 ve 20. ε = 1,5 ve minPts = 3. Hangi noktalar çekirdek, sınır ya da gürültü?"
+  adimlar:
+    - "0'ın ε komşuluğunda 0 ve 1 var: 2 nokta, çekirdek değil."
+    - "1'in komşuluğunda 0, 1 ve 2 var: 3 nokta, çekirdek."
+    - "2'nin komşuluğunda 1 ve 2 var, çekirdek değil. 6 ve 20'nin komşuluğunda yalnızca kendileri var."
+    - "0 ve 2 çekirdek olan 1'in komşusu, bu yüzden sınır noktası. 6 ve 20 hiçbir çekirdeğin komşusu değil."
+  cevap: "1 çekirdek; 0 ve 2 sınır noktası, üçü bir küme. 6 ve 20 gürültü."
+sorular:
+  - soru: "DBSCAN'de bir noktayı çekirdek yapan nedir?"
+    secenekler:
+      - "ε komşuluğunda en az minPts nokta olması"
+      - "Kümenin ortasında durması"
+      - "En yakın merkeze uzaklığının ε'dan küçük olması"
+    dogru: 0
+    aciklama: "Çekirdek, kalabalık bir yerdeki noktadır. Kümeler çekirdeklerden büyür."
+  - soru: "DBSCAN'in k-means'e göre bir üstünlüğü nedir?"
+    secenekler:
+      - "Küme sayısını önceden istemez ve kıvrılan kümeleri ayırabilir"
+      - "Her zaman daha hızlı çalışır"
+      - "Hiç parametresi yoktur"
+    dogru: 0
+    aciklama: "DBSCAN küme sayısını ε ve minPts'ten çıkarır. Yine de bu iki parametre veriye göre seçilmelidir."
+  - soru: "ε çok büyük seçilirse ne olur?"
+    secenekler:
+      - "Kümeler birleşir, sonunda bütün noktalar tek bir kümede toplanır"
+      - "Bütün noktalar gürültü olur"
+      - "Sonuç değişmez"
+    dogru: 0
+    aciklama: "Büyük ε, uzak noktaları da komşu yapar. Ayrı kümeler arasındaki boşluk komşulukla kapanır."
+  - soru: "Gürültü noktası hangisidir?"
+    secenekler:
+      - "Ne çekirdek ne de bir çekirdeğin komşusu olan nokta"
+      - "Çekirdeğin komşusu olan ama kendisi çekirdek olmayan nokta"
+      - "En kalabalık bölgedeki nokta"
+    dogru: 0
+    aciklama: "İkinci seçenek sınır noktasıdır; o bir kümeye girer. Gürültü hiçbir kümeye girmez."
+kaynaklar:
+  - eser: "Ester, Kriegel, Sander ve Xu, A density-based algorithm for discovering clusters in large spatial databases with noise, KDD, 1996"
+    baslik: "DBSCAN"
+---
