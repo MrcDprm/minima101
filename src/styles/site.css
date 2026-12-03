@@ -16,6 +16,7 @@
   --levha: #f4f6f1;
   --murekkep: #22302b;
   --levha-soluk: #4e5d55;
+  --levha-rota: #b5452f;
   --toprak-0: #ede6cf;
   --toprak-1: #d8c9a1;
   --toprak-2: #c5ae80;
@@ -2212,6 +2213,18 @@ a.dugme {
 /* Hücre gibi kutu tutamaçları çok sayıda olur; soluk durur, üstüne gelince ya da seçilince belirginleşir */
 .tutamac-halkasi.kutu {
   stroke-opacity: 0.45;
+}
+
+/* Kalabalık nokta tutamaçları: kırmızı halka küme renklerini bastırmasın diye soluk mürekkep */
+.tutamac-halkasi.kalabalik {
+  stroke: var(--murekkep);
+  stroke-opacity: 0.3;
+}
+
+.tutamac:hover .tutamac-halkasi.kalabalik,
+.tutamac:focus-visible .tutamac-halkasi.kalabalik,
+.tutamac.secili .tutamac-halkasi.kalabalik {
+  stroke: var(--levha-rota);
 }
 
 .tutamac:hover .tutamac-halkasi,

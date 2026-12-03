@@ -1,0 +1,82 @@
+---
+baslik: "k-means'te küme sayısı nasıl seçilir: dirsek ve siluet"
+terim: "Choosing the number of clusters"
+karsilik: "Küme sayısını seçmek"
+tanim: "k-means küme sayısını kendisi bulmaz. Dirsek yöntemi kareler toplamının düşüşünün yavaşladığı k'ya, siluet yöntemi her noktanın kendi kümesine ne kadar iyi oturduğuna bakar."
+zorluk: orta
+sure: 8
+adimlar:
+  bir:
+    baslik: "Tek küme"
+    kisa: "k = 1"
+    metin: "Bütün müşteriler tek bir kümede, merkezleri verinin ortalaması. Kareler toplamı {w1:1}: her müşterinin bu ortalamaya uzaklığının karesi, toplanmış. Öteki k değerleri bununla karşılaştırılacak."
+  cubuklar:
+    baslik: "k arttıkça toplam düşer"
+    kisa: "1'den 8'e"
+    metin: "k-means k = 1'den 8'e kadar her k için çalıştırıldı, her seferinde 10 başlangıçtan en iyisi alındı. Toplam her yeni kümeyle düşüyor. k müşteri sayısına eşit olsaydı her müşteri kendi kümesinde olurdu ve toplam 0'a inerdi; bu yüzden en küçük toplamı seçemeyiz."
+  dirsek:
+    baslik: "Dirsek k = {d}"
+    kisa: "Dirsek"
+    metin: "İlk ve son çubuğun tepesini düz bir çizgiyle birleştir. Tepesi bu çizginin en çok altında kalan çubuk dirsektir: k = {d}, toplam {wd:1}. Toplam buraya kadar hızla, sonra yavaşça düşüyor; bundan sonraki her küme az şey kazandırıyor. Kırılma her veride bu kadar belirgin değildir."
+  nokta:
+    baslik: "Bir müşterinin siluet değeri"
+    kisa: "Siluet"
+    metin: "k = {d} kümelemesinde {no}. müşterinin kendi kümesindeki müşterilere ortalama uzaklığı a = {a:2}, en yakın öteki kümenin müşterilerine ortalama uzaklığı b = {b:2}. Siluet s = (b − a) / max(a, b) = {s:2}. s 1'e yakınsa müşteri kendi kümesine iyi oturmuş, 0'a yakınsa iki kümenin arasında, eksiyse yanlış kümede."
+  siluet:
+    baslik: "Siluet ortalaması"
+    kisa: "Ortalama"
+    metin: "Çubuklar artık her k için bütün müşterilerin siluet ortalaması. En yüksek ortalama {sEn:2}, k = {e} için. Tek kümede öteki küme olmadığı için siluet k = 2'den başlar."
+  ayni:
+    baslik: "İki yöntem aynı k'yı gösteriyor"
+    kisa: "Karar"
+    metin: "Dirsek de siluet de k = {d} diyor. İki yöntem anlaştığında k'yı seçmek kolaydır. Grupların yayılımını değiştirip yöntemlerin ne zaman ayrıldığını dene."
+  farkli:
+    baslik: "İki yöntem farklı k'lar gösteriyor"
+    kisa: "Karar"
+    metin: "Dirsek k = {d}, siluet k = {e} diyor; pirinç renkli çubuk dirseğin k'sı. Gruplar birbirine karışınca ya da ötekilerden uzak tek bir müşteri kendi kümesini alınca yöntemler ayrılır. O zaman verinin anlamına bakılır: kafe kaç müşteri grubuna ayrı kampanya yapacak? k'yı bir formül değil, bu soru belirler."
+hesap:
+  - "W(k) = Σ ‖x − μ‖², W(1) = {w1:1}"
+  - "s = (b − a) / max(a, b) = {s:2}"
+girdiler:
+  yayilim:
+    etiket: "Grupların yayılımı"
+    ipucu: "0,25 ile 3 arasında. Her müşteri kendi grubunun ortasından bu kat uzağa taşınır; 1 verinin kendisi."
+uyarilar:
+  karisik: "Gruplar birbirine karıştı. Yayılım 2,5 ve üstünde siluet k = 2'yi gösteriyor; siluet ortalamaları birbirine yaklaştı, hiçbir k açıkça öne çıkmıyor."
+etiketler:
+  kEkseni: "küme sayısı k"
+cozumluSoru:
+  soru: "Bir veride k = 1'den 5'e kadar kareler toplamları 200, 80, 30, 25 ve 22. Dirsek hangi k'da?"
+  adimlar:
+    - "İlk ve son tepeyi birleştiren çizgi k = 1'de 200, k = 5'te 22; her adımda 44,5 düşer. Çizgi k = 2'de 155,5, k = 3'te 111, k = 4'te 66,5."
+    - "Toplamın çizginin altında kaldığı miktar: k = 2'de 75,5, k = 3'te 81, k = 4'te 41,5."
+    - "En büyük boşluk k = 3'te."
+  cevap: "Dirsek k = 3. Toplam 3'e kadar hızla, sonra yavaşça düşüyor."
+sorular:
+  - soru: "Neden kareler toplamı en küçük olan k seçilmez?"
+    secenekler:
+      - "Toplam k arttıkça hep düşer; en küçük toplam her noktanın ayrı bir küme olduğu durumdur"
+      - "Toplam k arttıkça artar"
+      - "Kareler toplamı k-means'te hesaplanmaz"
+    dogru: 0
+    aciklama: "Her yeni merkez bazı noktaları kendisine yaklaştırır. Bu yüzden toplamın yalnızca ne zaman yavaş düşmeye başladığına bakılır."
+  - soru: "Bir noktanın siluet değeri eksi ise ne anlama gelir?"
+    secenekler:
+      - "Nokta kendi kümesine çok iyi oturmuş"
+      - "Nokta öteki bir kümeye kendi kümesinden daha yakın"
+      - "Nokta bir aykırı değer olarak silinmeli"
+    dogru: 1
+    aciklama: "s eksiyse b, a'dan küçüktür: en yakın öteki kümenin noktaları ortalamada daha yakındır."
+  - soru: "Siluet neden k = 1 için hesaplanmaz?"
+    secenekler:
+      - "b için öteki bir küme gerekir"
+      - "Tek kümede kareler toplamı sıfırdır"
+      - "k-means k = 1'de çalışmaz"
+    dogru: 0
+    aciklama: "b, en yakın öteki kümeye ortalama uzaklıktır. Tek küme varsa öteki küme yoktur."
+kaynaklar:
+  - eser: "Rousseeuw, Silhouettes: A graphical aid to the interpretation and validation of cluster analysis, Journal of Computational and Applied Mathematics, 1987"
+    baslik: "Siluet"
+  - eser: "Satopää, Albrecht, Irwin ve Raghavan, Finding a kneedle in a haystack: Detecting knee points in system behavior, ICDCS Workshops, 2011"
+    baslik: "Dirsek noktası"
+---

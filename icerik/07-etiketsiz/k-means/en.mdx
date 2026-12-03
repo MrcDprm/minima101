@@ -1,0 +1,106 @@
+---
+baslik: "What the k-means algorithm is and how it finds clusters"
+terim: "k-means clustering"
+karsilik: "k-means clustering"
+tanim: "A method that splits data into k clusters. Each point is assigned to the nearest centre, each centre moves to the mean of its points; the two steps repeat until the assignments stop changing."
+zorluk: orta
+sure: 9
+adimlar:
+  veri:
+    baslik: "We want {k} clusters"
+    kisa: "Data"
+    metin: "The café's 25 customers are still here, none of them labeled. We give k-means only the number of clusters: k = {k}. The algorithm will stand for each cluster with a centre and put each customer into a cluster."
+  baslangic-rastgele:
+    baslik: "Random start"
+    kisa: "Start"
+    metin: "{k} of the customers were picked at random and became the first centres. The squares are the centres, coloured with their cluster's colour. Because the start is random, another seed starts from other centres and the result can change too."
+  baslangic-arti:
+    baslik: "k-means++ start"
+    kisa: "k-means++"
+    metin: "The first centre is a random customer. Each next centre was picked with probability proportional to its squared distance from the centres already picked; distant customers got a bigger chance. This way the centres start in different parts of the data."
+  ata:
+    baslik: "Each customer to the nearest centre"
+    kisa: "Assign"
+    metin: "Each customer took the colour of its nearest centre. The background shows which centre every place on the chart is closest to. Adding up the squared distances of customers to their centres gives {kareler:1}; k-means tries to make this sum small."
+  guncelle:
+    baslik: "Centres move to the mean"
+    kisa: "Update"
+    metin: "Each centre moved to the mean of its own customers; the dashed lines are their paths. The sum is now {kareler:1}. The mean is the point that makes the sum of squares in a cluster smallest, so the sum never goes up. The background changed too: a customer that is now closer to another centre moves to that centre's cluster in the next round."
+  tur:
+    baslik: "Round {tur}"
+    kisa: "Round {tur}"
+    metin: "Assignment and update were repeated. {degisen} customers changed cluster in this round, and the centres moved to the new means. The sum is {kareler:1}."
+  iyi:
+    baslik: "No assignment changed, k-means stopped"
+    kisa: "Done"
+    metin: "After {turSayisi} rounds no customer changed cluster and the algorithm stopped. The sum is {kareler:1}; 20 separate k-means++ starts found no smaller sum. A new customer can be put into a cluster by looking at the nearest centre."
+  yerel:
+    baslik: "k-means stopped at a poor solution"
+    kisa: "Local solution"
+    metin: "After {turSayisi} rounds the assignments stopped changing and the algorithm stopped, but the sum is {kareler:1}. The smallest sum found from 20 separate k-means++ starts is {enIyi:1}. k-means lowers the sum at every step, but it can get stuck in a local solution that depends on where it started. That is why libraries run it from several starts and keep the best. Try another seed."
+hesap:
+  - "assign: x to its nearest centre μⱼ"
+  - "update: μⱼ = mean of the points in the cluster"
+  - "W = Σ ‖x − μ‖² = {kareler:1}"
+girdiler:
+  k:
+    etiket: "Number of clusters k"
+    ipucu: "Between 1 and 4. Each cluster has a colour in the scene."
+  baslangic:
+    etiket: "Start"
+    ipucu: "1 random, 2 k-means++. With k = 3, 17 of 99 seeds get stuck at a poor solution with a random start, and 5 with k-means++."
+  tohum:
+    etiket: "Seed"
+    ipucu: "Between 1 and 99. With a random start, seed 1 gets stuck at a poor solution. random.seed in the code gives other numbers; the last cell of the notebook produces the numbers in the scene."
+uyarilar:
+  bos: "A cluster got no customers in one round and its centre stayed where it was. This happens when k is large or the centres start badly."
+etiketler:
+  x: "weekday visits"
+  y: "weekend visits"
+dene: "You can drag the customers and watch the clusters rebuild. Change k and the seed to try different solutions for the same data."
+cozumluSoru:
+  soru: "There are four points on a number line: 1, 2, 9 and 10. k = 2 and the first centres are 1 and 2. How does the algorithm proceed?"
+  adimlar:
+    - "First assignment: 1 is nearest to centre 1. 2, 9 and 10 are closer to centre 2."
+    - "Update: the first centre stays at 1, the second moves to 7, the mean of 2, 9 and 10."
+    - "Second assignment: 2 is now closer to centre 1. The clusters become 1 with 2, and 9 with 10; the centres move to 1.5 and 9.5."
+    - "In the third assignment no point changes cluster and the algorithm stops."
+  cevap: "The clusters are 1 with 2, and 9 with 10; the centres are 1.5 and 9.5. The sum of squares is 4 · 0.25 = 1."
+sorular:
+  - soru: "Which two steps does k-means repeat in each round?"
+    secenekler:
+      - "Assigns points to the nearest centre, moves the centres to the mean"
+      - "Deletes points and adds new ones in their place"
+      - "Makes each point its own cluster, then merges the closest two"
+    dogru: 0
+    aciklama: "Assignment and update repeat in turn. The last option is what hierarchical clustering does."
+  - soru: "Why can k-means give different results from different starts?"
+    secenekler:
+      - "Each step lowers the sum, but the algorithm can stop at a local solution"
+      - "Random numbers change the distance computation"
+      - "The data changes in every run"
+    dogru: 0
+    aciklama: "The algorithm stops at the first place where the sum no longer goes down; that may not be the best solution."
+  - soru: "How does k-means++ pick the first centres?"
+    secenekler:
+      - "All at random with equal probability"
+      - "The first at random, the next ones favouring points far from the centres already picked"
+      - "Starting from the mean of the data"
+    dogru: 1
+    aciklama: "The probability is proportional to the squared distance from the nearest centre; the centres start far apart."
+  - soru: "What kind of clusters does k-means find well?"
+    secenekler:
+      - "Round clusters of similar size"
+      - "Long, curving clusters"
+      - "Rings nested inside each other"
+    dogru: 0
+    aciklama: "Each point goes to the nearest centre, so cluster borders are straight lines. It fails on curving clusters; we will see this in the DBSCAN topic."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani and Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "12.4.1"
+    baslik: "K-Means Clustering"
+  - eser: "Lloyd, Least squares quantization in PCM, IEEE Transactions on Information Theory, 1982"
+    baslik: "Lloyd's algorithm"
+  - eser: "Arthur and Vassilvitskii, k-means++: The advantages of careful seeding, ACM-SIAM Symposium on Discrete Algorithms, 2007"
+    baslik: "k-means++"
+---

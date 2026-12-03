@@ -1,0 +1,102 @@
+---
+baslik: "Etiketsiz veri nedir, kümeleme neyi arar"
+terim: "Unlabeled data"
+karsilik: "Etiketsiz veri"
+tanim: "Yalnızca özelliklerden oluşan, doğru cevabı yazılmamış veri. Etiketsiz öğrenme bu veride grupları, yapıyı ve aykırı örnekleri arar."
+zorluk: kolay
+sure: 7
+adimlar:
+  veri:
+    baslik: "25 müşteri, hiç etiket yok"
+    kisa: "Veri"
+    metin: "Bir kafe bir ay boyunca her müşterisinin kaç kez geldiğini saydı: yatayda hafta içi, dikeyde hafta sonu ziyaret sayısı. 4. ünitede her günün bir sınıfı vardı, burada yok. Kimse hangi müşterinin hangi gruba ait olduğunu yazmadı; algoritmanın elinde yalnızca bu {n} nokta var."
+  uzaklik:
+    baslik: "Benzerlik uzaklıkla ölçülür"
+    kisa: "Uzaklık"
+    metin: "{a}. ve {b}. müşteri arasındaki uzaklık {uzak:2}. Etiket olmayınca iki örneğin ne kadar benzediğini söyleyen tek şey özelliklerinin farkıdır. Uzaklık küçükse iki müşteri kafeye benzer sıklıkta geliyor."
+  komsuluk:
+    baslik: "{r} birimlik komşuluk"
+    kisa: "Komşuluk"
+    metin: "Çember {a}. müşterinin çevresinde, yarıçapı {r} birim. İçine {komsu} müşteri daha düşüyor. Bir noktanın çevresi kalabalıksa o nokta bir yığının içindedir; DBSCAN bu fikirle çalışır."
+  baglar:
+    baslik: "Yakın olanları birleştirmek"
+    kisa: "Gruplar"
+    metin: "Aralarındaki uzaklık {r} birimi geçmeyen her iki müşteri bir çizgiyle bağlandı. Birbirine bağlı müşteriler bir grup oluşturuyor ve {grup} grup çıktı. İki ya da daha çok müşterisi olan en büyük gruplar renkli, en fazla dördü. Kimse etiket vermeden veri kendi gruplarını gösterdi; buna kümeleme denir."
+  aykiri:
+    baslik: "En yalnız müşteri"
+    kisa: "Aykırı"
+    metin: "{yalnizNo}. müşterinin en yakın komşusu {yalnizUzak:2} birim ötede; hiçbir müşteri bu kadar yalnız değil. Ötekilerden bu kadar uzak bir nokta ya bir ölçüm hatasıdır ya da ilginç bir durumdur. Kart dolandırıcılığını ve makine arızasını bulan sistemler bu tür noktaları arar."
+  olcek:
+    baslik: "Uzaklığın birimi"
+    kisa: "Ölçek"
+    metin: "İki eksen de ziyaret sayısı. Bu yüzden grafikte bir birim iki yönde de aynı boyda çizildi ve gözle görülen uzaklık hesaplanan uzaklıkla aynı. Biri metre, öteki gram olan iki özellikte sayıları büyük olan özellik uzaklığa hakim olur; o zaman özellikler önce aynı ölçeğe getirilir. PCA konusunda bunu yapacağız."
+  ozet:
+    baslik: "Etiketsiz öğrenme ne yapar"
+    kisa: "Özet"
+    metin: "Etiketsiz öğrenmenin üç işi var: benzer örnekleri kümelere ayırmak, çok sayıda özelliği az sayıya indirmek ve aykırı örnekleri bulmak. Bu ünitede kümeleme için k-means, hiyerarşik kümeleme ve DBSCAN, boyut indirmek için PCA var. Hepsinde ortak soru aynı: hangi örnekler birbirine yakın?"
+hesap:
+  - "uzaklık = √((x₁ − x₂)² + (y₁ − y₂)²) = {uzak:2}"
+  - "{r} birim içinde {komsu} müşteri, {grup} grup"
+girdiler:
+  a:
+    etiket: "Birinci müşteri"
+    ipucu: "1 ile 25 arasında. Uzaklığın ve komşuluğun ölçüldüğü müşteri."
+  b:
+    etiket: "İkinci müşteri"
+    ipucu: "1 ile 25 arasında. Birinci müşteriye uzaklığı ölçülen müşteri."
+  r:
+    etiket: "Yarıçap r"
+    ipucu: "0,5 ile 6 arasında. Komşuluk çemberinin yarıçapı; bu kadar yakın müşteriler birbirine bağlanır."
+uyarilar:
+  ayni: "İki müşteri aynı: bir noktanın kendisine uzaklığı 0."
+etiketler:
+  x: "hafta içi ziyaret"
+  y: "hafta sonu ziyaret"
+  uzaklik: "{uzak:2}"
+  yalnizlik: "{yalnizUzak:2}"
+dene: "25 müşterinin her birini sürükleyebilirsin; uzaklık, gruplar ve en yalnız müşteri hemen yeniden hesaplanır."
+cozumluSoru:
+  soru: "Üç müşteri var: A (2, 1), B (5, 5) ve C (3, 1). Hangi iki müşteri birbirine en çok benziyor, r = 2 ile kaç grup çıkar?"
+  adimlar:
+    - "AB = √(3² + 4²) = 5."
+    - "AC = √(1² + 0²) = 1."
+    - "BC = √(2² + 4²) ≈ 4,47."
+    - "r = 2 ile yalnızca A ve C bağlanır; B tek başına kalır."
+  cevap: "En çok A ile C benziyor. r = 2 ile iki grup çıkar: A ve C birlikte, B tek başına."
+sorular:
+  - soru: "Etiketsiz veriyi etiketli veriden ayıran nedir?"
+    secenekler:
+      - "Özellikleri yoktur"
+      - "Örneklerin doğru cevabı yazılı değildir"
+      - "Yalnızca tam sayılardan oluşur"
+    dogru: 1
+    aciklama: "Etiketsiz veride özellikler vardır ama örneklerin sınıfı ya da hedef değeri yoktur."
+  - soru: "Etiket yokken iki örneğin ne kadar benzediği neyle ölçülür?"
+    secenekler:
+      - "Özellikleri arasındaki uzaklıkla"
+      - "Sınıflarının aynı olmasıyla"
+      - "Veri setindeki örnek sayısıyla"
+    dogru: 0
+    aciklama: "Özellikleri birbirine yakın iki örnek benzer sayılır; kümeleme algoritmalarının hepsi bir uzaklık ölçüsüne dayanır."
+  - soru: "Bir özellik metre, öteki santimetre cinsindense kümelemeden önce ne yapılır?"
+    secenekler:
+      - "Hiçbir şey yapılmaz"
+      - "Özellikler aynı ölçeğe getirilir"
+      - "Santimetreli özellik silinir"
+    dogru: 1
+    aciklama: "Sayıları büyük olan özellik uzaklığı tek başına belirler. Özellikler aynı ölçeğe getirilince ikisi de hesaba girer."
+  - soru: "Aşağıdakilerden hangisi etiketsiz öğrenmenin işi değildir?"
+    secenekler:
+      - "Müşterileri alışkanlıklarına göre gruplara ayırmak"
+      - "Kart işlemleri arasında aykırı olanı bulmak"
+      - "Etiketli örneklerden bir e-postanın spam olup olmadığını öğrenmek"
+    dogru: 2
+    aciklama: "Spam örnekleri etiketlidir; bu bir sınıflandırma, yani gözetimli öğrenme işidir."
+kaynaklar:
+  - eser: "James, Witten, Hastie, Tibshirani ve Taylor, An Introduction to Statistical Learning with Applications in Python, Springer, 2023"
+    bolum: "12.1"
+    baslik: "The Challenge of Unsupervised Learning"
+  - eser: "Goodfellow, Bengio ve Courville, Deep Learning, MIT Press, 2016"
+    bolum: "5.8"
+    baslik: "Unsupervised Learning Algorithms"
+---

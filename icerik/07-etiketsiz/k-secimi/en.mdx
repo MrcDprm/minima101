@@ -1,0 +1,82 @@
+---
+baslik: "How to choose the number of clusters in k-means: elbow and silhouette"
+terim: "Choosing the number of clusters"
+karsilik: "Choosing the number of clusters"
+tanim: "k-means does not find the number of clusters by itself. The elbow method looks for the k where the drop in the sum of squares slows down; the silhouette method looks at how well each point fits its own cluster."
+zorluk: orta
+sure: 8
+adimlar:
+  bir:
+    baslik: "One cluster"
+    kisa: "k = 1"
+    metin: "All customers are in one cluster, and its centre is the mean of the data. The sum of squares is {w1:1}: the squared distance of each customer to that mean, added up. The other values of k will be compared with this one."
+  cubuklar:
+    baslik: "The sum falls as k grows"
+    kisa: "1 to 8"
+    metin: "k-means was run for every k from 1 to 8, keeping the best of 10 starts each time. The sum falls with every new cluster. If k equalled the number of customers, each customer would be its own cluster and the sum would reach 0; so we cannot pick the smallest sum."
+  dirsek:
+    baslik: "The elbow is k = {d}"
+    kisa: "Elbow"
+    metin: "Join the tops of the first and last bars with a straight line. The bar whose top sits furthest below that line is the elbow: k = {d}, with a sum of {wd:1}. The sum falls fast up to here and slowly after; every further cluster gains little. The bend is not this clear in every data set."
+  nokta:
+    baslik: "The silhouette of one customer"
+    kisa: "Silhouette"
+    metin: "In the k = {d} clustering, customer {no} is on average a = {a:2} away from the customers in its own cluster and b = {b:2} away from the customers of the nearest other cluster. The silhouette is s = (b − a) / max(a, b) = {s:2}. An s near 1 means the customer fits its cluster well, near 0 means it sits between two clusters, below 0 means it is in the wrong cluster."
+  siluet:
+    baslik: "Average silhouette"
+    kisa: "Average"
+    metin: "The bars now show the average silhouette of all customers for each k. The highest average is at k = {e}: {sEn:2}. With one cluster there is no other cluster, so the silhouette starts at k = 2."
+  ayni:
+    baslik: "Both methods point to the same k"
+    kisa: "Decision"
+    metin: "Both the elbow and the silhouette say k = {d}. When the two methods agree, choosing k is easy. Change the spread of the groups and see when the methods part ways."
+  farkli:
+    baslik: "The two methods point to different k"
+    kisa: "Decision"
+    metin: "The elbow says k = {d}, the silhouette says k = {e}; the brass bar is the elbow's k. The methods part ways when the groups mix, or when one customer far from the rest gets a cluster of its own. Then you look at what the data means: how many customer groups will the café run separate campaigns for? That question, not a formula, decides k."
+hesap:
+  - "W(k) = Σ ‖x − μ‖², W(1) = {w1:1}"
+  - "s = (b − a) / max(a, b) = {s:2}"
+girdiler:
+  yayilim:
+    etiket: "Spread of the groups"
+    ipucu: "Between 0.25 and 3. Each customer is moved this many times as far from the middle of its group; 1 is the data itself."
+uyarilar:
+  karisik: "The groups have mixed. With a spread of 2.5 or more the silhouette points to k = 2; the silhouette averages are close to each other and no k clearly stands out."
+etiketler:
+  kEkseni: "number of clusters k"
+cozumluSoru:
+  soru: "For k = 1 to 5, the sums of squares of some data are 200, 80, 30, 25 and 22. Where is the elbow?"
+  adimlar:
+    - "The line joining the first and last tops is 200 at k = 1 and 22 at k = 5; it falls 44.5 per step. The line is at 155.5 for k = 2, 111 for k = 3 and 66.5 for k = 4."
+    - "How far the sum sits below the line: 75.5 at k = 2, 81 at k = 3, 41.5 at k = 4."
+    - "The biggest gap is at k = 3."
+  cevap: "The elbow is k = 3. The sum falls fast up to 3 and slowly after."
+sorular:
+  - soru: "Why not pick the k with the smallest sum of squares?"
+    secenekler:
+      - "The sum always falls as k grows; the smallest sum is when every point is its own cluster"
+      - "The sum grows as k grows"
+      - "k-means does not compute the sum of squares"
+    dogru: 0
+    aciklama: "Every new centre pulls some points closer. So we only look at when the sum starts to fall slowly."
+  - soru: "What does a negative silhouette for a point mean?"
+    secenekler:
+      - "The point fits its cluster very well"
+      - "The point is closer to another cluster than to its own"
+      - "The point is an outlier and should be deleted"
+    dogru: 1
+    aciklama: "A negative s means b is smaller than a: the points of the nearest other cluster are closer on average."
+  - soru: "Why is the silhouette not computed for k = 1?"
+    secenekler:
+      - "b needs another cluster"
+      - "The sum of squares is zero with one cluster"
+      - "k-means does not run with k = 1"
+    dogru: 0
+    aciklama: "b is the average distance to the nearest other cluster. With a single cluster there is no other cluster."
+kaynaklar:
+  - eser: "Rousseeuw, Silhouettes: A graphical aid to the interpretation and validation of cluster analysis, Journal of Computational and Applied Mathematics, 1987"
+    baslik: "Silhouette"
+  - eser: "Satopää, Albrecht, Irwin and Raghavan, Finding a kneedle in a haystack: Detecting knee points in system behavior, ICDCS Workshops, 2011"
+    baslik: "Knee point"
+---
