@@ -16,7 +16,6 @@ export {
 } from './arazi.ts';
 export {
   birim,
-  etiketYeri,
   icinde,
   okBasiYolu,
   okCizgisi,

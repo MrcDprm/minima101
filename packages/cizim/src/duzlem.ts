@@ -36,17 +36,6 @@ export function okBasiYolu(x0: number, y0: number, x1: number, y1: number, boy =
   return `M${x1.toFixed(1)} ${y1.toFixed(1)} L${(bx - dy * en).toFixed(1)} ${(by + dx * en).toFixed(1)} L${(bx + dy * en).toFixed(1)} ${(by - dx * en).toFixed(1)}Z`;
 }
 
-// Ok etiketinin yeri: ucun biraz ötesinde, okun doğrultusunda. Yazının hangi ucundan hizalanacağı yöne göre seçilir.
-export function etiketYeri(x0: number, y0: number, x1: number, y1: number, aralik = 16) {
-  const uzunluk = Math.hypot(x1 - x0, y1 - y0) || 1;
-  const dx = (x1 - x0) / uzunluk;
-  const dy = (y1 - y0) / uzunluk;
-  const x = x1 + dx * aralik;
-  const y = y1 + dy * aralik + 5;
-  const hiza: 'start' | 'middle' | 'end' = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
-  return { x, y, hiza };
-}
-
 // Yay: merkez, yarıçap ve iki açı, radyan cinsinden; sahnede y aşağı baktığı için açı işareti çevrilir.
 export function yayYolu(cx: number, cy: number, r: number, a0: number, a1: number): string {
   const x0 = cx + r * Math.cos(a0);
