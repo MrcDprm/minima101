@@ -116,3 +116,55 @@ export function evrim(mutasyonOrani: number, tohum: number): { nesiller: string[
   if (!ilkCocuk) throw new Error('nüfus en az iki birey olmalı');
   return { nesiller, ilkCocuk };
 }
+
+// Gerçek sayılı genetik algoritma: kromozom bit dizisi değil sayı dizisidir, örneğin bir ağın ağırlıkları.
+// Seçim, elitizm ve tek noktalı çaprazlama yukarıdakiyle aynı; mutasyon bit çevirmek yerine gene normal
+// dağılımdan küçük bir sayı ekler.
+export const GERCEK_GA = { nufus: 20, nesil: 100, turnuva: 2, baslangic: 1 } as const;
+
+export interface GercekCocuk {
+  readonly anne: Turnuva;
+  readonly baba: Turnuva;
+  readonly kesim: number;
+  readonly caprazlanmis: readonly number[];
+  readonly mutasyonlu: readonly number[];
+  readonly degisen: readonly number[];
+}
+
+// Rastgele sayıların sırası: başlangıçta her gen için bir sayı, −1 ile 1 arasında; her çocukta iki turnuva,
+// kesim noktası ve her gen için bir sayı, gen mutasyona uğrarsa ardından bir normal sayı.
+export function gercekEvrim(
+  gen: number,
+  uygunlukOf: (kromozom: readonly number[]) => number,
+  oran: number,
+  sapma: number,
+  tohum: number,
+): { nesiller: number[][][]; ilkCocuk: GercekCocuk } {
+  const r = tohumluUretec(tohum);
+  const { nufus: N, nesil, turnuva, baslangic: B } = GERCEK_GA;
+  const ilk = Array.from({ length: N }, () => Array.from({ length: gen }, () => r.aralik(-B, B)));
+  const nesiller = [ilk];
+  let ilkCocuk: GercekCocuk | null = null;
+  for (let g = 0; g < nesil; g++) {
+    const nufus = nesiller[g] ?? ilk;
+    const uygun = nufus.map(uygunlukOf);
+    const yeni = [nufus[enBuyuguSec(uygun)] ?? []];
+    while (yeni.length < N) {
+      const anne = turnuvaSec(uygun, turnuva, r);
+      const baba = turnuvaSec(uygun, turnuva, r);
+      const kesim = r.tamsayi(1, gen - 1);
+      const caprazlanmis = [...(nufus[anne.kazanan] ?? []).slice(0, kesim), ...(nufus[baba.kazanan] ?? []).slice(kesim)];
+      const degisen: number[] = [];
+      const mutasyonlu = caprazlanmis.map((x, i) => {
+        if (r.sayi() >= oran) return x;
+        degisen.push(i);
+        return x + r.normal(0, sapma);
+      });
+      ilkCocuk ??= { anne, baba, kesim, caprazlanmis, mutasyonlu, degisen };
+      yeni.push(mutasyonlu);
+    }
+    nesiller.push(yeni);
+  }
+  if (!ilkCocuk) throw new Error('nüfus en az iki birey olmalı');
+  return { nesiller, ilkCocuk };
+}
