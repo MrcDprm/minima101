@@ -1,0 +1,101 @@
+---
+baslik: Gezgin satıcı problemi nedir, en yakın komşu ve 2-opt nasıl çalışır
+terim: Travelling salesman problem
+karsilik: Gezgin satıcı problemi
+tanim: Verilen şehirlerin her birine bir kez uğrayıp başlangıca dönen en kısa turu bulma problemi; şehir sayısı arttıkça olası tur sayısı çok hızlı büyür.
+zorluk: orta
+sure: 8
+adimlar:
+  sehirler:
+    baslik: Her ile bir kez uğra, başa dön
+    kisa: "İller"
+    metin: "Haritada 10 il var, dairenin içindeki sayı ilin numarası. Satıcı pirinç renkli ilden çıkacak, her ile bir kez uğrayacak ve başladığı yere dönecek. Amaç toplam yolu en kısa tutmak. Uzaklıklar kuş uçuşu ve kilometre cinsinden."
+  kaba:
+    baslik: Bütün turları denemek
+    kisa: "Kaba kuvvet"
+    metin: "İlk il sabit kalınca kalan 9 il 9! farklı sırayla gezilebilir. Her tur iki yönde de sayıldığı için farklı tur sayısı {turSayisi:0}. Bilgisayar bunları bir saniyenin altında dener. Ama 20 ilde tur sayısı 60 milyon milyarı geçer; il sayısı arttıkça bütün turları denemek imkansızlaşır. Bu yüzden iyi bir turu hızlı bulan yöntemler kullanılır."
+  komsu:
+    baslik: En yakın komşuya git
+    kisa: "En yakın komşu"
+    metin: "Basit bir kural: bulunduğun ilden henüz gidilmemiş en yakın ile git. Başlangıç iline en yakın il {d:0} km uzakta, satıcı oraya geçti."
+  tekrar:
+    baslik: Kural yeniden uygulanır
+    kisa: "Sonraki il"
+    metin: "Yeni ilden de gidilmemiş en yakın il seçildi, bu kenar {d:0} km. Yol şimdilik {uzunluk:0} km."
+  devam:
+    baslik: Tur tamamlandı
+    kisa: "Tur"
+    metin: "Kural her ile uğrayana kadar sürdü, sonra satıcı başlangıç iline döndü. Turun uzunluğu {uzunluk:0} km. En yakın komşu hızlıdır ama açgözlüdür: sona kalan iller çoğu zaman birbirinden uzak düşer ve dönüş yolu uzar."
+  ikiopt:
+    baslik: "2-opt: iki kenarı değiştir"
+    kisa: "2-opt"
+    metin: "Turdan iki kenar silinip aradaki parça ters çevrilince iki yeni kenar oluşur. 2-opt bütün kenar çiftlerini dener ve turu en çok kısaltanı uygular. Pirinç renkli iki kenar yeni; tur {kazanc:0} km kısaldı ve {uzunluk:0} km oldu. Birbirini kesen iki kenar bu yolla her zaman kısaltılabilir."
+  iyilestir:
+    baslik: "2-opt, adım {adim}"
+    kisa: "2-opt {adim}"
+    metin: "Yeni turda yine kısaltan bir çift bulundu. Tur {kazanc:0} km daha kısaldı ve {uzunluk:0} km oldu."
+  eniyi:
+    baslik: En kısa tura ulaşıldı
+    kisa: "En kısa tur"
+    metin: "Tur {uzunluk:0} km ve hiçbir iki kenar değişikliği onu kısaltmıyor. Bu, bütün turlar denenerek bulunan en kısa turla aynı. Bu başlangıçta yerel arama en iyiyi buldu, ama bunun garantisi yok; başka bir başlangıç ili dene."
+  yerel:
+    baslik: Yerel en iyide durdu
+    kisa: "Yerel en iyi"
+    metin: "Tur {uzunluk:0} km ve hiçbir iki kenar değişikliği onu kısaltmıyor. Ama en kısa tur {fark:0} km daha kısa. 2-opt bir yerel aramadır: tepe tırmanma gibi yalnızca bulunduğu turun komşularına bakar ve yerel bir en iyide takılabilir."
+hesap:
+  - "d(A, B) = √(Δx² + Δy²), km"
+  - "en yakın komşu turu: {nnUzunluk:0} km"
+  - "2-opt sonrası: {optUzunluk:0} km"
+  - "en kısa tur: {enKisa:0} km"
+girdiler:
+  bas:
+    etiket: Başlangıç ili
+    ipucu: 1 ile 10 arasında. Sahnede her ilin içinde numarası yazar.
+etiketler:
+  ist: İstanbul
+  izm: İzmir
+  ant: Antalya
+  ank: Ankara
+  kay: Kayseri
+  sam: Samsun
+  erz: Erzurum
+  van: Van
+  diy: Diyarbakır
+  gaz: Gaziantep
+  uzunluk: "Uzunluk: {uzunluk:0} km"
+cozumluSoru:
+  soru: Köşeleri A(0, 0), B(0, 3), C(4, 3) ve D(4, 0) olan dikdörtgende tur A, C, B, D sırasıyla gidiyor. Turun uzunluğu kaç? 2-opt bu turu nasıl kısaltır?
+  adimlar:
+    - AC = 5, CB = 4, BD = 5, DA = 4; toplam 18.
+    - AC ve BD kenarları dikdörtgenin köşegenleri, birbirini kesiyorlar.
+    - Bu iki kenar silinip aradaki C, B parçası ters çevrilince tur A, B, C, D olur.
+    - AB = 3, BC = 4, CD = 3, DA = 4; toplam 14.
+  cevap: Tur 18'den 14'e iner. 2-opt kesişen iki kenarı kaldırıp yerine kesişmeyen iki kenar koydu.
+sorular:
+  - soru: 5 ilde ilk il sabit kalınca kaç farklı tur vardır?
+    secenekler:
+      - "12"
+      - "24"
+      - "120"
+    dogru: 0
+    aciklama: Kalan 4 il 4! = 24 sırayla gezilir, her tur iki yönde sayıldığı için 12 farklı tur kalır.
+  - soru: En yakın komşu neden en kısa turu garanti etmez?
+    secenekler:
+      - Rastgele sayı kullandığı için
+      - Her adımda yalnızca o anki en yakın ile bakar, sonraki adımların bedelini hesaba katmaz
+      - Uzaklıkları yaklaşık ölçtüğü için
+    dogru: 1
+    aciklama: Açgözlü bir seçim o an kazandırır ama sona kalan illeri uzağa bırakabilir.
+  - soru: 2-opt durduğunda tur için ne söylenebilir?
+    secenekler:
+      - Kesinlikle en kısa turdur
+      - Hiçbir iki kenar değişikliği onu kısaltmaz, ama daha kısa bir tur olabilir
+      - Turda birbirini kesen kenarlar kalır
+    dogru: 1
+    aciklama: 2-opt bir yerel aramadır. Durduğu tur yerel bir en iyidir; Erzurum'dan başlayınca bunu sahnede görebilirsin.
+kaynaklar:
+  - eser: "Croes, A method for solving traveling-salesman problems, Operations Research 6(6), 1958"
+    baslik: "2-opt"
+  - eser: "Rosenkrantz, Stearns ve Lewis, An analysis of several heuristics for the traveling salesman problem, SIAM Journal on Computing 6(3), 1977"
+    baslik: "Nearest neighbor"
+---
