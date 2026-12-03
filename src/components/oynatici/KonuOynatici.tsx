@@ -6,7 +6,7 @@ import KendiniSina, { type Soru } from '@/components/konu/KendiniSina.tsx';
 import Sahne, { secilebilirMi, secimBilgisi } from '@/components/sahneler/Sahne.tsx';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
-import { donusumOf } from '@/lib/donusum.ts';
+import { donusumOf, tutamacYeri } from '@/lib/donusum.ts';
 import { adimAnahtari, girdiUygula, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
 import type { KonuMetni } from '@/lib/metin-semasi.ts';
 import { UI, type Dil } from '@/i18n/ui.ts';
@@ -215,16 +215,8 @@ export default function KonuOynatici(props: Props) {
   const aletAdi = (girdiIdleri: readonly string[]) => girdiIdleri.map((id) => metin.girdiler[id]?.etiket ?? id).join(', ');
   const tutamaclar: Tutamac[] = donusum
     ? aletler.flatMap((a) => {
-        const yer = a.yer(girdi, frame);
-        if (!yer) return [];
-        const p = donusum.ileri(yer);
-        const c = donusum.capa(yer);
-        if (![p.x, p.y, c.x, c.y].every(Number.isFinite)) return [];
-        const t: Tutamac = { id: a.id, ad: aletAdi(a.girdiler), x: p.x, y: p.y, cx: c.x, cy: c.y, yon: a.yon };
-        if (yer.genislik === undefined || yer.yukseklik === undefined) return [t];
-        // Kutunun boyu sahne biriminden piksele: köşesinin yeri ile merkezinin farkı.
-        const k = donusum.ileri({ x: yer.x + yer.genislik / 2, y: (yer.y ?? 0) + yer.yukseklik / 2 });
-        return [{ ...t, genislik: Math.abs(k.x - p.x) * 2, yukseklik: Math.abs(k.y - p.y) * 2 }];
+        const yer = tutamacYeri(a, donusum, girdi, frame);
+        return yer ? [{ ...yer, id: a.id, ad: aletAdi(a.girdiler), yon: a.yon }] : [];
       })
     : [];
   const seciliGirdiler = new Set(aletler.find((a) => a.id === aletSecim)?.girdiler ?? []);
@@ -343,6 +335,7 @@ export default function KonuOynatici(props: Props) {
                 degerler={doldurulan}
                 dil={dil}
                 dar={dar}
+                tutamaclar={tutamaclar}
                 secim={secim}
                 onSec={secilebilir ? setSecim : undefined}
                 kalem={etkinKalem}
