@@ -1,0 +1,106 @@
+---
+baslik: What the artificial bee colony algorithm is and how it works
+terim: Artificial bee colony
+karsilik: Artificial bee colony
+tanim: A search method in which employed, onlooker and scout bees share food sources; employed bees improve their sources nearby, onlookers go to good sources, scouts leave sources that stop improving and look for new ones.
+zorluk: orta
+sure: 9
+adimlar:
+  kaynaklar:
+    baslik: Food sources
+    kisa: "Sources"
+    metin: "The map shows a surface from above: darker tones are higher. 10 food sources were placed on the surface at random. The quality of a source is the height where it stands. The triangle marks the highest point; the colony does not know where it is."
+  isci:
+    baslik: An employed bee improves its source
+    kisa: "Employed"
+    metin: "Each source has an employed bee. The bee tries a new point near the source: it shifts a random axis by a random multiple of the difference to another source. The outlined source has height {fKaynak:3}, the blue candidate {fAday:3}. The candidate is higher, so the source moves there. In the first round the candidates of {kabulSayisi} employed bees were accepted; the trial counters of the rejected ones went up by 1."
+  ret:
+    baslik: The employed bee's candidate was rejected
+    kisa: "Employed"
+    metin: "Each source has an employed bee. The bee tries a new point near the source: it shifts a random axis by a random multiple of the difference to another source. The outlined source has height {fKaynak:3}, the blue candidate {fAday:3}. The candidate is lower, so the source stays and its trial counter goes up by 1. In the first round no employed bee's candidate was accepted."
+  gozcu:
+    baslik: Onlookers go to good sources
+    kisa: "Onlooker"
+    metin: "Onlooker bees wait in the hive and choose a source by watching the employed bees dance. The probability of choosing a source is its height divided by the total height of all sources. The outlined source is the most likely, with probability {pEnBuyuk:2}; the lowest source has probability {pEnKucuk:2}. An onlooker also tries a candidate for the source it chose, so good sources are probed more often."
+  kasif:
+    baslik: A scout bee finds a new source
+    kisa: "Scout"
+    metin: "In round {kasifTur} the trial counter of a source passed the limit {limit}: the source had not improved for a long time. Its employed bee left it, became a scout and found a new source at random on the map. The old source had height {fEski:3}, the new one {fYeni:3}. Scouts let the colony leave the peaks it is stuck on."
+  tur:
+    baslik: "Round {tur}"
+    kisa: "Round {tur}"
+    metin: "Each round has an employed, an onlooker and a scout phase. The best source found so far is {enIyiDeger:3}; the red ring is there. Up to this round {kasifSayisi} sources were abandoned."
+  zirve:
+    baslik: The colony found the highest point
+    kisa: "Summit"
+    metin: "The best source is {enIyiDeger:3}; the highest point has height 1 and the best source is close to it. The colony first got there in round {bulundugu}. In 40 rounds {kasifSayisi} sources were abandoned and replaced by random sources."
+  bastan:
+    baslik: A source started near the summit
+    kisa: "From start"
+    metin: "In the random spread one source already landed near the highest point at the start. The best source is {enIyiDeger:3}, the highest point has height 1. Try another seed to see how the colony searches for the summit."
+  yaklasti:
+    baslik: The colony stayed on the slope of the highest peak
+    kisa: "Slope"
+    metin: "After 40 rounds the best source is {enIyiDeger:3}. This source is on the slope of the highest peak; going uphill from it leads to the highest point, but in 40 rounds no source came close to the summit. In 40 rounds {kasifSayisi} sources were abandoned. Try another seed."
+  takildi:
+    baslik: The colony stayed on a local peak
+    kisa: "Local peak"
+    metin: "After 40 rounds the best source is {enIyiDeger:3}. This source is not on the highest peak but on a lower one; going uphill from it leads to the top of that peak, not to the highest point. In 40 rounds {kasifSayisi} sources were abandoned. Try another seed."
+hesap:
+  - "candidate: v_j = x_j + φ (x_j − k_j), φ between −1 and 1"
+  - "onlooker choice probability: p_i = f_i / Σ f"
+  - "{kaynak} sources, trial limit {limit}"
+girdiler:
+  yuzey:
+    etiket: Surface
+    ipucu: 1 one peak, 2 two peaks, 3 many peaks. On the two-peak surface the lower peak is broad and near the centre, the higher one narrow and in a corner.
+  limit:
+    etiket: Trial limit
+    ipucu: Between 0 and 50. A source that does not improve in more trials than this is abandoned.
+  tohum:
+    etiket: Seed
+    ipucu: Between 1 and 99. Changes the starting sources and every random number. random.seed in the code gives other numbers; the last cell of the notebook produces the numbers on the scene.
+uyarilar:
+  sabirsiz: The trial limit is very small. Sources are abandoned after a few failed trials; the colony leaves good sources before improving them and the search gets close to random trials.
+  inatci: The trial limit is very large. Scouts almost never appear; a source that is stuck is kept and the colony does not look at new places.
+etiketler:
+  yukseklik: Height
+  grafik: Best source
+  tur: "Round {tur}"
+  enIyi: "Best: {enIyiDeger:3}"
+cozumluSoru:
+  soru: Three sources have heights 0.2, 0.3 and 0.5. What is the probability that an onlooker chooses each source? If the onlooker's random number is 0.45, which source does it choose?
+  adimlar:
+    - Total height 0.2 + 0.3 + 0.5 = 1.
+    - The probabilities are 0.2, 0.3 and 0.5.
+    - The cumulative probabilities are 0.2, 0.5 and 1.
+    - 0.45 first falls below the second cumulative value.
+  cevap: The probabilities are 0.2, 0.3 and 0.5; the onlooker chooses the second source. This is the roulette wheel from the selection methods topic.
+sorular:
+  - soru: When does a scout bee appear?
+    secenekler:
+      - Once every round
+      - When the trial counter of a source passes the limit
+      - When the best source is found
+    dogru: 1
+    aciklama: If a source does not improve in more trials than the limit, its employed bee leaves it and looks for a new random source.
+  - soru: How do onlookers choose sources?
+    secenekler:
+      - By the source's distance to the hive
+      - With probability proportional to height
+      - All of them in turn
+    dogru: 1
+    aciklama: The choice is made with a roulette wheel. High sources are chosen more often, but low sources still have a chance.
+  - soru: What happens if the trial limit is very small?
+    secenekler:
+      - The colony quickly leaves good sources too and the search gets close to random trials
+      - No scout ever appears
+      - The sources never change
+    dogru: 0
+    aciklama: A small limit increases exploration but leaves a good source before probing its surroundings enough.
+kaynaklar:
+  - eser: "Karaboğa, An idea based on honey bee swarm for numerical optimization, Erciyes University technical report TR06, 2005"
+    baslik: "Artificial bee colony"
+  - eser: "Karaboğa and Baştürk, A powerful and efficient algorithm for numerical function optimization: artificial bee colony algorithm, Journal of Global Optimization 39, 2007"
+    baslik: "ABC"
+---

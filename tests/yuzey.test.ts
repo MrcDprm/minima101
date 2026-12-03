@@ -1,10 +1,14 @@
+import { resolveStates } from '@root101/cekirdek';
 import { describe, expect, it } from 'vitest';
 import { BOLGE, ESIKLER, geriHx, geriHy, HARITA, hx, hy, SAHNE, yuzeyYerlesimi } from '@/components/sahneler/YuzeySahnesi.tsx';
 import { donusumOf } from '@/lib/donusum';
+import { YAZILMIS } from '@/lib/katalog';
+import { varsayilanGirdi } from '@/lib/konu';
 import { sahneVerisi } from '@/lib/sahne';
 import { tohumluUretec } from '@/lib/rastgele';
 import { ALAN, alanaSigdir, tepeNoktasi, YUZEY_ADLARI, yukseklik, type YuzeyAdi } from '@/lib/yuzey';
 import { bantlar, yuzeyVerisi } from '@/lib/yuzey-bant';
+import { etiketMetinleri } from './etiket-metinleri';
 
 const N = 200;
 const izgara = (ad: YuzeyAdi) =>
@@ -256,5 +260,50 @@ describe('yüzey sahnesi', () => {
       expect(p.y).toBeLessThan(g.y + g.yukseklik);
     }
     expect(y.yazilar).toEqual([{ id: 'yazi-tur', x: 350, y: 230, metin: 'Tur 4', opak: 1 }]);
+  });
+});
+
+const yuzeyKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'yuzey' ? [{ ...y, yuzeyler: y.konu.sahne.yuzeyler }] : []));
+
+describe.each(yuzeyKonulari.map((y) => [y.yol, y] as const))('%s yüzey sahnesi', (_, { konu, klasor, yuzeyler }) => {
+  const girdiler = [varsayilanGirdi(konu)];
+  for (const g of konu.girdiler) {
+    for (let k = 0; k <= 4; k++) girdiler.push({ ...varsayilanGirdi(konu), [g.id]: g.min + ((g.max - g.min) * k) / 4 });
+  }
+  const etiketler = etiketMetinleri(klasor);
+  const veri = yuzeyVerisi(yuzeyler);
+
+  it('her karede yüzey konunun yüzeylerinden biri, ajanlar alanın içinde, yazılar sağdaki bölgeye sığar', () => {
+    const b = BOLGE.yazi;
+    for (const girdi of girdiler) {
+      resolveStates(konu.uret(girdi).timeline).forEach((d, i) => {
+        const yer = `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`;
+        const ad = d['yuzey']?.['ad'];
+        expect(yuzeyler as readonly unknown[], yer).toContain(ad);
+        // Tahmin noktaları gri kurtta liderin öbür yanına, alanın dışına düşebilir; sahne onları kenara çeker.
+        for (const [id, e] of Object.entries(d)) {
+          if (!(id.startsWith('ajan-') || id === 'en-iyi') || id.startsWith('ajan-tahmin-')) continue;
+          for (const eksen of ['x', 'y']) {
+            const v = e[eksen];
+            expect(typeof v, `${yer}, ${id}`).toBe('number');
+            expect(Math.abs(v as number), `${yer}, ${id}`).toBeLessThanOrEqual(ALAN.max);
+          }
+        }
+        const y = yuzeyYerlesimi(veri, d, etiketler, { ...d['deger'], ...d['hesap'] }, 'tr');
+        const kutular = y.yazilar.map((t) => ({ id: t.id, x: t.x, y: t.y - 15, genislik: t.metin.length * 15 * 0.62, yukseklik: 15 * 1.3 }));
+        for (const k of kutular) {
+          expect(k.x, `${yer}, ${k.id}`).toBeGreaterThanOrEqual(b.x);
+          expect(k.x + k.genislik, `${yer}, ${k.id}`).toBeLessThanOrEqual(b.x + b.genislik);
+          expect(k.y, `${yer}, ${k.id}`).toBeGreaterThanOrEqual(b.y);
+          expect(k.y + k.yukseklik, `${yer}, ${k.id}`).toBeLessThanOrEqual(b.y + b.yukseklik);
+        }
+        for (let p = 0; p < kutular.length; p++) {
+          for (let q = p + 1; q < kutular.length; q++) {
+            const [m, n] = [kutular[p], kutular[q]];
+            if (m && n) expect(m.y + m.yukseklik <= n.y || n.y + n.yukseklik <= m.y, `${yer}, ${m.id} ${n.id}`).toBe(true);
+          }
+        }
+      });
+    }
   });
 });
