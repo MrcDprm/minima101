@@ -144,6 +144,11 @@ export default function YuzeySahnesi({ yuzey, frame, baslik, etiketler, degerler
         {cizim?.bantlar.map((d, i) => (
           <path key={i} d={d} fill={BANT_RENKLERI[i + 1]} fillRule="evenodd" stroke={RENK.murekkep} strokeWidth={0.8} strokeOpacity={0.4} />
         ))}
+      </g>
+      <rect x={HARITA.x} y={HARITA.y} width={HARITA.boy} height={HARITA.boy} fill="none" stroke={RENK.murekkep} strokeWidth={1.5} />
+
+      {/* Ajanlar kırpılmaz: koordinatları alana çekildiği için en fazla yarıçapları kadar kenardan taşarlar. */}
+      <g>
         {izler.map((iz) => (
           <line key={iz.id} x1={iz.x1} y1={iz.y1} x2={iz.x2} y2={iz.y2} stroke={RENK.murekkep} strokeWidth={1.2} strokeLinecap="round" opacity={0.55 * iz.opak} />
         ))}
@@ -177,7 +182,6 @@ export default function YuzeySahnesi({ yuzey, frame, baslik, etiketler, degerler
           </g>
         )}
       </g>
-      <rect x={HARITA.x} y={HARITA.y} width={HARITA.boy} height={HARITA.boy} fill="none" stroke={RENK.murekkep} strokeWidth={1.5} />
 
       <g>
         <text x={l.x} y={l.y + 12} className="sahne-etiketi">
