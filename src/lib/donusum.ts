@@ -8,6 +8,7 @@ import { SAHNE as GRAFIK_SAHNESI } from '@/components/sahneler/GrafikSahnesi.tsx
 import { SAHNE as PIKSEL_SAHNESI } from '@/components/sahneler/PikselSahnesi.tsx';
 import { SAHNE as TEZGAH_SAHNESI } from '@/components/sahneler/TezgahSahnesi.tsx';
 import { geriX, geriY, olcekOf as veriOlcegi, SAHNE as VERI_SAHNESI, vx, vy } from '@/components/sahneler/VeriSahnesi.tsx';
+import { geriHx, geriHy, hx, hy, SAHNE as YUZEY_SAHNESI } from '@/components/sahneler/YuzeySahnesi.tsx';
 import type { AletYeri } from './konu.ts';
 import type { SahneVerisi } from './sahne.ts';
 
@@ -52,6 +53,11 @@ export function donusumOf(sahne: SahneVerisi): Donusum | null {
     const o = veriOlcegi(sahne.veri);
     const ileri = (n: AletYeri) => ({ x: vx(o, n.x), y: vy(o, n.y ?? 0) });
     return { ...VERI_SAHNESI, ileri, capa: ileri, geri: (x, y) => ({ x: geriX(o, x), y: geriY(o, y) }) };
+  }
+  if (sahne.tur === 'yuzey') {
+    // Yüzeyde tutamacın yeri yüzey koordinatındadır, örneğin bir ajanın başlangıç noktası.
+    const ileri = (n: AletYeri) => ({ x: hx(n.x), y: hy(n.y ?? 0) });
+    return { ...YUZEY_SAHNESI, ileri, capa: ileri, geri: (x, y) => ({ x: geriHx(x), y: geriHy(y) }) };
   }
   // Bu sahnelerin birimi zaten sahne pikselidir: konu tutamacın yerini pikselle verir.
   const piksel = { tezgah: TEZGAH_SAHNESI, carklar: CARK_SAHNESI, grafik: GRAFIK_SAHNESI, agac: AGAC_SAHNESI, ag: AG_SAHNESI, piksel: PIKSEL_SAHNESI } as const;

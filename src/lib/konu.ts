@@ -1,4 +1,5 @@
 import type { SceneState, Timeline } from '@root101/cekirdek';
+import type { YuzeyAdi } from './yuzey.ts';
 
 // Kendin dene bölümündeki bir sayı girdisi. Sınırlar kaydırıcıyı da, doğrulamayı da belirler.
 export interface Girdi {
@@ -67,7 +68,9 @@ export type SahneTanimi =
   | { readonly tur: 'carklar' }
   | { readonly tur: 'labirent'; readonly sayi: LabirentSayisi }
   | { readonly tur: 'agac' }
-  | { readonly tur: 'harita' };
+  | { readonly tur: 'harita' }
+  // Sürü algoritmalarının iki boyutlu yüzeyi; konuda kullanılabilecek hazır yüzeyler.
+  | { readonly tur: 'yuzey'; readonly yuzeyler: readonly YuzeyAdi[] };
 
 // Hesaplanan bir konunun ürettiği her şey. Adım kimlikleri "anahtar" ya da "anahtar@n" biçimindedir;
 // metin dosyasındaki adımlar anahtara göre aranır.

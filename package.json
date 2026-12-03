@@ -19,6 +19,7 @@
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
     "@root101/cekirdek": "file:vendor/root101-cekirdek-0.1.0.tgz",
     "astro": "^7.4.13",
+    "d3-contour": "^4.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -26,6 +27,7 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
+    "@types/d3-contour": "^3.0.6",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

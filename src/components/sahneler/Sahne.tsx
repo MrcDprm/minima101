@@ -13,6 +13,7 @@ import LabirentSahnesi, { labirentSecimi } from './LabirentSahnesi.tsx';
 import PikselSahnesi from './PikselSahnesi.tsx';
 import TezgahSahnesi from './TezgahSahnesi.tsx';
 import VeriSahnesi from './VeriSahnesi.tsx';
+import YuzeySahnesi from './YuzeySahnesi.tsx';
 
 interface Props {
   readonly sahne: SahneVerisi;
@@ -49,6 +50,7 @@ export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, 
   if (sahne.tur === 'agac') return <AgacSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
   if (sahne.tur === 'harita') return <HaritaSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'carklar') return <CarkSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
+  if (sahne.tur === 'yuzey') return <YuzeySahnesi yuzey={sahne.yuzey} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'grafik') return <GrafikSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   return <DuzlemSahnesi duzlem={sahne.duzlem} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;
 }
