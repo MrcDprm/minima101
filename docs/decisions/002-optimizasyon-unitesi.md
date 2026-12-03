@@ -35,7 +35,7 @@ Durum: onaylandı, 2026-12-02.
 
 **Seçilen yol:** `d3-contour`. Bantlar sayfa derlenirken hesaplanır, tarayıcıya yalnızca hazır SVG yolları gider; kütüphane siteye giden JavaScript'e girmez. Mevcut arazi sahnesinde fonksiyon zaten derleme sırasında örnekleniyor, aynı yol izlenir.
 
-**Yüzey fonksiyonu:** Gauss tepelerinin toplamı, tanım bölgesi iki eksende de −5 ile 5 arası. Üç hazır yüzey: tek tepe; iki tepe, alçağı başlangıca yakın ve aldatıcı; çok tepe, Rastrigin benzeri düzenli dizilmiş tepeler. Tepeler üst üste binince toplam 1'i aşabilir; bu yüzden her yüzey, ızgarada ölçülen en büyük değerine bölünerek 0 ile 1 arasına getirilir. Nedeni: en yüksek noktanın yeri ve değeri kesin bilinir, testlerde algoritmanın buraya ulaştığı denetlenebilir; değerler 0 ile 1 arasında kaldığı için renk bantları her yüzeyde aynı anlamı taşır. Rastrigin ve Ackley gibi bilinen test fonksiyonlarının adları metinde anılır.
+**Yüzey fonksiyonu:** Gauss tepelerinin toplamı, tanım bölgesi iki eksende de −5 ile 5 arası. Üç hazır yüzey: tek tepe; iki tepe, alçağı başlangıca yakın ve aldatıcı; çok tepe, Rastrigin benzeri düzenli dizilmiş tepeler. Tepeler üst üste binince toplam 1'i aşabilir; bu yüzden her yüzey en büyük değerine bölünerek 0 ile 1 arasına getirilir. En büyük değer önce kaba bir ızgarada aranır, sonra bulunan noktanın çevresinde gittikçe incelen ızgaralarla yeri daraltılır; yalnızca ızgara değeri kullanılsaydı iki ızgara noktası arasındaki değer 1'i biraz aşabilirdi. Hesap yüzey ilk kullanıldığında bir kez yapılır. Nedeni: en yüksek noktanın yeri ve değeri kesin bilinir, testlerde algoritmanın buraya ulaştığı denetlenebilir; değerler 0 ile 1 arasında kaldığı için renk bantları her yüzeyde aynı anlamı taşır. Rastrigin ve Ackley gibi bilinen test fonksiyonlarının adları metinde anılır.
 
 **Bedeli:** iki yeni bağımlılık, `d3-contour` ve `d3-array`, ikisi de yalnızca derlemede. Yeni bir sahne türü, onun çakışma testi ve uçtan uca testleri. Üç konu bu sahneye bağlı.
 
@@ -54,7 +54,8 @@ Mevcut düzen bozulmaz: hesap `src/lib/` altında, sahne `src/components/sahnele
 | `src/lib/yerel-arama.ts` | tepe tırmanma, rastgele yeniden başlatma, tavlama benzetimi |
 | `src/lib/genetik.ts` | kromozom, çaprazlama, mutasyon, seçim yöntemleri |
 | `src/lib/gezgin.ts` | şehirler, tur uzunluğu, en yakın komşu, 2-opt, karınca kolonisi |
-| `src/lib/yuzey.ts` | iki boyutlu yüzeyler ve derlemede bant hesabı |
+| `src/lib/yuzey.ts` | iki boyutlu yüzeyler, normalleştirme ve en yüksek nokta; tarayıcıya da gider |
+| `src/lib/yuzey-bant.ts` | derlemede `d3-contour` ile bant hesabı; tarayıcıya gitmez |
 | `src/lib/suru.ts` | parçacık sürüsü, yapay arı kolonisi, gri kurt |
 | `src/components/sahneler/YuzeySahnesi.tsx` | yeni sahne, türü `yuzey` |
 
