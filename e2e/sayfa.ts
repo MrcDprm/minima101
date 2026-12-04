@@ -1,11 +1,12 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-// Sayfayı açar ve konu sayfasındaki React adasının hazır olmasını bekler. Sayfa yüklendi sayıldığında adanın kodu
-// daha inmemiş olabilir, makine yüklüyken bu an uzar; o arada gelen tıklama ya da sürükleme hiçbir şey yapmaz ve test
-// yanlış yerde düşer. Astro, React kökünü kurduktan sonra adanın ssr işaretini kaldırır; bundan sonra gelen
-// tıklamayı React, ada henüz tam canlanmamışsa önce onu canlandırarak işler. Adanın kodu yüklenemezse işaret hiç
-// kalkmaz ve test burada zaman aşımıyla düşer. Adası olmayan sayfada bekleme hemen biter.
+// Konu sayfasını açar ve oynatıcı tam çalışır olana kadar bekler. Sayfa yüklendi sayıldığında React adası daha
+// kurulmamış, konunun modülü de inmemiş olabilir; kalemler, tutamaçlar ve dokunulan parçalar bu modül yüklenince
+// bağlanır, o arada gelen tıklama hiçbir şey yapmaz ve test yanlış yerde düşer. Oynatıcı modül yüklenince kökünü
+// data-hazir ile işaretler; o ana kadar React hidrasyonu bitirmiş, uyuşmazlık varsa hatasını da bildirmiş olur.
+// Sayfa açılamazsa ya da işaret süresinde gelmezse test burada, adresi söyleyen bir mesajla düşer.
 export async function ac(page: Page, adres: string): Promise<void> {
-  await page.goto(adres);
-  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+  const yanit = await page.goto(adres);
+  expect(yanit?.ok(), `${adres} açılamadı, yanıt ${yanit?.status()}`).toBe(true);
+  await expect(page.locator('.masa[data-hazir]'), `${adres} sayfasında oynatıcı hazır olmadı`).toBeAttached({ timeout: 15_000 });
 }
