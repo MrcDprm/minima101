@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ac } from './sayfa.ts';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('neuron101.tanitim', '1'));
@@ -17,7 +18,7 @@ async function merkez(page: Page, secici: string) {
 }
 
 test('vektörün ucu sürüklenince değerler ve sahne değişir, adım yerinde kalır, değer sınırda durur', async ({ page }) => {
-  await page.goto('/matematik/vektor/');
+  await ac(page, '/matematik/vektor/');
   await page.getByRole('button', { name: /^Sıradaki/ }).click();
   const tutamac = page.locator('.tutamac').first();
   await expect(tutamac).toBeVisible();
@@ -51,9 +52,7 @@ test('vektörün ucu sürüklenince değerler ve sahne değişir, adım yerinde 
 });
 
 test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', async ({ page }) => {
-  await page.goto('/matematik/vektor/');
-  // Ada hazır olmadan basılan Sıradaki kaybolur; hidrasyon bitince ssr işareti kalkar.
-  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+  await ac(page, '/matematik/vektor/');
   const sirdaki = page.getByRole('button', { name: /^Sıradaki/ });
   for (let i = 0; i < 3; i++) await sirdaki.click();
   const sayac = page.locator('.adim-sayaci');
@@ -89,7 +88,7 @@ test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', asy
 });
 
 test('tutamaç ok tuşlarıyla adım adım taşınır, ok tuşu konunun adımını değiştirmez', async ({ page }) => {
-  await page.goto('/matematik/vektor/');
+  await ac(page, '/matematik/vektor/');
   await page.getByRole('button', { name: /^Sıradaki/ }).click();
   const sayac = await page.locator('.adim-sayaci').textContent();
   // Halkaya tıklayınca odak ona geçer; ok tuşları adımı değil parçayı taşır.
@@ -102,7 +101,7 @@ test('tutamaç ok tuşlarıyla adım adım taşınır, ok tuşu konunun adımın
 });
 
 test('Dene sekmesinde kaydırıcı sahneyi hemen değiştirir, Varsayılana dön geri alır', async ({ page }) => {
-  await page.goto('/ornekten-ogrenmek/gradyan-inisi/');
+  await ac(page, '/ornekten-ogrenmek/gradyan-inisi/');
   await page.getByRole('tab', { name: 'Dene' }).click();
   const kutu = page.getByLabel('Öğrenme oranı, lr');
   await kutu.fill('1.05');
@@ -117,7 +116,7 @@ test('Dene sekmesinde kaydırıcı sahneyi hemen değiştirir, Varsayılana dön
 });
 
 test('gradyan inişinde top yamaçta sürüklenince başlangıç noktası değişir', async ({ page }) => {
-  await page.goto('/ornekten-ogrenmek/gradyan-inisi/');
+  await ac(page, '/ornekten-ogrenmek/gradyan-inisi/');
   const p = await merkez(page, '.tutamac');
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
@@ -130,7 +129,7 @@ test('gradyan inişinde top yamaçta sürüklenince başlangıç noktası deği�
 });
 
 test('matris hücresine tıklanınca değeri yazılmaya hazır açılır, yeni değer çarpımı değiştirir', async ({ page }) => {
-  await page.goto('/matematik/matris-carpimi/');
+  await ac(page, '/matematik/matris-carpimi/');
   await page.getByRole('button', { name: /^Sıradaki/ }).click();
   const hucre = page.getByRole('button', { name: "B'nin üçüncü satırı, ikinci sütunu" });
   await expect(hucre).toBeVisible();
@@ -149,7 +148,7 @@ test('matris hücresine tıklanınca değeri yazılmaya hazır açılır, yeni d
 });
 
 test('labirentte kalemle duvar çizilir, hedef kapanınca yol olmadığı söylenir, hazır harita geri getirir', async ({ page }) => {
-  await page.goto('/arama/bfs/');
+  await ac(page, '/arama/bfs/');
   await page.getByRole('button', { name: 'Duvar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Duvar', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const svg = page.locator('.labirent-sahnesi');
@@ -197,7 +196,7 @@ test('labirentte kalemle duvar çizilir, hedef kapanınca yol olmadığı söyle
 });
 
 test('oyun ağacında yaprağa tıklanıp puanı değiştirilince kökün değeri değişir', async ({ page }) => {
-  await page.goto('/arama/minimax/');
+  await ac(page, '/arama/minimax/');
   const yaprak = page.getByRole('button', { name: 'Birinci dalın birinci yaprağı' });
   await expect(yaprak).toBeVisible();
   await yaprak.click();
@@ -210,7 +209,7 @@ test('oyun ağacında yaprağa tıklanıp puanı değiştirilince kökün değer
 });
 
 test('kısıt haritasında bölgeye dokununca bölge sıranın başına geçer', async ({ page }) => {
-  await page.goto('/arama/kisit-saglama/');
+  await ac(page, '/arama/kisit-saglama/');
   const ilk = page.locator('.harita-sahnesi .harita-sira').nth(1);
   await expect(ilk).toHaveText('WA');
   await page.locator('.harita-bolgesi', { hasText: /^V$/ }).click();
@@ -218,7 +217,7 @@ test('kısıt haritasında bölgeye dokununca bölge sıranın başına geçer',
 });
 
 test('en küçük karelerde bir gün sürüklenince eğim yeniden hesaplanır', async ({ page }) => {
-  await page.goto('/ornekten-ogrenmek/en-kucuk-kareler/');
+  await ac(page, '/ornekten-ogrenmek/en-kucuk-kareler/');
   // Eğim adımının metni w'nin değerini yazar.
   await page.locator('.rota-satiri li').nth(4).locator('button').click();
   const metin = page.locator('.adim-karti .aciklama');

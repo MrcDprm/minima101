@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
+import { ac } from './sayfa.ts';
 
 // Yazılmış konuların Türkçe adresleri, konu.ts dosyalarındaki ünite ve slug alanlarından.
 const kok = new URL('../icerik/', import.meta.url);
@@ -34,12 +35,6 @@ test.beforeEach(async ({ page }, info) => {
     if (tanitimGoruldu) localStorage.setItem('neuron101.tanitim', '1');
   }, !info.title.startsWith('tanıtım'));
 });
-
-async function ac(page: Page, adres: string) {
-  await page.goto(adres);
-  // Ada hidrasyonu bitince ssr işareti kalkar; React sunucu çıktısını eşleştiremezse burada hata verir.
-  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
-}
 
 const kaymaz = (page: Page) =>
   page.evaluate(() => ({
