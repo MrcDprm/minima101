@@ -60,6 +60,22 @@ export interface Engel {
   readonly yumusak?: boolean;
 }
 
+// Bir doğru, bir eğrinin kısa bir parçası ya da bir okun gövdesi.
+export interface CizgiEngeli {
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+}
+
+// Hafif engeller: hatanın karesi gibi yarı saydam alanlar ve çizgiler. Etiket bunların üstüne gelmemeyi yeğler ama
+// onlardan kaçmak için ait olduğu şeyden uzaklaşmaz; yakında boş yer yoksa üstlerine yazılır. Önce zemin sayılır:
+// bir kareye binmek, bir çizgiye binmekten pahalıdır.
+export interface HafifEngeller {
+  readonly zeminler?: readonly Rect[];
+  readonly cizgiler?: readonly CizgiEngeli[];
+}
+
 // Etiket genişliğinin tahmini: italik etiket için karakter başına 0,62 em, bilerek geniş.
 export const etiketGenisligi = (metin: string, boy = ETIKET_BOYU): number => metin.length * boy * 0.62;
 
@@ -211,13 +227,13 @@ function adaylar(e: Etiket): Aday[] {
 
 // Çapalı etiketin yedek yerleri: çapanın çevresinde yarım boy aralıklı bir ızgara, etiket ortalanmış. Yerler
 // çapaya yakınlığına göre sıralanır; yaklaşık aynı uzaklıktakilerden tercih edilen yöne yakın olan önce gelir.
-// Çapadan dört boydan uzak yer denenmez ki etiket ait olduğu şeyden kopmasın.
-function izgara(e: Etiket): Aday[] {
+// Çapadan dört boydan uzak yer denenmez ki etiket ait olduğu şeyden kopmasın; sinir verilirse ondan uzak yer de.
+function izgara(e: Etiket, sinir = Infinity): Aday[] {
   const adim = e.boy / 2;
   const yari = { x: etiketGenisligi(e.metin, e.boy) / 2, y: e.boy * 0.65 };
   const yerler: { aday: Aday; uzaklik: number; benzerlik: number }[] = [];
   for (const c of e.capalar ?? []) {
-    const enUzak = c.r + 4 * e.boy;
+    const enUzak = Math.min(c.r + 4 * e.boy, sinir);
     const n = Math.hypot(c.yon[0], c.yon[1]) || 1;
     const [nx, ny] = [Math.ceil((yari.x + enUzak) / adim), Math.ceil((yari.y + enUzak) / adim)];
     for (let i = -nx; i <= nx; i++) {
@@ -235,23 +251,63 @@ function izgara(e: Etiket): Aday[] {
   return yerler.sort((p, q) => p.uzaklik - q.uzaklik || q.benzerlik - p.benzerlik).map((y) => y.aday);
 }
 
+// Bir çizginin kutunun içinde kalan boyu; kutuya girmeyen çizgide 0. Çizgi kutunun dört kenarıyla kırpılır.
+export function kutudakiBoy(k: Rect, c: CizgiEngeli): number {
+  const [dx, dy] = [c.x2 - c.x1, c.y2 - c.y1];
+  let [t0, t1] = [0, 1];
+  // Her kenar için çizginin o kenara doğru gidişi ve başlangıcın kenarın içinde kalan payı.
+  const kenarlar: readonly (readonly [number, number])[] = [
+    [-dx, c.x1 - k.x],
+    [dx, k.x + k.width - c.x1],
+    [-dy, c.y1 - k.y],
+    [dy, k.y + k.height - c.y1],
+  ];
+  for (const [p, q] of kenarlar) {
+    if (p === 0) {
+      // Kenara paralel çizgi kenarın dışındaysa kutuya hiç girmez.
+      if (q < 0) return 0;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 >= t1) return 0;
+  }
+  return (t1 - t0) * Math.hypot(dx, dy);
+}
+
 // Bir yerin bedeli: etiketin başka etiketlere, kesin engellere ve tutamaç halkalarına binen alanı. Önce gelen
 // ağır basar; bir etikete az binmek, bir noktaya çok binmekten pahalıdır.
 type Bedel = [number, number, number];
 const dahaAz = (p: Bedel, q: Bedel) => (p[0] !== q[0] ? p[0] < q[0] : p[1] !== q[1] ? p[1] < q[1] : p[2] < q[2]);
 const bos = (b: Bedel) => b[0] + b[1] + b[2] === 0;
 
-// Listedeki yerlerden pencereye sığan, çapasına fazla yaklaşmayan ve bedeli en az olanı. Bedeli sıfır olan ilk
-// yer hemen seçilir.
+function bedelOf(k: Rect, yerlesen: readonly Etiket[], engeller: readonly Engel[]): Bedel {
+  const bedel: Bedel = [0, 0, 0];
+  for (const b of yerlesen) bedel[0] += ortakAlan(k, etiketKutusu(b));
+  for (const g of engeller) bedel[g.yumusak ? 2 : 1] += ortakAlan(k, g.kutu);
+  return bedel;
+}
+
+// Yer hiçbir etikete ve engele binmiyor mu; ilk binişte durur.
+function bosMu(k: Rect, yerlesen: readonly Etiket[], engeller: readonly Engel[]): boolean {
+  return yerlesen.every((b) => ortakAlan(k, etiketKutusu(b)) === 0) && engeller.every((g) => ortakAlan(k, g.kutu) === 0);
+}
+
+// Yer pencereye sığıyor ve çapasına fazla yaklaşmıyorsa kutusu, yoksa null.
+function gecerliKutu({ etiket, capa }: Aday): Rect | null {
+  const k = etiketKutusu(etiket);
+  return !pencerede(k) || (capa && kutuUzakligi(k, capa.x, capa.y) < capa.r - 0.5) ? null : k;
+}
+
+// Listedeki geçerli yerlerden bedeli en az olanı. Bedeli sıfır olan ilk yer hemen seçilir.
 function enIyiYer(liste: readonly Aday[], yerlesen: readonly Etiket[], engeller: readonly Engel[]) {
-  let secilen: Etiket | undefined;
+  let secilen: Aday | undefined;
   let enAz: Bedel = [Infinity, Infinity, Infinity];
-  for (const { etiket: a, capa } of liste) {
-    const k = etiketKutusu(a);
-    if (!pencerede(k) || (capa && kutuUzakligi(k, capa.x, capa.y) < capa.r - 0.5)) continue;
-    const bedel: Bedel = [0, 0, 0];
-    for (const b of yerlesen) bedel[0] += ortakAlan(k, etiketKutusu(b));
-    for (const g of engeller) bedel[g.yumusak ? 2 : 1] += ortakAlan(k, g.kutu);
+  for (const a of liste) {
+    const k = gecerliKutu(a);
+    if (!k) continue;
+    const bedel = bedelOf(k, yerlesen, engeller);
     if (dahaAz(bedel, enAz)) {
       enAz = bedel;
       secilen = a;
@@ -261,20 +317,149 @@ function enIyiYer(liste: readonly Aday[], yerlesen: readonly Etiket[], engeller:
   return { secilen, enAz };
 }
 
+// Etiketin ait olduğu şeye uzaklığı: çapalı etiketin kutusunun çapasına, çapasız etiketin ilk yerine uzaklığı.
+const sahibineUzaklik = (e: Etiket, { etiket, capa }: Aday) =>
+  capa ? kutuUzakligi(etiketKutusu(etiket), capa.x, capa.y) : Math.hypot(etiket.x - e.x, etiket.y - e.y);
+
+// Etiket fontundaki harf genişlikleri, em cinsinden. Harfler tarayıcıda tek tek ölçülüp dört sınıfa toplandı;
+// listede olmayan harf 0,55 em sayılır. Sahnelerdeki etiketlerin çoğunda toplam, gerçek genişlikten yüzde 5'ten az
+// sapar.
+const HARF_GENISLIKLERI = new Map<string, number>(
+  (
+    [
+      [0.25, " ,.:;|iıjl'′·"],
+      [0.33, 'ftr()1₁₂'],
+      [0.63, '=+−0DNT∇'],
+      [0.8, 'mw'],
+    ] as const
+  ).flatMap(([genislik, harfler]) => [...harfler].map((h) => [h, genislik] as const)),
+);
+// Taban çizgisinden yalnızca x yüksekliğine kadar çıkan harfler ve taban çizgisinin altına sarkan harfler.
+const KISA_HARFLER = new Set('acemnorsuvwxzıçş=+−·,.₁₂');
+const SARKAN_HARFLER = new Set('gjpqyçşğf()/|,');
+
+// Etiketin her harfinin kapladığı yer, yaklaşık. Kısa harf taban çizgisinden 0,55 boy, öteki harfler 0,76 boy yukarı
+// çıkar; sarkan harf 0,2 boy aşağı iner. Etiket kutusu bundan bilerek geniştir. Hafif engellere harf kutularıyla
+// bakılır ki harflere değmeden yanından ya da arasından geçen bir çizgi etiketi yerinden etmesin.
+export function etiketHarfleri(e: Etiket): Rect[] {
+  const harfler = [...e.metin];
+  const genislikler = harfler.map((h) => (HARF_GENISLIKLERI.get(h) ?? 0.55) * e.boy);
+  const toplam = genislikler.reduce((t, g) => t + g, 0);
+  let x = e.hiza === 'start' ? e.x : e.hiza === 'end' ? e.x - toplam : e.x - toplam / 2;
+  const kutular: Rect[] = [];
+  harfler.forEach((h, i) => {
+    const ust = KISA_HARFLER.has(h) ? 0.55 : 0.76;
+    const alt = SARKAN_HARFLER.has(h) ? 0.2 : 0;
+    if (h !== ' ') kutular.push({ x, y: e.y - ust * e.boy, width: genislikler[i]!, height: (ust + alt) * e.boy });
+    x += genislikler[i]!;
+  });
+  return kutular;
+}
+
+// Kutuların hepsini içine alan en küçük kutu.
+function cevresi(kutular: readonly Rect[]): Rect {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const k of kutular) {
+    [x0, y0] = [Math.min(x0, k.x), Math.min(y0, k.y)];
+    [x1, y1] = [Math.max(x1, k.x + k.width), Math.max(y1, k.y + k.height)];
+  }
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
+// Çapadan harflerin en yakın noktasına çekilen kısa bağ. Bu bağı bir çizgi kesiyorsa etiket o çizginin öbür
+// yanındadır; okuyan, örneğin bir doğrunun adını yandaki doğrunun adı sanabilir.
+function bagOf(c: Capa, harfler: Rect): CizgiEngeli {
+  return { x1: c.x, y1: c.y, x2: Math.min(Math.max(c.x, harfler.x), harfler.x + harfler.width), y2: Math.min(Math.max(c.y, harfler.y), harfler.y + harfler.height) };
+}
+
+// Bir çizgi bağı kesiyor mu. Bağın çapadaki ilk birimi sayılmaz, çünkü etiketin kendi doğrusu çapadan geçer.
+export function arayaGirer(bag: CizgiEngeli, c: CizgiEngeli): boolean {
+  const [bx, by, cx, cy] = [bag.x2 - bag.x1, bag.y2 - bag.y1, c.x2 - c.x1, c.y2 - c.y1];
+  const payda = bx * cy - by * cx;
+  if (Math.abs(payda) < 1e-9) return false;
+  const [ex, ey] = [c.x1 - bag.x1, c.y1 - bag.y1];
+  // Kesişme bağın t, çizginin u kadar ilerisinde.
+  const t = (ex * cy - ey * cx) / payda;
+  const u = (ex * by - ey * bx) / payda;
+  return t * Math.hypot(bx, by) > 1 && t <= 1 && u >= 0 && u <= 1;
+}
+
+// Bir yerin hafif bedeli: harflerin zeminlere binen alanı ve harflerin üstünden geçen çizgilerin boyu. Etiketle
+// çapası arasına giren her çizgi, harflerin üstünden bir boy geçen çizgi kadar sayılır.
+function hafifBedelOf({ etiket, capa }: Aday, { zeminler = [], cizgiler = [] }: HafifEngeller): [number, number] {
+  const harfler = etiketHarfleri(etiket);
+  if (harfler.length === 0) return [0, 0];
+  // Harflerin çevresine girmeyen bir zemine ya da çizgiye harf harf bakmaya gerek yoktur.
+  const cevre = cevresi(harfler);
+  const bag = capa ? bagOf(capa, cevre) : null;
+  let [zemin, cizgi] = [0, 0];
+  for (const z of zeminler) if (ortakAlan(cevre, z) > 0) for (const k of harfler) zemin += ortakAlan(k, z);
+  for (const c of cizgiler) {
+    if (kutudakiBoy(cevre, c) > 0) for (const k of harfler) cizgi += kutudakiBoy(k, c);
+    if (bag && arayaGirer(bag, c)) cizgi += etiket.boy;
+  }
+  return [zemin, cizgi];
+}
+
+// Seçilen yerin hafif bedeli varsa, hiçbir etikete ve engele binmeyen ve ait olduğu şeye seçilen yerden en çok
+// yarım boy uzak yerler arasından hafif bedeli en az olanı seçilir. Etiket yönünü değiştirir ya da doğrusu boyunca
+// kayar, ama bir kareden ya da çizgiden kaçmak için ait olduğu şeyden uzaklaşmaz. Önce etiketin sekiz yeri denenir,
+// sonra ızgara. Izgara ilk turda kurulmadıysa yalnızca seçilen yerin çapası çevresinde ve bu sınırın içinde
+// kurulur; bütün çapalar için kurmak, bir hafif engelden kaçmak için pahalıdır.
+function hafiftenKacin(
+  e: Etiket,
+  secilen: Aday,
+  liste: readonly Aday[],
+  izgaraYerleri: readonly Aday[],
+  digerleri: readonly Etiket[],
+  engeller: readonly Engel[],
+  hafif: HafifEngeller,
+): Aday {
+  let enAz = hafifBedelOf(secilen, hafif);
+  if (enAz[0] + enAz[1] === 0) return secilen;
+  const sinir = sahibineUzaklik(e, secilen) + e.boy / 2;
+  let en = secilen;
+  const yakinIzgara = () => (secilen.capa ? izgara({ ...e, capalar: [secilen.capa] }, sinir) : []);
+  for (const yerler of [() => liste, () => (izgaraYerleri.length > 0 ? izgaraYerleri : yakinIzgara())]) {
+    for (const a of yerler()) {
+      if (sahibineUzaklik(e, a) > sinir) continue;
+      const k = gecerliKutu(a);
+      if (!k || !bosMu(k, digerleri, engeller)) continue;
+      const b = hafifBedelOf(a, hafif);
+      if (b[0] > enAz[0] || (b[0] === enAz[0] && b[1] >= enAz[1])) continue;
+      enAz = b;
+      en = a;
+      if (enAz[0] + enAz[1] === 0) return en;
+    }
+  }
+  return en;
+}
+
 // Kullanıcı parçaları istediği yere sürükleyebildiği için iki etiket aynı yere düşebilir, örneğin aynı yöne
 // bakan iki okun ucunda. Her etiket sırayla, pencereye sığan, çapasına fazla yaklaşmayan ve öncekilere ve engellere
 // binmeyen ilk yerine yazılır. Çapalı bir etiketin sekiz yerinin hepsi doluysa ızgaradaki en yakın boş yere
 // yazılır. Hiç boş yer yoksa bedeli en az olan yer seçilir. Çakışma testleri hiçbir girdide binen kalmadığını
-// denetler.
-export function ayir(etiketler: readonly Etiket[], engeller: readonly Engel[] = []): Etiket[] {
+// denetler. Bütün etiketler yerleşince bir kareye ya da çizgiye binen ya da sahibiyle arasına bir çizgi giren her
+// etiket, hafiftenKacin ile yakında daha boş bir yere geçer. Öteki etiketler bu sırada yerinden oynamaz: kaçan
+// etiket başka bir etiketin yerini almaz, onu uzağa itmez.
+export function ayir(etiketler: readonly Etiket[], engeller: readonly Engel[] = [], hafif: HafifEngeller = {}): Etiket[] {
   const yerlesen: Etiket[] = [];
+  const secimler: { e: Etiket; secilen: Aday; liste: readonly Aday[]; izgaraYerleri: readonly Aday[] }[] = [];
   for (const e of etiketler) {
     const liste = adaylar(e);
     const ilk = enIyiYer(liste, yerlesen, engeller);
-    const yedek = !bos(ilk.enAz) && e.capalar?.length ? enIyiYer(izgara(e), yerlesen, engeller) : null;
-    const secilen = yedek && dahaAz(yedek.enAz, ilk.enAz) ? yedek.secilen : ilk.secilen;
-    yerlesen.push(secilen ?? sigdir(liste[0]?.etiket ?? e));
+    // Izgara pahalıdır; yalnızca sekiz yerin hepsi doluysa kurulur.
+    const izgaraYerleri = !bos(ilk.enAz) && e.capalar?.length ? izgara(e) : [];
+    const yedek = izgaraYerleri.length > 0 ? enIyiYer(izgaraYerleri, yerlesen, engeller) : null;
+    const { secilen, enAz } = yedek && dahaAz(yedek.enAz, ilk.enAz) ? yedek : ilk;
+    // Yalnızca hiçbir şeye binmeden yerleşen etiket hafif engelden kaçar; ötekinin yeri zaten bir uzlaşmadır.
+    if (secilen && bos(enAz)) secimler[yerlesen.length] = { e, secilen, liste, izgaraYerleri };
+    yerlesen.push(secilen?.etiket ?? sigdir(liste[0]?.etiket ?? e));
   }
+  if (!hafif.zeminler?.length && !hafif.cizgiler?.length) return yerlesen;
+  secimler.forEach(({ e, secilen, liste, izgaraYerleri }, i) => {
+    yerlesen[i] = hafiftenKacin(e, secilen, liste, izgaraYerleri, yerlesen.filter((_, j) => j !== i), engeller, hafif).etiket;
+  });
   return yerlesen;
 }
 
@@ -396,7 +581,10 @@ export function duzlemYerlesimi(
     if (metin) etiketlerOut.push({ id, metin, boy, x: px(o, sayi(e['x'])), y: py(o, sayi(e['y'])) + boy * 0.35, hiza: 'middle' });
   }
 
-  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, eksenAdlari, engeller, etiketler: ayir(etiketlerOut, engeller) };
+  // Okların gövdeleri ve kesik yardımcı çizgiler hafif engeldir: etiket yakında boş yer varsa onların üstüne gelmez.
+  const cizgiler: CizgiEngeli[] = [...oklar.map((a) => ({ x1: a.x0, y1: a.y0, x2: a.x1, y2: a.y1, opak: a.opak })), ...kesikler].filter((c) => c.opak >= GORUNUR);
+
+  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, eksenAdlari, engeller, cizgiler, etiketler: ayir(etiketlerOut, engeller, { cizgiler }) };
 }
 
 interface Props {

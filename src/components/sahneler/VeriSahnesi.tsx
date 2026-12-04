@@ -1,4 +1,4 @@
-import type { SceneState, Value } from '@root101/cekirdek';
+import type { Rect, SceneState, Value } from '@root101/cekirdek';
 import { RENK } from '@neuron101/cizim';
 import { doldur, sayi } from '@/lib/bicim.ts';
 import type { TutamacYeri } from '@/lib/donusum.ts';
@@ -19,6 +19,7 @@ import {
   parcaCapalari,
   tutamacEngelleri,
   yaziKutusu,
+  type CizgiEngeli,
   type Engel,
   type Etiket,
 } from './DuzlemSahnesi.tsx';
@@ -91,23 +92,26 @@ export function dogruParcasi(o: VeriOlcek, w: number, b: number) {
 }
 
 // Eğri 160 noktada örneklenir; grafik alanının dışına çıkan parçalar çizilmez, böylece çok kıvrılan bir eğri
-// kenarlara yapışmaz.
-export function egriYolu(o: VeriOlcek, f: (x: number) => number): string {
+// kenarlara yapışmaz. Sonuç, eğrinin kesintisiz parçalarının sahnedeki noktaları.
+export function egriNoktalari(o: VeriOlcek, f: (x: number) => number): [number, number][][] {
   const { xMin, xMax, yMin, yMax } = o.v;
-  const parcalar: string[] = [];
-  let acik = false;
+  const parcalar: [number, number][][] = [];
+  let acik: [number, number][] | null = null;
   for (let k = 0; k <= 160; k++) {
     const x = xMin + ((xMax - xMin) * k) / 160;
     const y = f(x);
     if (!Number.isFinite(y) || y < yMin || y > yMax) {
-      acik = false;
+      acik = null;
       continue;
     }
-    parcalar.push(`${acik ? 'L' : 'M'}${vx(o, x).toFixed(1)} ${vy(o, y).toFixed(1)}`);
-    acik = true;
+    if (!acik) parcalar.push((acik = []));
+    acik.push([vx(o, x), vy(o, y)]);
   }
-  return parcalar.join(' ');
+  return parcalar;
 }
+
+export const egriYolu = (parcalar: readonly (readonly [number, number])[][]): string =>
+  parcalar.flatMap((p) => p.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)).join(' ');
 
 // Bir karedeki her şeyin sahnedeki yeri. Sahne de çakışma testi de bunu kullanır.
 export function veriYerlesimi(
@@ -126,8 +130,11 @@ export function veriYerlesimi(
   const tur = (on: string) => varliklar.filter(([id]) => id.startsWith(on));
   const metinOf = (anahtar: string) => (anahtar && etiketler[anahtar] ? doldur(etiketler[anahtar] ?? '', degerler, dil) : '');
   const etiketlerOut: Etiket[] = [];
-  // Etiketlerin binmediği şeyler: tutamaçlar, sabit yazılar, gösterge, tablo ve noktalar.
+  // Etiketlerin binmediği şeyler: tutamaçlar, sabit yazılar, gösterge, tablo ve noktalar. Hata kareleri, doğrular,
+  // eğriler ve parçalar hafif engeldir; etiket yakında boş yer varsa onların üstüne gelmez.
   const engeller: Engel[] = tutamacEngelleri(tutamaclar, dar);
+  const zeminler: Rect[] = [];
+  const cizgiEngelleri: CizgiEngeli[] = [];
   // Sabit yazı bir tutamaç halkasının altında kalırsa soluk çizilir.
   const sabitYazi = (metin: string, x: number, y: number, hiza: Etiket['hiza'], b: number) => {
     engeller.push({ kutu: yaziKutusu(metin, x, y, hiza, b) });
@@ -151,7 +158,9 @@ export function veriYerlesimi(
     const metin = metinOf(yaziOf(e['etiket']));
     // Etiket doğrunun sağ ucunun sol üstünde; orası doluysa doğru boyunca geriye, doğrunun üstünde ya da altında.
     if (metin) etiketlerOut.push({ id, metin, boy, x: p.x2, y: p.y2, hiza: 'end', capalar: dogruCapalari(p.x1, p.y1, p.x2, p.y2) });
-    return [{ id, ...p, renk: renkOf(e['renk'], RENK.rota), kesik: sayiOf(e['kesik']) === 1, opak: sayiOf(e['opacity'], 1) }];
+    const opak = sayiOf(e['opacity'], 1);
+    if (opak >= GORUNUR) cizgiEngelleri.push(p);
+    return [{ id, ...p, renk: renkOf(e['renk'], RENK.rota), kesik: sayiOf(e['kesik']) === 1, opak }];
   });
   // Eğri ya polinomdur, katsayılar c0, c1, … ölçeklenmiş t = (x − merkez) / olcek değişkenine göre; ya da
   // sigmoid: 1 ise lojistik eğri, σ(w · x + b).
@@ -169,7 +178,13 @@ export function veriYerlesimi(
       const [merkez, olcek] = [sayiOf(e['merkez']), sayiOf(e['olcek'], 1)];
       f = (x) => katsayi.reduceRight((s, c) => s * ((x - merkez) / olcek) + c, 0);
     }
-    return { id, yol: egriYolu(o, f), renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
+    const noktalar = egriNoktalari(o, f);
+    const opak = sayiOf(e['opacity'], 1);
+    // Eğri, örneklendiği noktalar arasındaki kısa doğru parçalarıyla engel olur.
+    if (opak >= GORUNUR) {
+      for (const p of noktalar) for (let k = 1; k < p.length; k++) cizgiEngelleri.push({ x1: p[k - 1]![0], y1: p[k - 1]![1], x2: p[k]![0], y2: p[k]![1] });
+    }
+    return { id, yol: egriYolu(noktalar), renk: renkOf(e['renk'], RENK.rota), opak };
   });
   // Sınıf elipsi: bir sınıfın ortalaması çevresinde, iki eksende ayrı yarıçaplı, veri biriminde.
   const elipsler = tur('elips-').map(([id, e]) => ({
@@ -202,7 +217,9 @@ export function veriYerlesimi(
     const metin = metinOf(yaziOf(e['etiket']));
     // Etiket parçanın ortasının yanında; orası doluysa parça boyunca kayar.
     if (metin) etiketlerOut.push({ id, metin, boy, x: (x1 + x2) / 2, y: (y1 + y2) / 2, hiza: 'start', capalar: parcaCapalari(x1, y1, x2, y2) });
-    return { id, x1, y1, x2, y2, renk: renkOf(e['renk'], RENK.murekkep), kesik: sayiOf(e['kesik'], 1) === 1, kalin: sayiOf(e['kalin']) === 1, opak: sayiOf(e['opacity'], 1) };
+    const opak = sayiOf(e['opacity'], 1);
+    if (opak >= GORUNUR) cizgiEngelleri.push({ x1, y1, x2, y2 });
+    return { id, x1, y1, x2, y2, renk: renkOf(e['renk'], RENK.murekkep), kesik: sayiOf(e['kesik'], 1) === 1, kalin: sayiOf(e['kalin']) === 1, opak };
   });
   // Hatanın karesi: kenarı hata çizgisinin boyu kadar bir kare, çizginin sağına, sağ kenara yakınsa soluna.
   const kareler = tur('kare-').map(([id, e]) => {
@@ -210,7 +227,9 @@ export function veriYerlesimi(
     const [ya, yb] = [ky(o, sayiOf(e['y0'])), ky(o, sayiOf(e['y']))];
     const kenar = Math.abs(yb - ya);
     const sola = x + kenar > o.alan.x + o.alan.genislik;
-    return { id, x: sola ? x - kenar : x, y: Math.min(ya, yb), kenar, renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
+    const kare = { id, x: sola ? x - kenar : x, y: Math.min(ya, yb), kenar, renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
+    if (kare.opak >= GORUNUR) zeminler.push({ x: kare.x, y: kare.y, width: kenar, height: kenar });
+    return kare;
   });
   const uzak = capaUzakligi(dar);
   const noktalar = tur('nokta-').map(([id, e]) => {
@@ -280,7 +299,9 @@ export function veriYerlesimi(
     yCentikleri,
     eksenAdlari,
     engeller,
-    etiketler: ayir(etiketlerOut, engeller),
+    zeminler,
+    cizgiEngelleri,
+    etiketler: ayir(etiketlerOut, engeller, { zeminler, cizgiler: cizgiEngelleri }),
   };
 }
 
