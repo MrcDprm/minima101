@@ -3,7 +3,7 @@ import { icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type Duzl
 import { doldur } from '@/lib/bicim.ts';
 import type { TutamacYeri } from '@/lib/donusum.ts';
 import type { DuzlemTanimi } from '@/lib/konu.ts';
-import { halkaOf } from '@/lib/tutamac.ts';
+import { halkaOf, KALABALIK } from '@/lib/tutamac.ts';
 
 // Sahne masadaki sahne alanının oranındadır; düzlem sahnenin neredeyse tamamını kaplar.
 export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
@@ -69,6 +69,12 @@ export function yaziKutusu(metin: string, x: number, y: number, hiza: Etiket['hi
   return { x: hiza === 'start' ? x : hiza === 'end' ? x - genislik : x - genislik / 2, y: y - boy, width: genislik, height: boy * 1.3 };
 }
 
+// Sabit yazının harflerine yakın kutu: genişliği engel kutusununki kadar, yüksekliği harflerinki kadar, yani
+// taban çizgisinden 0,8 boy yukarı ve 0,2 boy aşağı. Bir halkanın yazıya değip değmediği bu kutuyla ölçülür.
+export function harfKutusu(metin: string, x: number, y: number, hiza: Etiket['hiza'], boy: number): Rect {
+  return { ...yaziKutusu(metin, x, y, hiza, boy), y: y - boy * 0.8, height: boy };
+}
+
 // Bir noktanın çevresindeki kare kutu.
 export const noktaKutusu = (x: number, y: number, r: number): Rect => ({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
 
@@ -95,6 +101,15 @@ export const tutamacEngelleri = (tutamaclar: readonly TutamacYeri[], dar: boolea
         : noktaKutusu(t.x, t.y, halkaOf(dar) + 1),
     yumusak: true,
   }));
+
+// Bir tutamaç halkasının değdiği sabit yazı, örneğin eksenin başındaki 0, soluk çizilir; halka yazının üstünde
+// okunur, yazı yerinde kalır. Halkanın çizgisi yarıçaptan 1 piksel dışarı taşar. Kutu tutamaçları ve kalabalık
+// halkalar zaten soluk durduğu için onların altındaki yazı değişmez.
+export function halkaAltinda(harfler: Rect, tutamaclar: readonly TutamacYeri[], dar: boolean): boolean {
+  if (tutamaclar.length > KALABALIK) return false;
+  const r = halkaOf(dar) + 1;
+  return tutamaclar.some((t) => t.genislik === undefined && kutuUzakligi(harfler, t.x, t.y) < r);
+}
 
 // Yazıyı pencerenin içine alır. Ortalanmış yazı yalnızca yana kayar, böylece altındaki ya da üstündeki şeyin
 // hizasında kalır; üst ya da alt kenardan taşan yazı içeri çekilir.
@@ -306,7 +321,7 @@ export function duzlemYerlesimi(
   const eksenX = px(o, 0);
   const eksenY = py(o, 0);
   const eksenAdi = (metin: string | undefined, x: number, y: number, hiza: 'start' | 'end') =>
-    d.eksenler !== false && metin ? { metin, x, y, hiza } : null;
+    d.eksenler !== false && metin ? { metin, x, y, hiza, soluk: halkaAltinda(harfKutusu(metin, x, y, hiza, EKSEN_ADI_BOYU), tutamaclar, dar) } : null;
   const eksenAdlari = {
     x: eksenAdi(etiketler['x'], o.alan.x + o.alan.genislik, eksenY + 22, 'end'),
     y: eksenAdi(etiketler['y'], eksenX + 10, o.alan.y + 12, 'start'),
@@ -443,7 +458,7 @@ export default function DuzlemSahnesi({ duzlem, frame, baslik, etiketler, degerl
       {[y.eksenAdlari.x, y.eksenAdlari.y].map(
         (a) =>
           a && (
-            <text key={a.hiza} x={a.x} y={a.y} textAnchor={a.hiza} className="sahne-etiketi">
+            <text key={a.hiza} x={a.x} y={a.y} textAnchor={a.hiza} className={a.soluk ? 'sahne-etiketi halka-altinda' : 'sahne-etiketi'}>
               {a.metin}
             </text>
           ),

@@ -12,6 +12,8 @@ import {
   ETIKET_BOYU,
   ETIKET_BOYU_DAR,
   GORUNUR,
+  halkaAltinda,
+  harfKutusu,
   noktaEngelleri,
   noktaKutusu,
   parcaCapalari,
@@ -126,9 +128,10 @@ export function veriYerlesimi(
   const etiketlerOut: Etiket[] = [];
   // Etiketlerin binmediği şeyler: tutamaçlar, sabit yazılar, gösterge, tablo ve noktalar.
   const engeller: Engel[] = tutamacEngelleri(tutamaclar, dar);
+  // Sabit yazı bir tutamaç halkasının altında kalırsa soluk çizilir.
   const sabitYazi = (metin: string, x: number, y: number, hiza: Etiket['hiza'], b: number) => {
     engeller.push({ kutu: yaziKutusu(metin, x, y, hiza, b) });
-    return { metin, x, y, hiza };
+    return { metin, x, y, hiza, soluk: halkaAltinda(harfKutusu(metin, x, y, hiza, b), tutamaclar, dar) };
   };
 
   // Eksenler solda ve altta, sayılı çentiklerle. Eksen adları da sahnenin değerleriyle doldurulur, örneğin
@@ -254,11 +257,12 @@ export function veriYerlesimi(
         oran: Math.min(1, Math.max(0, sayiOf(metreE['deger']) / Math.max(1e-9, sayiOf(metreE['ust'], 1)))),
         metin: metinOf(yaziOf(metreE['etiket'])),
         opak: sayiOf(metreE['opacity'], 1),
+        soluk: false,
       }
     : null;
   if (metre && metre.opak >= GORUNUR) {
     engeller.push({ kutu: { x: m.x, y: m.y, width: m.genislik, height: m.yukseklik } });
-    if (metre.metin) sabitYazi(metre.metin, m.x - 8, m.y + 11, 'end', sy.eksen);
+    if (metre.metin) metre.soluk = sabitYazi(metre.metin, m.x - 8, m.y + 11, 'end', sy.eksen).soluk;
   }
 
   return {
@@ -307,6 +311,8 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
   const { o } = y;
   const tabanY = o.alan.y + o.alan.yukseklik;
   const ek = dar ? ' buyuk' : '';
+  // Sabit yazının sınıfı; tutamaç halkasının altında kalan yazı soluk çizilir.
+  const sinif = (ad: string, soluk: boolean) => `${ad}${ek}${soluk ? ' halka-altinda' : ''}`;
   return (
     <svg viewBox={`0 0 ${SAHNE.genislik} ${SAHNE.yukseklik}`} role="img" aria-label={baslik} className="veri-sahnesi">
       <rect width={SAHNE.genislik} height={SAHNE.yukseklik} fill={RENK.levha} />
@@ -353,7 +359,7 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       {y.xCentikleri.map((c) => (
         <g key={`x${c.k}`}>
           <line x1={c.x} y1={tabanY} x2={c.x} y2={tabanY + 5} stroke={RENK.murekkep} strokeWidth={1.2} />
-          <text x={c.x} y={c.y} textAnchor={c.hiza} className={`veri-centik${ek}`}>
+          <text x={c.x} y={c.y} textAnchor={c.hiza} className={sinif('veri-centik', c.soluk)}>
             {c.metin}
           </text>
         </g>
@@ -361,7 +367,7 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       {y.yCentikleri.map((c) => (
         <g key={`y${c.k}`}>
           <line x1={o.alan.x - 5} y1={vy(o, c.k)} x2={o.alan.x} y2={vy(o, c.k)} stroke={RENK.murekkep} strokeWidth={1.2} />
-          <text x={c.x} y={c.y} textAnchor={c.hiza} className={`veri-centik${ek}`}>
+          <text x={c.x} y={c.y} textAnchor={c.hiza} className={sinif('veri-centik', c.soluk)}>
             {c.metin}
           </text>
         </g>
@@ -369,7 +375,7 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
       {[y.eksenAdlari.x, y.eksenAdlari.y].map(
         (a) =>
           a && (
-            <text key={a.hiza} x={a.x} y={a.y} textAnchor={a.hiza} className={`sahne-etiketi${ek}`}>
+            <text key={a.hiza} x={a.x} y={a.y} textAnchor={a.hiza} className={sinif('sahne-etiketi', a.soluk)}>
               {a.metin}
             </text>
           ),
@@ -379,7 +385,7 @@ export default function VeriSahnesi({ veri, frame, baslik, etiketler, degerler, 
         <g opacity={y.metre.opak}>
           <rect x={y.metre.x} y={y.metre.y} width={y.metre.genislik} height={y.metre.yukseklik} rx={3} fill="none" stroke={RENK.murekkep} strokeWidth={1.2} />
           <rect x={y.metre.x} y={y.metre.y} width={y.metre.genislik * y.metre.oran} height={y.metre.yukseklik} rx={3} fill={RENK.rota} />
-          <text x={y.metre.x - 8} y={y.metre.y + 11} textAnchor="end" className={`sahne-etiketi${ek}`}>
+          <text x={y.metre.x - 8} y={y.metre.y + 11} textAnchor="end" className={sinif('sahne-etiketi', y.metre.soluk)}>
             {y.metre.metin}
           </text>
         </g>
