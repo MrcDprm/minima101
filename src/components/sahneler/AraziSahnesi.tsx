@@ -180,7 +180,11 @@ export function kameraOf(topX: number | null, isaretX: number | null, bayrakX: n
 export function bayrakEtiketiX(fx: number, metin: string, pencereX: number, pencereGenislik: number): number | null {
   if (fx < pencereX || fx > pencereX + pencereGenislik) return null;
   const yarim = etiketGenisligi(metin, BAYRAK_ETIKETI_BOYU) / 2;
-  return Math.min(pencereX + pencereGenislik - 4 - yarim, Math.max(pencereX + 4 + yarim, fx));
+  const enSol = pencereX + 4 + yarim;
+  const enSag = pencereX + pencereGenislik - 4 - yarim;
+  // Etiket pencereden genişse en sol yer en sağ yerin sağında kalır; etiket iki yana eşit taşsın diye ortalanır.
+  if (enSol > enSag) return pencereX + pencereGenislik / 2;
+  return Math.min(enSag, Math.max(enSol, fx));
 }
 
 // Kayıp vadisinin kesiti: katmanlı toprak, dipte bayrak, top, teğet, geçilen adımların izi ve köşede kayıp grafiği.

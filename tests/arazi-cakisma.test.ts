@@ -123,3 +123,25 @@ describe.each(araziKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, {
     expect(OK_KAYMASI - TOP_YARICAP).toBeGreaterThan(8);
   });
 });
+
+describe('bayrak etiketinin yeri', () => {
+  const metin = 'dip';
+  const yarim = yaziDikdortgeni(0, 0, metin).width / 2;
+
+  it('direk penceredeyse etiket direğe ortalanır, pencerenin kenarına yakınsa içeri kayar', () => {
+    expect(bayrakEtiketiX(200, metin, 0, 400)).toBe(200);
+    expect(bayrakEtiketiX(2, metin, 0, 400)).toBeCloseTo(4 + yarim);
+    expect(bayrakEtiketiX(398, metin, 0, 400)).toBeCloseTo(400 - 4 - yarim);
+  });
+
+  it('direk pencerenin dışındaysa etiket yazılmaz', () => {
+    expect(bayrakEtiketiX(99, metin, 100, 400)).toBeNull();
+    expect(bayrakEtiketiX(501, metin, 100, 400)).toBeNull();
+  });
+
+  it('pencereden geniş etiket pencerenin ortasına yazılır', () => {
+    const uzun = 'a'.repeat(60);
+    expect(yaziDikdortgeni(0, 0, uzun).width).toBeGreaterThan(400);
+    expect(bayrakEtiketiX(390, uzun, 100, 400)).toBe(300);
+  });
+});
