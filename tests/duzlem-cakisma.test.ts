@@ -1,9 +1,10 @@
 import { resolveStates } from '@root101/cekirdek';
 import { icinde } from '@neuron101/cizim';
 import { describe, expect, it } from 'vitest';
-import { duzlemYerlesimi, EKSEN_ADI_BOYU, GORUNUR, halkaOf, NOKTA_R, olcekOf } from '@/components/sahneler/DuzlemSahnesi.tsx';
+import { duzlemYerlesimi, EKSEN_ADI_BOYU, GORUNUR, NOKTA_R, olcekOf } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { YAZILMIS } from '@/lib/katalog';
 import { uydur, varsayilanGirdi } from '@/lib/konu';
+import { halkaOf } from '@/lib/tutamac';
 import { daire, etiketSorunlari, okBasi, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 

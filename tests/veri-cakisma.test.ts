@@ -1,9 +1,10 @@
 import { rectPolygon, resolveStates } from '@root101/cekirdek';
 import { describe, expect, it } from 'vitest';
-import { GORUNUR, halkaOf } from '@/components/sahneler/DuzlemSahnesi.tsx';
+import { GORUNUR } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { SABIT_YAZI, TABLO, veriYerlesimi } from '@/components/sahneler/VeriSahnesi.tsx';
 import { YAZILMIS } from '@/lib/katalog';
 import { uydur, varsayilanGirdi } from '@/lib/konu';
+import { halkaOf } from '@/lib/tutamac';
 import { daire, etiketSorunlari, sabitSorunlari, sabitYaziCizimi, tutamaclarOf, yaziCizimi, type Cizim, type Yazi } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 

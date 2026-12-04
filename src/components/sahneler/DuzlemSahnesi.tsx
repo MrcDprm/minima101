@@ -3,7 +3,7 @@ import { icinde, okBasiYolu, okCizgisi, px, py, RENK, yayYolu, yMaxOf, type Duzl
 import { doldur } from '@/lib/bicim.ts';
 import type { TutamacYeri } from '@/lib/donusum.ts';
 import type { DuzlemTanimi } from '@/lib/konu.ts';
-import { HALKA } from '../oynatici/Tutamaclar.tsx';
+import { halkaOf } from '@/lib/tutamac.ts';
 
 // Sahne masadaki sahne alanının oranındadır; düzlem sahnenin neredeyse tamamını kaplar.
 export const SAHNE = { genislik: 560, yukseklik: 336 } as const;
@@ -72,8 +72,7 @@ export function yaziKutusu(metin: string, x: number, y: number, hiza: Etiket['hi
 // Bir noktanın çevresindeki kare kutu.
 export const noktaKutusu = (x: number, y: number, r: number): Rect => ({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
 
-// Tutamaç halkasının yarıçapı ve etiketin halkadan uzaklığı: halka çizgisi ve biraz boşluk.
-export const halkaOf = (dar: boolean) => (dar ? HALKA.dar : HALKA.genis);
+// Etiketin çapasından uzaklığı: tutamaç halkası, halka çizgisi ve biraz boşluk.
 export const capaUzakligi = (dar: boolean) => halkaOf(dar) + 3;
 
 // Bundan soluk bir parça henüz belirmemiş ya da kaybolmakta olan parçadır; etiketlere engel sayılmaz.
