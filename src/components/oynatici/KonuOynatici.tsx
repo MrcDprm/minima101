@@ -297,8 +297,19 @@ export default function KonuOynatici(props: Props) {
   }
 
   const sonrakiKonu = props.sonraki;
+  // Kalemler, tutamaçlar ve dokunulan parçalar konunun modülü yüklenince bağlanır; data-hazir, oynatıcının bu andan
+  // sonra tam çalıştığını gösterir. Modül hidrasyondan sonra çalışan bir efektte yüklendiği için işaret geldiğinde
+  // React hidrasyonu bitirmiş, uyuşmazlık varsa hatasını da bildirmiş olur. Uçtan uca testler sayfayı bu işareti
+  // bekleyerek açar; görünüşe etkisi yoktur.
   return (
-    <section className="masa" tabIndex={0} onKeyDown={tusaBas} aria-label={sahneBasligi} aria-keyshortcuts="ArrowLeft ArrowRight Space">
+    <section
+      className="masa"
+      data-hazir={konu ? '' : undefined}
+      tabIndex={0}
+      onKeyDown={tusaBas}
+      aria-label={sahneBasligi}
+      aria-keyshortcuts="ArrowLeft ArrowRight Space"
+    >
       <div className="orta">
         <header className="konu-ust">
           <p className="levha-no">
