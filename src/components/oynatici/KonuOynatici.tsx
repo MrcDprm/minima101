@@ -103,7 +103,10 @@ export default function KonuOynatici(props: Props) {
     Object.fromEntries(girdiler.map((g) => [g.id, String(g.varsayilan)])),
   );
   const [hata, setHata] = useState<string | null>(null);
-  const [uretim, setUretim] = useState<{ timeline: Timeline; uyari?: string | undefined }>({
+  // Konunun adımları. Değer değişince adımlar yeniden hesaplanır ve oynatıcı başa döner; adim, oynatıcının geri
+  // gideceği adımdır. Adımlarla aynı durumda tutulur: sürüklerken değişiklikler art arda gelir ve her yeni adım
+  // listesi kendi hedefini taşır, biri ötekinin hedefini silemez.
+  const [uretim, setUretim] = useState<{ timeline: Timeline; uyari?: string | undefined; adim?: number }>({
     timeline: props.timeline,
     uyari: props.uyari,
   });
@@ -114,8 +117,6 @@ export default function KonuOynatici(props: Props) {
   // Girdilerin en son hali. Sürüklerken ya da çizerken değişiklikler ekran yenilenmeden art arda gelir;
   // her biri bir öncekinin üstüne kurulsun diye durum yerine buradan okunur.
   const sonGirdi = useRef<Record<string, number>>(varsayilan);
-  // Değer değişince adımlar yeniden hesaplanır; oynatıcı başa dönmesin diye bulunulan adım burada saklanır.
-  const hedefAdim = useRef<number | null>(null);
   const satirlar = useRef<Record<string, HTMLDivElement | null>>({});
 
   const { states, player, dispatch, frame, onKeyDown } = useStepPlayer(uretim.timeline);
@@ -134,10 +135,8 @@ export default function KonuOynatici(props: Props) {
 
   // Yeni adımlar gelince oynatıcı başa döner; değer elle değiştirildiyse aynı adıma geri gidilir.
   useEffect(() => {
-    if (hedefAdim.current === null) return;
-    dispatch({ type: 'goto', step: hedefAdim.current });
-    hedefAdim.current = null;
-  }, [uretim.timeline, dispatch]);
+    if (uretim.adim !== undefined) dispatch({ type: 'goto', step: uretim.adim });
+  }, [uretim, dispatch]);
   const adimlar = uretim.timeline.steps;
   const son = adimlar.length - 1;
   const adim = adimlar[player.step];
@@ -196,8 +195,7 @@ export default function KonuOynatici(props: Props) {
     setGirdi(yeni);
     setTaslak(Object.fromEntries(girdiler.map((g) => [g.id, String(yeni[g.id])])));
     if (sahne.tur === 'labirent') setSecim(null);
-    hedefAdim.current = player.step;
-    setUretim(k.uret(yeni));
+    setUretim({ ...k.uret(yeni), adim: player.step });
   }
 
   // Yazı kutusundaki değer, kutudan çıkınca ya da Enter'a basınca uygulanır; sınırın dışındaysa uyarı çıkar.

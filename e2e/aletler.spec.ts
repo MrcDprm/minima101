@@ -50,6 +50,37 @@ test('vektörün ucu sürüklenince değerler ve sahne değişir, adım yerinde 
   await expect(tutamac).toBeVisible();
 });
 
+test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', async ({ page }) => {
+  await page.goto('/matematik/vektor/');
+  const sirdaki = page.getByRole('button', { name: /^Sıradaki/ });
+  for (let i = 0; i < 3; i++) await sirdaki.click();
+  const sayac = page.locator('.adim-sayaci');
+  await expect(sayac).toContainText('Adım 4 / 7');
+
+  const p = await merkez(page, '.tutamac');
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  // Hızlı bir sürüklemede bir hareket, önceki değişikliğin ekrana yansıdığı ama efektlerinin henüz çalışmadığı
+  // ana denk gelebilir. Hareketler sayfanın içinden, her mesaj kuyruğu turunda bir gönderilir; uç her harekette iki
+  // yer arasında gidip gelir, böylece her hareket değeri değiştirir ve bu ana sürükleme boyunca defalarca denk gelinir.
+  await page.locator('.tutamac').first().evaluate(async (g, { x, y }) => {
+    const kanal = new MessageChannel();
+    const tur = () =>
+      new Promise<void>((bitti) => {
+        kanal.port1.onmessage = () => bitti();
+        kanal.port2.postMessage(null);
+      });
+    const ayar = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: 1 };
+    for (let i = 0; i < 60; i++) {
+      const yon = i % 2 === 0 ? -1 : 1;
+      g.dispatchEvent(new PointerEvent('pointermove', { ...ayar, clientX: x + yon * 50, clientY: y - yon * 30 }));
+      await tur();
+    }
+  }, p);
+  await page.mouse.up();
+  await expect(sayac).toContainText('Adım 4 / 7');
+});
+
 test('tutamaç ok tuşlarıyla adım adım taşınır, ok tuşu konunun adımını değiştirmez', async ({ page }) => {
   await page.goto('/matematik/vektor/');
   await page.getByRole('button', { name: /^Sıradaki/ }).click();
