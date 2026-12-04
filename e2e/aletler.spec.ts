@@ -53,8 +53,8 @@ test('vektörün ucu sürüklenince değerler ve sahne değişir, adım yerinde 
 
 test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', async ({ page }) => {
   await ac(page, '/matematik/vektor/');
-  const sirdaki = page.getByRole('button', { name: /^Sıradaki/ });
-  for (let i = 0; i < 3; i++) await sirdaki.click();
+  const siradaki = page.getByRole('button', { name: /^Sıradaki/ });
+  for (let i = 0; i < 3; i++) await siradaki.click();
   const sayac = page.locator('.adim-sayaci');
   await expect(sayac).toContainText('Adım 4 / 7');
 
