@@ -7,7 +7,7 @@ import Sahne, { secilebilirMi, secimBilgisi } from '@/components/sahneler/Sahne.
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import { doldur } from '@/lib/bicim.ts';
 import { donusumOf, tutamacYeri } from '@/lib/donusum.ts';
-import { adimAnahtari, girdiUygula, type Girdi, type KodSekmesi, type Konu } from '@/lib/konu.ts';
+import { adimAnahtari, girdiUygula, type Girdi, type KodSekmesi, type Konu, type Uretim } from '@/lib/konu.ts';
 import type { KonuMetni } from '@/lib/metin-semasi.ts';
 import { UI, type Dil } from '@/i18n/ui.ts';
 import KodPaneli from './KodPaneli.tsx';
@@ -103,7 +103,10 @@ export default function KonuOynatici(props: Props) {
     Object.fromEntries(girdiler.map((g) => [g.id, String(g.varsayilan)])),
   );
   const [hata, setHata] = useState<string | null>(null);
-  const [uretim, setUretim] = useState<{ timeline: Timeline; uyari?: string | undefined }>({
+  // Konunun adımları. Değer değişince adımlar yeniden hesaplanır ve oynatıcı başa döner; hedefAdim, oynatıcının
+  // geri gideceği adımın sırasıdır. Adımlarla aynı durumda tutulur: sürüklerken değişiklikler art arda gelir ve her
+  // yeni adım listesi kendi hedefini taşır, biri ötekinin hedefini silemez.
+  const [uretim, setUretim] = useState<Uretim & { readonly hedefAdim?: number }>({
     timeline: props.timeline,
     uyari: props.uyari,
   });
@@ -114,8 +117,6 @@ export default function KonuOynatici(props: Props) {
   // Girdilerin en son hali. Sürüklerken ya da çizerken değişiklikler ekran yenilenmeden art arda gelir;
   // her biri bir öncekinin üstüne kurulsun diye durum yerine buradan okunur.
   const sonGirdi = useRef<Record<string, number>>(varsayilan);
-  // Değer değişince adımlar yeniden hesaplanır; oynatıcı başa dönmesin diye bulunulan adım burada saklanır.
-  const hedefAdim = useRef<number | null>(null);
   const satirlar = useRef<Record<string, HTMLDivElement | null>>({});
 
   const { states, player, dispatch, frame, onKeyDown } = useStepPlayer(uretim.timeline);
@@ -132,12 +133,12 @@ export default function KonuOynatici(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Yeni adımlar gelince oynatıcı başa döner; değer elle değiştirildiyse aynı adıma geri gidilir.
+  // Yeni adımlar gelince oynatıcı başa döner; değer elle değiştirildiyse aynı adıma geri gidilir. Bağımlılık bütün
+  // uretim nesnesidir, yalnızca hedefAdim değil: sürüklerken art arda gelen adım listeleri aynı hedefi taşır ve her
+  // biri oynatıcıyı yeniden başa döndürdüğü için her birinden sonra hedefe yeniden gidilmelidir.
   useEffect(() => {
-    if (hedefAdim.current === null) return;
-    dispatch({ type: 'goto', step: hedefAdim.current });
-    hedefAdim.current = null;
-  }, [uretim.timeline, dispatch]);
+    if (uretim.hedefAdim !== undefined) dispatch({ type: 'goto', step: uretim.hedefAdim });
+  }, [uretim, dispatch]);
   const adimlar = uretim.timeline.steps;
   const son = adimlar.length - 1;
   const adim = adimlar[player.step];
@@ -196,8 +197,7 @@ export default function KonuOynatici(props: Props) {
     setGirdi(yeni);
     setTaslak(Object.fromEntries(girdiler.map((g) => [g.id, String(yeni[g.id])])));
     if (sahne.tur === 'labirent') setSecim(null);
-    hedefAdim.current = player.step;
-    setUretim(k.uret(yeni));
+    setUretim({ ...k.uret(yeni), hedefAdim: player.step });
   }
 
   // Yazı kutusundaki değer, kutudan çıkınca ya da Enter'a basınca uygulanır; sınırın dışındaysa uyarı çıkar.
