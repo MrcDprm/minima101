@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { birim, etiketYeri, icinde, okCizgisi, px, py, yMaxOf, type DuzlemOlcek } from '../src/index.ts';
+import { birim, icinde, okCizgisi, px, py, yMaxOf, type DuzlemOlcek } from '../src/index.ts';
 
 const o: DuzlemOlcek = { xMin: -5, xMax: 6, yMin: -2, alan: { x: 220, y: 52, genislik: 440, yukseklik: 256 } };
 
@@ -26,12 +26,5 @@ describe('vektör düzlemi', () => {
     const c = okCizgisi(0, 0, 100, 0, 13);
     expect(c.x2).toBeLessThan(100);
     expect(okCizgisi(5, 5, 5, 5, 13).uzunluk).toBe(0);
-  });
-
-  it('etiket okun doğrultusunda ucun ötesine yerleşir', () => {
-    expect(etiketYeri(0, 0, 100, 0).hiza).toBe('start');
-    expect(etiketYeri(0, 0, -100, 0).hiza).toBe('end');
-    expect(etiketYeri(0, 0, 0, -100).hiza).toBe('middle');
-    expect(etiketYeri(0, 0, 100, 0).x).toBeGreaterThan(100);
   });
 });

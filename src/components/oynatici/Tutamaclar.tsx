@@ -1,19 +1,12 @@
 import { RENK } from '@neuron101/cizim';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import type { Donusum } from '@/lib/donusum.ts';
+import type { Donusum, TutamacYeri } from '@/lib/donusum.ts';
+import { halkaOf } from '@/lib/tutamac.ts';
 
 // Sahnede elle değiştirilebilen bir parçanın tutamacı, sahne pikselinde.
-export interface Tutamac {
+export interface Tutamac extends TutamacYeri {
   readonly id: string;
   readonly ad: string;
-  readonly x: number;
-  readonly y: number;
-  // Sürüklemenin çapası; çoğu parçada çizildiği yerle aynıdır.
-  readonly cx: number;
-  readonly cy: number;
-  // Kutu biçimli tutamacın boyu, sahne pikselinde; yoksa tutamaç halkadır.
-  readonly genislik?: number;
-  readonly yukseklik?: number;
   readonly yon: 'x' | 'y' | 'xy' | 'yok';
 }
 
@@ -49,7 +42,7 @@ export default function Tutamaclar({ donusum, tutamaclar, secili, dar, onSec, on
   const fark = useRef({ x: 0, y: 0 });
   // Telefonda sahne küçüldüğü için dokunma alanı büyür.
   const alan = dar ? 34 : 20;
-  const halka = dar ? 17 : 12;
+  const halka = halkaOf(dar);
 
   function pikselNoktasi(e: PointerEvent<SVGGElement>) {
     const m = katman.current?.getScreenCTM();

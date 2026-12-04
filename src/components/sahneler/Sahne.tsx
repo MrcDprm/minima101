@@ -1,4 +1,5 @@
 import type { SceneState, Value } from '@root101/cekirdek';
+import type { TutamacYeri } from '@/lib/donusum.ts';
 import type { SahneVerisi } from '@/lib/sahne.ts';
 import type { SecimBilgisi } from '@/lib/secim.ts';
 import type { UiMetni } from '@/i18n/ui.ts';
@@ -23,6 +24,8 @@ interface Props {
   readonly degerler: Readonly<Record<string, Value | undefined>>;
   readonly dil: 'tr' | 'en';
   readonly dar?: boolean;
+  // Sahnenin üstündeki tutamaçlar; düzlem ve veri sahneleri etiketlerini bunların dışına yazar.
+  readonly tutamaclar?: readonly TutamacYeri[];
   readonly secim?: string | null;
   readonly onSec?: ((id: string | null) => void) | undefined;
   // Seçili kalem ve kalemle dokunulan parça; yalnızca kalemi olan konularda.
@@ -40,9 +43,11 @@ export function secimBilgisi(sahne: SahneVerisi, frame: SceneState, secim: strin
 export const secilebilirMi = (sahne: SahneVerisi): boolean => sahne.tur === 'labirent';
 
 // Konunun sahne türüne göre doğru çizimi seçer.
-export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, secim = null, onSec, kalem = null, onBoya }: Props) {
+export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, dar = false, tutamaclar = [], secim = null, onSec, kalem = null, onBoya }: Props) {
   if (sahne.tur === 'arazi') return <AraziSahnesi arazi={sahne.arazi} frame={frame} baslik={baslik} etiketler={etiketler} dar={dar} />;
-  if (sahne.tur === 'veri') return <VeriSahnesi veri={sahne.veri} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} kalem={kalem} onBoya={onBoya} />;
+  if (sahne.tur === 'veri') {
+    return <VeriSahnesi veri={sahne.veri} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} tutamaclar={tutamaclar} kalem={kalem} onBoya={onBoya} />;
+  }
   if (sahne.tur === 'piksel') return <PikselSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} kalem={kalem} onBoya={onBoya} />;
   if (sahne.tur === 'ag') return <AgSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'tezgah') return <TezgahSahnesi frame={frame} baslik={baslik} etiketler={etiketler} dil={dil} />;
@@ -52,5 +57,5 @@ export default function Sahne({ sahne, frame, baslik, etiketler, degerler, dil, 
   if (sahne.tur === 'carklar') return <CarkSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'yuzey') return <YuzeySahnesi yuzey={sahne.yuzey} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
   if (sahne.tur === 'grafik') return <GrafikSahnesi frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} />;
-  return <DuzlemSahnesi duzlem={sahne.duzlem} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} />;
+  return <DuzlemSahnesi duzlem={sahne.duzlem} frame={frame} baslik={baslik} etiketler={etiketler} degerler={degerler} dil={dil} dar={dar} tutamaclar={tutamaclar} />;
 }
