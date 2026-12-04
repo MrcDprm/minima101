@@ -52,6 +52,8 @@ test('vektörün ucu sürüklenince değerler ve sahne değişir, adım yerinde 
 
 test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', async ({ page }) => {
   await page.goto('/matematik/vektor/');
+  // Ada hazır olmadan basılan Sıradaki kaybolur; hidrasyon bitince ssr işareti kalkar.
+  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
   const sirdaki = page.getByRole('button', { name: /^Sıradaki/ });
   for (let i = 0; i < 3; i++) await sirdaki.click();
   const sayac = page.locator('.adim-sayaci');
@@ -63,6 +65,8 @@ test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', asy
   // Hızlı bir sürüklemede bir hareket, önceki değişikliğin ekrana yansıdığı ama efektlerinin henüz çalışmadığı
   // ana denk gelebilir. Hareketler sayfanın içinden, her mesaj kuyruğu turunda bir gönderilir; uç her harekette iki
   // yer arasında gidip gelir, böylece her hareket değeri değiştirir ve bu ana sürükleme boyunca defalarca denk gelinir.
+  // Bu an, React'in bir değişikliği çizdikten sonra efektlerini bir sonraki işe bırakmasından doğar. React ya da
+  // Chromium güncellenince bu test düzeltmesiz kodda yeniden çalıştırılmalı ve hatayı yine yakaladığı görülmeli.
   await page.locator('.tutamac').first().evaluate(async (g, { x, y }) => {
     const kanal = new MessageChannel();
     const tur = () =>
@@ -79,6 +83,9 @@ test('tutamaç hızlı sürüklenince oynatıcı bulunduğu adımda kalır', asy
   }, p);
   await page.mouse.up();
   await expect(sayac).toContainText('Adım 4 / 7');
+  // Sürükleme gerçekten işledi: son hareket ucu sağa götürdü, x varsayılan 6'dan büyük. Sürükleme hiç işlemeseydi
+  // adım da değişmezdi ve test hata varken de geçerdi.
+  expect(Number((await degerler(page))['x'])).toBeGreaterThan(6);
 });
 
 test('tutamaç ok tuşlarıyla adım adım taşınır, ok tuşu konunun adımını değiştirmez', async ({ page }) => {
