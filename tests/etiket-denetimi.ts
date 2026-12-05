@@ -111,6 +111,11 @@ export function suruklemeYollari(konu: Konu): Record<string, number>[][] {
   return yollar;
 }
 
+// Bir çakışma taramasının süre sınırı, milisaniye. Tarama her çizimi iki kez yerleştirir: bir kez baştan, bir kez
+// önceki etiketlerle. En ağır konularda bir test tek başına dört saniyeye yaklaşır, bütün testler birlikte koşarken
+// daha uzun sürer; Vitest'in beş saniyelik varsayılanı bu yüzden yetmez.
+export const TARAMA_SURESI = 30_000;
+
 // İki yerleşimde etiketler aynı yerde mi; aynıysa ikincisini yeniden denetlemeye gerek yoktur.
 export const ayniYerde = (a: readonly Etiket[], b: readonly Etiket[]) =>
   a.length === b.length && a.every((e, k) => e.id === b[k]?.id && e.x === b[k]?.x && e.y === b[k]?.y && e.hiza === b[k]?.hiza);

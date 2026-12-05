@@ -5,7 +5,7 @@ import { SABIT_YAZI, TABLO, veriYerlesimi } from '@/components/sahneler/VeriSahn
 import type { TutamacYeri } from '@/lib/donusum';
 import { YAZILMIS } from '@/lib/katalog';
 import { halkaOf, KALABALIK } from '@/lib/tutamac';
-import { ayniYerde, daire, etiketSorunlari, sabitSorunlari, sabitYaziCizimi, solukSorunlari, suruklemeYollari, tutamaclarOf, yaziCizimi, type Cizim, type SolukYazi } from './etiket-denetimi';
+import { ayniYerde, daire, etiketSorunlari, sabitSorunlari, sabitYaziCizimi, solukSorunlari, suruklemeYollari, TARAMA_SURESI, tutamaclarOf, yaziCizimi, type Cizim, type SolukYazi } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 
 const veriKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'veri' ? [{ ...y, tanim: y.konu.sahne.veri }] : []));
@@ -83,5 +83,5 @@ describe.each(veriKonulari.map((y) => [y.yol, y] as const))('%s veri sahnesi', (
         });
       }
     }
-  });
+  }, TARAMA_SURESI);
 });

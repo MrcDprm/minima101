@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { duzlemYerlesimi, EKSEN_ADI_BOYU, GORUNUR, NOKTA_R, olcekOf, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { YAZILMIS } from '@/lib/katalog';
 import { halkaOf } from '@/lib/tutamac';
-import { ayniYerde, daire, etiketSorunlari, okBasi, solukSorunlari, suruklemeYollari, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
+import { ayniYerde, daire, etiketSorunlari, okBasi, solukSorunlari, suruklemeYollari, TARAMA_SURESI, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 
 const duzlemKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'duzlem' ? [{ ...y, tanim: y.konu.sahne.duzlem }] : []));
@@ -49,5 +49,5 @@ describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, 
         });
       }
     }
-  });
+  }, TARAMA_SURESI);
 });
