@@ -5,7 +5,7 @@ import { duzlemYerlesimi, EKSEN_ADI_BOYU, GORUNUR, NOKTA_R, olcekOf } from '@/co
 import { YAZILMIS } from '@/lib/katalog';
 import { uydur, varsayilanGirdi } from '@/lib/konu';
 import { halkaOf } from '@/lib/tutamac';
-import { daire, etiketSorunlari, okBasi, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
+import { daire, etiketSorunlari, okBasi, solukSorunlari, tutamaclarOf, yaziCizimi, type Cizim } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 
 const duzlemKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'duzlem' ? [{ ...y, tanim: y.konu.sahne.duzlem }] : []));
@@ -31,7 +31,7 @@ describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, 
     }
   }
 
-  it.each(DURUMLAR)('etiketler hiçbir şeye binmez ve sahnede kalır, çizilen her şey düzlemde; dil %s, telefon boyunda: %s', (dil, dar) => {
+  it.each(DURUMLAR)('etiketler hiçbir şeye binmez ve sahnede kalır, çizilen her şey düzlemde, halkanın altındaki eksen adı soluklaşır; dil %s, telefon boyunda: %s', (dil, dar) => {
     const metinler = dilMetinleri(klasor, dil);
     for (const girdi of girdiler) {
       resolveStates(konu.uret(girdi).timeline).forEach((d, i) => {
@@ -39,8 +39,10 @@ describe.each(duzlemKonulari.map((y) => [y.yol, y] as const))('%s sahnesi', (_, 
         const degerler = { ...d['deger'], ...d['hesap'] };
         const tutamaclar = tutamaclarOf(konu, girdi, d);
         const y = duzlemYerlesimi(tanim, d, metinler, degerler, dil, dar, tutamaclar);
+        const eksenAdlari = [y.eksenAdlari.x, y.eksenAdlari.y].flatMap((a) => (a ? [{ ...a, id: `eksen ${a.metin}`, boy: EKSEN_ADI_BOYU }] : []));
+        expect(solukSorunlari(eksenAdlari, tutamaclar, halkaOf(dar)), yer).toEqual([]);
         const cizimler: Cizim[] = [
-          ...[y.eksenAdlari.x, y.eksenAdlari.y].flatMap((a) => (a ? [yaziCizimi({ ...a, id: `eksen ${a.metin}`, boy: EKSEN_ADI_BOYU })] : [])),
+          ...eksenAdlari.map(yaziCizimi),
           ...y.noktalar.filter((n) => n.opak >= GORUNUR).map((n) => ({ id: n.id, parca: daire(n.x, n.y, NOKTA_R + 0.75) })),
           ...y.oklar
             .filter((a) => a.opak >= GORUNUR && Math.hypot(a.x1 - a.x0, a.y1 - a.y0) > 2)

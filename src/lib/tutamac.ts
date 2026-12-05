@@ -4,3 +4,6 @@
 const HALKA = { genis: 12, dar: 17 } as const;
 
 export const halkaOf = (dar: boolean): number => (dar ? HALKA.dar : HALKA.genis);
+
+// Bu sayıdan çok tutamaç varsa halkalar soluk çizilir.
+export const KALABALIK = 12;

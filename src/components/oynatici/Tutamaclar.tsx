@@ -1,7 +1,7 @@
 import { RENK } from '@neuron101/cizim';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Donusum, TutamacYeri } from '@/lib/donusum.ts';
-import { halkaOf } from '@/lib/tutamac.ts';
+import { halkaOf, KALABALIK } from '@/lib/tutamac.ts';
 
 // Sahnede elle değiştirilebilen bir parçanın tutamacı, sahne pikselinde.
 export interface Tutamac extends TutamacYeri {
@@ -21,9 +21,6 @@ interface Props {
   // Ok tuşu: dx sağa ya da sola, dy yukarı ya da aşağı birer adım.
   readonly onTus: (id: string, dx: number, dy: number) => void;
 }
-
-// Bu sayıdan çok halka tutamacı varsa halkalar soluk çizilir.
-export const KALABALIK = 12;
 
 const TUSLAR: Readonly<Record<string, readonly [number, number]>> = {
   ArrowRight: [1, 0],

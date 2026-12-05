@@ -1,8 +1,10 @@
 import { polygonsIntersect, rectPolygon, type Rect, type SceneState, type Vec2 } from '@root101/cekirdek';
 import { etiketGenisligi, PENCERE, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { donusumOf, tutamacYeri, type TutamacYeri } from '@/lib/donusum';
+import { YAZILMIS } from '@/lib/katalog';
 import type { Konu } from '@/lib/konu';
 import { sahneVerisi } from '@/lib/sahne';
+import { KALABALIK } from '@/lib/tutamac';
 
 // Düzlem ve veri sahnelerinin etiket denetimi. Sahne kendi yerleşimini engellerle kurar; bu denetim ondan
 // bağımsız olarak çizilen şeylerin gerçek biçimine bakar: noktalar daire, ok başları üçgen, yazılar kutu.
@@ -79,6 +81,13 @@ const parcaOf = (c: Cizim): Parca => {
 // testine yalnızca yakın çiftler kalır.
 const kesisir = (a: Parca, b: Parca) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1 && polygonsIntersect(a.parca, b.parca);
 
+// Yolu verilen veri konusu ve sahnesinin tanımı; bildirilen bir durumu sahnenin kendisiyle denemek için.
+export function veriKonusu(yol: string) {
+  const y = YAZILMIS.find((x) => x.yol === yol);
+  if (!y || y.konu.sahne.tur !== 'veri') throw new Error(`${yol} bir veri sahnesi değil`);
+  return { konu: y.konu, klasor: y.klasor, tanim: y.konu.sahne.veri };
+}
+
 // Konunun tutamaçlarının bir karedeki yerleri, oynatıcının çizdiği gibi.
 export function tutamaclarOf(konu: Konu, girdi: Readonly<Record<string, number>>, frame: SceneState): TutamacYeri[] {
   const donusum = donusumOf(sahneVerisi(konu.sahne));
@@ -123,6 +132,42 @@ export function etiketSorunlari(
   yazilar.forEach((a, i) => {
     for (const b of [...yazilar.slice(i + 1), ...digerleri]) if (kesisir(a, b)) sorunlar.push(`${a.id} ile ${b.id} üst üste`);
   });
+  return sorunlar;
+}
+
+// Sabit yazı ve soluk çizilip çizilmediği; çentik sayısı hangi eksende olduğunu da taşır.
+export interface SolukYazi extends Yazi {
+  readonly soluk: boolean;
+  readonly eksen?: 'x' | 'y';
+}
+
+// Tutamaç halkasının altında kalan sabit yazının sorunları; boş liste doğru demektir. Yalnızca açık durumlara
+// bakılır: bir halkanın ortası yazının dar kutusuna yarıçapın yarısından yakınsa yazı soluk çizilir; hiçbir halka
+// dar kutuya 1 pikselden derin girmiyorsa soluk çizilmez. Bir eksenin sayılarının en çok yarısı soluk çizilir;
+// sayılarının yarısından çoğuna halka giren eksen hiç soluk sayı olmadan okunur kalabilir. Kutu tutamaçları ve
+// kalabalık halkalar zaten soluk durduğu için altlarındaki yazı soluklaşmaz.
+export function solukSorunlari(yazilar: readonly SolukYazi[], tutamaclar: readonly TutamacYeri[], halka: number): string[] {
+  const halkalar = tutamaclar.length > KALABALIK ? [] : tutamaclar.filter((t) => t.genislik === undefined);
+  // Yazının dar kutusuna en yakın halka ortasının uzaklığı. Halkanın çizgisi yarıçaptan 1 piksel dışarı taşar; bu
+  // uzaklık yarıçaptan azsa halka kutuya 1 pikselden derin girer.
+  const enYakin = (a: SolukYazi) => {
+    const dar = { ...yaziDikdortgeni(a.metin, a.x, a.y, a.hiza, a.boy), y: a.y - a.boy * 0.8, height: a.boy };
+    return Math.min(...halkalar.map((t) => uzaklik(dar, t.x, t.y)));
+  };
+  const sorunlar: string[] = [];
+  const okunurEksenler = new Set<'x' | 'y'>();
+  for (const eksen of ['x', 'y'] as const) {
+    const sayilar = yazilar.filter((a) => a.eksen === eksen);
+    const soluk = sayilar.filter((a) => a.soluk).length;
+    if (soluk * 2 > sayilar.length) sorunlar.push(`${eksen} ekseninde ${sayilar.length} sayıdan ${soluk} tanesi soluk`);
+    if (soluk === 0 && sayilar.filter((a) => enYakin(a) < halka).length * 2 > sayilar.length) okunurEksenler.add(eksen);
+  }
+  for (const a of yazilar) {
+    const u = enYakin(a);
+    const okunur = a.eksen !== undefined && okunurEksenler.has(a.eksen);
+    if (!a.soluk && !okunur && u < halka / 2) sorunlar.push(`${a.id}: halkanın altında ama soluk değil`);
+    if (a.soluk && u >= halka) sorunlar.push(`${a.id}: halka harflerine girmiyor ama soluk`);
+  }
   return sorunlar;
 }
 

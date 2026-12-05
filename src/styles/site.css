@@ -2674,6 +2674,19 @@ a.dugme {
   font-size: 16px;
 }
 
+/* Tutamaç halkasının altında kalan sabit yazı, örneğin eksenin başındaki 0, soluklaşır; halka okunur. Halka
+   sürüklenirken yazılar yumuşakça soluklaşıp geri gelir. */
+.veri-sahnesi .veri-centik,
+.veri-sahnesi .sahne-etiketi,
+.duzlem-sahnesi .sahne-etiketi {
+  transition: opacity 0.15s;
+}
+
+.veri-sahnesi .halka-altinda,
+.duzlem-sahnesi .halka-altinda {
+  opacity: 0.3;
+}
+
 /* Ağ tahtası: düğümün içindeki değer ve bağlantının ağırlığı */
 .ag-deger,
 .ag-agirlik {
