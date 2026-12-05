@@ -137,6 +137,28 @@ describe('ayir ve hafif engeller', () => {
   });
 });
 
+describe('çapasız etiket ve hafif engeller', () => {
+  // Bir bölgenin adı gibi çapası olmayan bir etiket. Öteki yerleri kendi yerinin bir ve iki satır üstü ve altı,
+  // sonra iki yanıdır.
+  const serbest: Etiket = { id: 'yazi-bolge', metin: 'bölge', x: 300, y: 200, hiza: 'middle', boy: 15 };
+  const satir = serbest.boy * 1.35;
+
+  it('kendi yerine yazıldıysa üstünden çizgi geçse de yerinde kalır: öteki yerleri yarım boydan uzaktır', () => {
+    const cizgi = { x1: 250, y1: 196, x2: 350, y2: 196 };
+    expect(etiketHarfleri(serbest).some((h) => kutudakiBoy(h, cizgi) > 0)).toBe(true);
+    expect(ayir([serbest], [], { cizgiler: [cizgi] })[0]).toEqual(ayir([serbest])[0]);
+  });
+
+  it('ilk turda kendi yeri doluysa, ikinci turda yakındaki temiz yere geçer', () => {
+    // Kendi yerinde bir engel var; ilk tur etiketi bir satır yukarı yazar. Oradan bir çizgi geçer; kendi yerinin
+    // bir satır altı boştur ve kendi yerine, yukarıdaki yer kadar yakındır.
+    const engeller = [{ kutu: etiketKutusu(serbest) }];
+    const cizgi = { x1: 250, y1: 175, x2: 350, y2: 175 };
+    expect(ayir([serbest], engeller)[0]!.y).toBeCloseTo(serbest.y - satir);
+    expect(ayir([serbest], engeller, { cizgiler: [cizgi] })[0]!.y).toBeCloseTo(serbest.y + satir);
+  });
+});
+
 describe('bildirilen durum', () => {
   it('çok değişkenli regresyonda hafta içi etiketine çizgi değmez, siyah doğrusuyla arasına da sarı doğru girmez', () => {
     const { konu, klasor, tanim } = veriKonusu('ornekten-ogrenmek/cok-degiskenli-regresyon');

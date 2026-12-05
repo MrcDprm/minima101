@@ -421,9 +421,12 @@ function hafiftenKacin(
   engeller: readonly Engel[],
   hafif: HafifEngeller,
 ): Aday {
+  const sinir = sahibineUzaklik(e, secilen) + e.boy / 2;
+  // Çapasız etiketin, örneğin bir bölgenin adının, ızgarası yoktur; kendi yerine yazıldıysa öteki yerleri bu
+  // sınırın dışında kalır. Gidecek yeri olmayan etiket yerinde kalır, bedeline bakılmaz.
+  if (!secilen.capa && liste.every((a) => a === secilen || sahibineUzaklik(e, a) > sinir)) return secilen;
   let enAz = hafifBedelOf(secilen, hafif);
   if (enAz[0] + enAz[1] === 0) return secilen;
-  const sinir = sahibineUzaklik(e, secilen) + e.boy / 2;
   let en = secilen;
   const yakinIzgara = () => (secilen.capa ? izgara({ ...e, capalar: [secilen.capa] }, sinir) : []);
   for (const yerler of [() => liste, () => (izgaraYerleri.length > 0 ? izgaraYerleri : yakinIzgara())]) {
