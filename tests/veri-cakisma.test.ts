@@ -2,21 +2,24 @@ import { rectPolygon, resolveStates } from '@root101/cekirdek';
 import { describe, expect, it } from 'vitest';
 import { GORUNUR } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { SABIT_YAZI, TABLO, veriYerlesimi } from '@/components/sahneler/VeriSahnesi.tsx';
+import type { TutamacYeri } from '@/lib/donusum';
 import { YAZILMIS } from '@/lib/katalog';
 import { uydur, varsayilanGirdi } from '@/lib/konu';
-import { halkaOf } from '@/lib/tutamac';
+import { halkaOf, KALABALIK } from '@/lib/tutamac';
 import { daire, etiketSorunlari, sabitSorunlari, sabitYaziCizimi, solukSorunlari, tutamaclarOf, yaziCizimi, type Cizim, type SolukYazi } from './etiket-denetimi';
 import { dilMetinleri } from './etiket-metinleri';
 
 const veriKonulari = YAZILMIS.flatMap((y) => (y.konu.sahne.tur === 'veri' ? [{ ...y, tanim: y.konu.sahne.veri }] : []));
 const DURUMLAR = (['tr', 'en'] as const).flatMap((dil) => [false, true].map((dar) => [dil, dar] as const));
 
-// Sahnenin sabit yazıları: çentik sayıları, eksen adları ve gösterge yazısı, soluk çizilip çizilmedikleriyle.
+// Sahnenin sabit yazıları: eksenleriyle çentik sayıları, eksen adları ve gösterge yazısı, soluk çizilip
+// çizilmedikleriyle.
 function sabitYazilar(y: ReturnType<typeof veriYerlesimi>, dar: boolean): SolukYazi[] {
   const { centik: cb, eksen: eb } = SABIT_YAZI[dar ? 'dar' : 'genis'];
   const m = y.metre;
   return [
-    ...[...y.xCentikleri, ...y.yCentikleri].map((c) => ({ ...c, id: `çentik ${c.metin}`, boy: cb })),
+    ...y.xCentikleri.map((c) => ({ ...c, id: `çentik ${c.metin}`, boy: cb, eksen: 'x' as const })),
+    ...y.yCentikleri.map((c) => ({ ...c, id: `çentik ${c.metin}`, boy: cb, eksen: 'y' as const })),
     ...[y.eksenAdlari.x, y.eksenAdlari.y].flatMap((a) => (a ? [{ ...a, id: `eksen ${a.metin}`, boy: eb }] : [])),
     ...(m && m.opak >= GORUNUR && m.metin ? [{ id: `gösterge ${m.metin}`, metin: m.metin, x: m.x - 8, y: m.y + 11, hiza: 'end' as const, boy: eb, soluk: m.soluk }] : []),
   ];
@@ -39,6 +42,8 @@ describe.each(veriKonulari.map((y) => [y.yol, y] as const))('%s veri sahnesi', (
       }
     }
   }
+  // Tutamaçların yeri dile ve boyuta bağlı değildir; her girdi ve adım için bir kez kurulur.
+  const tutamacYerleri = new Map<string, TutamacYeri[]>();
 
   it.each(DURUMLAR)('etiketler hiçbir şeye binmez, sabit yazılar birbirine binmez, hepsi sahnede kalır, halkanın altındaki yazı soluklaşır; dil %s, telefon boyunda: %s', (dil, dar) => {
     const metinler = dilMetinleri(klasor, dil);
@@ -47,8 +52,8 @@ describe.each(veriKonulari.map((y) => [y.yol, y] as const))('%s veri sahnesi', (
         const yer = `girdi ${JSON.stringify(girdi)}, adım ${i + 1}`;
         const degerler = { ...d['deger'], ...d['hesap'] };
         // Tutamaçlar sabit yazıların yerini değiştirmez; halkanın altında kalanı soluklaştırır ve etiketlerin yerini
-        // değiştirir. Önce tutamaçsız yerleşim kurulur; sabit yazılar ondan denetlenir, etiketli karede yerleşim
-        // tutamaçlarla yeniden kurulur.
+        // değiştirir. Önce tutamaçsız yerleşim kurulur, sabit yazılar ondan denetlenir; soluk yazılar ve etiketler
+        // için yerleşim tutamaçlarla yeniden kurulur.
         const y = veriYerlesimi(tanim, d, metinler, degerler, dil, dar);
         // Sabit yazılar, gösterge ve tablo; birbirlerine dar kutuyla, etiketlere geniş kutuyla bakılır.
         const yazilar = sabitYazilar(y, dar);
@@ -60,12 +65,17 @@ describe.each(veriKonulari.map((y) => [y.yol, y] as const))('%s veri sahnesi', (
           kutular.push({ id: 'tablo', parca: rectPolygon({ x: TABLO.x, y: TABLO.y - TABLO.satir, width: TABLO.sutun[0] + TABLO.sutun[1], height: yukseklik }) });
         }
         expect(sabitSorunlari([...yazilar.map(sabitYaziCizimi), ...kutular]), yer).toEqual([]);
-        // Çizilenlere yalnızca etiketler bakılır; etiketsiz bir karede, örneğin kümeleme sahnelerinin çoğunda,
-        // tutamaçları ve noktaların biçimini kurmaya gerek yoktur. Soluk yazı da etiketli karelerde denetlenir.
-        if (y.etiketler.length === 0) return;
-        const tutamaclar = tutamaclarOf(konu, girdi, d);
-        const yt = veriYerlesimi(tanim, d, metinler, degerler, dil, dar, tutamaclar);
+        // Soluk yazı her karede denetlenir, etiketsiz karelerde de; örneğin kernel konusunun karelerinde etiket yoktur.
+        // Kalabalık halkalar zaten soluk çizildiği için altlarındaki yazı soluklaşmaz; etiketsiz bir karede o zaman
+        // tutamaçlı yerleşime gerek yoktur.
+        let tutamaclar = tutamacYerleri.get(yer);
+        if (!tutamaclar) tutamacYerleri.set(yer, (tutamaclar = tutamaclarOf(konu, girdi, d)));
+        const tutamacli = tutamaclar.length > 0 && (y.etiketler.length > 0 || tutamaclar.length <= KALABALIK);
+        const yt = tutamacli ? veriYerlesimi(tanim, d, metinler, degerler, dil, dar, tutamaclar) : y;
         expect(solukSorunlari(sabitYazilar(yt, dar), tutamaclar, halkaOf(dar)), yer).toEqual([]);
+        // Çizilenlere yalnızca etiketler bakılır; etiketsiz bir karede, örneğin kümeleme sahnelerinin çoğunda,
+        // noktaların biçimini kurmaya gerek yoktur.
+        if (y.etiketler.length === 0) return;
         const { etiketler } = yt;
         const noktalar: Cizim[] = y.noktalar
           .filter((n) => n.opak >= GORUNUR)

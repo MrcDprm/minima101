@@ -1,7 +1,9 @@
 import { resolveStates, type Rect } from '@root101/cekirdek';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { halkaAltinda } from '@/components/sahneler/DuzlemSahnesi.tsx';
-import { veriYerlesimi } from '@/components/sahneler/VeriSahnesi.tsx';
+import VeriSahnesi, { veriYerlesimi } from '@/components/sahneler/VeriSahnesi.tsx';
 import type { TutamacYeri } from '@/lib/donusum';
 import { varsayilanGirdi } from '@/lib/konu';
 import { halkaOf, KALABALIK } from '@/lib/tutamac';
@@ -47,13 +49,24 @@ describe('halkaAltinda', () => {
   });
 });
 
-describe('bildirilen durum', () => {
-  it('doğrusal regresyonda b sıfırken halka eksenin başındaki iki 0 çentiğini soluklaştırır, ötekileri değil', () => {
-    const { konu, klasor, tanim } = veriKonusu('ornekten-ogrenmek/dogrusal-regresyon');
-    const girdi = { ...varsayilanGirdi(konu), b: 0 };
-    const d = resolveStates(konu.uret(girdi).timeline)[3]!;
-    const y = veriYerlesimi(tanim, d, dilMetinleri(klasor, 'tr'), { ...d['deger'], ...d['hesap'] }, 'tr', true, tutamaclarOf(konu, girdi, d));
+describe('bildirilen durum: doğrusal regresyonda b sıfırken, telefonda', () => {
+  const { konu, klasor, tanim } = veriKonusu('ornekten-ogrenmek/dogrusal-regresyon');
+  const girdi = { ...varsayilanGirdi(konu), b: 0 };
+  const d = resolveStates(konu.uret(girdi).timeline)[3]!;
+  const [metinler, degerler, tutamaclar] = [dilMetinleri(klasor, 'tr'), { ...d['deger'], ...d['hesap'] }, tutamaclarOf(konu, girdi, d)];
+
+  it('halka eksenin başındaki iki 0 çentiğini soluklaştırır, ötekileri değil', () => {
+    const y = veriYerlesimi(tanim, d, metinler, degerler, 'tr', true, tutamaclar);
     const soluklar = [...y.xCentikleri, ...y.yCentikleri].filter((c) => c.soluk).map((c) => c.metin);
+    expect(soluklar).toEqual(['0', '0']);
+  });
+
+  it('soluklaşan iki 0 sahnede halka-altinda sınıfıyla çizilir', () => {
+    const html = renderToStaticMarkup(
+      createElement(VeriSahnesi, { veri: tanim, frame: d, baslik: 'sahne', etiketler: metinler, degerler, dil: 'tr', dar: true, tutamaclar }),
+    );
+    const yazilar = [...html.matchAll(/<text [^>]*class="([^"]*)"[^>]*>([^<]*)<\/text>/g)];
+    const soluklar = yazilar.filter(([, sinif]) => sinif!.split(' ').includes('halka-altinda')).map(([, , metin]) => metin);
     expect(soluklar).toEqual(['0', '0']);
   });
 });

@@ -135,23 +135,38 @@ export function etiketSorunlari(
   return sorunlar;
 }
 
-// Sabit yazı ve soluk çizilip çizilmediği.
+// Sabit yazı ve soluk çizilip çizilmediği; çentik sayısı hangi eksende olduğunu da taşır.
 export interface SolukYazi extends Yazi {
   readonly soluk: boolean;
+  readonly eksen?: 'x' | 'y';
 }
 
 // Tutamaç halkasının altında kalan sabit yazının sorunları; boş liste doğru demektir. Yalnızca açık durumlara
-// bakılır: bir halkanın ortası yazının dar kutusuna yarıçapın yarısından yakınsa yazı soluk çizilir; bütün halkalar
-// yazının geniş kutusundan uzaksa soluk çizilmez. Kutu tutamaçları ve kalabalık halkalar zaten soluk durduğu için
-// altlarındaki yazı soluklaşmaz.
+// bakılır: bir halkanın ortası yazının dar kutusuna yarıçapın yarısından yakınsa yazı soluk çizilir; hiçbir halka
+// dar kutuya 1 pikselden derin girmiyorsa soluk çizilmez. Bir eksenin sayılarının en çok yarısı soluk çizilir;
+// sayılarının yarısından çoğuna halka giren eksen hiç soluk sayı olmadan okunur kalabilir. Kutu tutamaçları ve
+// kalabalık halkalar zaten soluk durduğu için altlarındaki yazı soluklaşmaz.
 export function solukSorunlari(yazilar: readonly SolukYazi[], tutamaclar: readonly TutamacYeri[], halka: number): string[] {
   const halkalar = tutamaclar.length > KALABALIK ? [] : tutamaclar.filter((t) => t.genislik === undefined);
+  // Yazının dar kutusuna en yakın halka ortasının uzaklığı. Halkanın çizgisi yarıçaptan 1 piksel dışarı taşar; bu
+  // uzaklık yarıçaptan azsa halka kutuya 1 pikselden derin girer.
+  const enYakin = (a: SolukYazi) => {
+    const dar = { ...yaziDikdortgeni(a.metin, a.x, a.y, a.hiza, a.boy), y: a.y - a.boy * 0.8, height: a.boy };
+    return Math.min(...halkalar.map((t) => uzaklik(dar, t.x, t.y)));
+  };
   const sorunlar: string[] = [];
+  const okunurEksenler = new Set<'x' | 'y'>();
+  for (const eksen of ['x', 'y'] as const) {
+    const sayilar = yazilar.filter((a) => a.eksen === eksen);
+    const soluk = sayilar.filter((a) => a.soluk).length;
+    if (soluk * 2 > sayilar.length) sorunlar.push(`${eksen} ekseninde ${sayilar.length} sayıdan ${soluk} tanesi soluk`);
+    if (soluk === 0 && sayilar.filter((a) => enYakin(a) < halka).length * 2 > sayilar.length) okunurEksenler.add(eksen);
+  }
   for (const a of yazilar) {
-    const genis = yaziDikdortgeni(a.metin, a.x, a.y, a.hiza, a.boy);
-    const dar = { ...genis, y: a.y - a.boy * 0.8, height: a.boy };
-    if (!a.soluk && halkalar.some((t) => uzaklik(dar, t.x, t.y) < halka / 2)) sorunlar.push(`${a.id}: halkanın altında ama soluk değil`);
-    if (a.soluk && halkalar.every((t) => uzaklik(genis, t.x, t.y) > halka + 2)) sorunlar.push(`${a.id}: halkalardan uzak ama soluk`);
+    const u = enYakin(a);
+    const okunur = a.eksen !== undefined && okunurEksenler.has(a.eksen);
+    if (!a.soluk && !okunur && u < halka / 2) sorunlar.push(`${a.id}: halkanın altında ama soluk değil`);
+    if (a.soluk && u >= halka) sorunlar.push(`${a.id}: halka harflerine girmiyor ama soluk`);
   }
   return sorunlar;
 }
