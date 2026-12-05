@@ -1,6 +1,6 @@
 import { resolveStates, type Rect } from '@root101/cekirdek';
 import { describe, expect, it } from 'vitest';
-import { arayaGirer, ayir, etiketHarfleri, etiketKutusu, kutudakiBoy, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
+import { arayaGirer, ayir, etiketHarfleri, etiketKutusu, kutudakiBoy, type CizgiEngeli, type Etiket } from '@/components/sahneler/DuzlemSahnesi.tsx';
 import { veriYerlesimi } from '@/components/sahneler/VeriSahnesi.tsx';
 import { varsayilanGirdi } from '@/lib/konu';
 import { tutamaclarOf, veriKonusu } from './etiket-denetimi';
@@ -120,6 +120,20 @@ describe('ayir ve hafif engeller', () => {
   it('kareden kaçmak için çapasından uzaklaşmaz: kareye daha az değen yer ancak uzaktaysa yerinde kalır', () => {
     const kare: Rect = { x: capa.x - 80, y: capa.y - 80, width: 160, height: 160 };
     expect(ayir([etiket], [], { zeminler: [kare] })[0]).toEqual(ilk);
+  });
+
+  it('kareden kurtulmak için çizginin üstüne geçmez', () => {
+    // İlk yerin son harfine kenarından değen bir kare. Öteki yakın yerlerin harflerinden çizgi geçer: ilk yerin
+    // satırıyla çapa arası dışında her satırdan yatay bir çizgi, soldaki yerden de dikey bir çizgi.
+    const harfler = etiketHarfleri(ilk);
+    const son = harfler.at(-1)!;
+    const kare: Rect = { x: son.x + son.width - 0.1, y: son.y + son.height - 0.5, width: 40, height: 40 };
+    const ust = Math.min(...harfler.map((h) => h.y));
+    const cizgiler: CizgiEngeli[] = [{ x1: capa.x - 30, y1: 0, x2: capa.x - 30, y2: 336 }];
+    for (let y = 60; y <= 260; y += 3) if (y < ust - 1 || y > capa.y + 1) cizgiler.push({ x1: 0, y1: y, x2: 560, y2: y });
+    expect(harfler.some((h) => ortakAlan(h, kare) > 0)).toBe(true);
+    expect(cizgiler.every((c) => harfler.every((h) => kutudakiBoy(h, c) === 0))).toBe(true);
+    expect(ayir([etiket], [], { zeminler: [kare], cizgiler })[0]).toEqual(ilk);
   });
 });
 

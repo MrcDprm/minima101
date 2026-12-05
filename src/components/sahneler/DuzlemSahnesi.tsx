@@ -69,8 +69,8 @@ export interface CizgiEngeli {
 }
 
 // Hafif engeller: hatanın karesi gibi yarı saydam alanlar ve çizgiler. Etiket bunların üstüne gelmemeyi yeğler ama
-// onlardan kaçmak için ait olduğu şeyden uzaklaşmaz; yakında boş yer yoksa üstlerine yazılır. Önce zemin sayılır:
-// bir kareye binmek, bir çizgiye binmekten pahalıdır.
+// onlardan kaçmak için ait olduğu şeyden uzaklaşmaz; yakında boş yer yoksa üstlerine yazılır. Birinden kaçarken
+// ötekinin üstüne de geçmez.
 export interface HafifEngeller {
   readonly zeminler?: readonly Rect[];
   readonly cizgiler?: readonly CizgiEngeli[];
@@ -407,10 +407,11 @@ function hafifBedelOf({ etiket, capa }: Aday, { zeminler = [], cizgiler = [] }: 
 }
 
 // Seçilen yerin hafif bedeli varsa, hiçbir etikete ve engele binmeyen ve ait olduğu şeye seçilen yerden en çok
-// yarım boy uzak yerler arasından hafif bedeli en az olanı seçilir. Etiket yönünü değiştirir ya da doğrusu boyunca
-// kayar, ama bir kareden ya da çizgiden kaçmak için ait olduğu şeyden uzaklaşmaz. Önce etiketin sekiz yeri denenir,
-// sonra ızgara. Izgara ilk turda kurulmadıysa yalnızca seçilen yerin çapası çevresinde ve bu sınırın içinde
-// kurulur; bütün çapalar için kurmak, bir hafif engelden kaçmak için pahalıdır.
+// yarım boy uzak yerlere bakılır. Etiket, iki bedelin ikisi de artmayan ve en az biri azalan bir yere geçer: bir
+// kareden kurtulmak için bir çizginin üstüne, bir çizgiden kurtulmak için bir karenin üstüne geçmez. Etiket yönünü
+// değiştirir ya da doğrusu boyunca kayar, ama bir kareden ya da çizgiden kaçmak için ait olduğu şeyden uzaklaşmaz.
+// Önce etiketin sekiz yeri denenir, sonra ızgara. Izgara ilk turda kurulmadıysa yalnızca seçilen yerin çapası
+// çevresinde ve bu sınırın içinde kurulur; bütün çapalar için kurmak, bir hafif engelden kaçmak için pahalıdır.
 function hafiftenKacin(
   e: Etiket,
   secilen: Aday,
@@ -431,7 +432,8 @@ function hafiftenKacin(
       const k = gecerliKutu(a);
       if (!k || !bosMu(k, digerleri, engeller)) continue;
       const b = hafifBedelOf(a, hafif);
-      if (b[0] > enAz[0] || (b[0] === enAz[0] && b[1] >= enAz[1])) continue;
+      // Bedellerden biri artıyorsa ya da ikisi de aynı kalıyorsa bu yere geçilmez.
+      if (b[0] > enAz[0] || b[1] > enAz[1] || (b[0] === enAz[0] && b[1] === enAz[1])) continue;
       enAz = b;
       en = a;
       if (enAz[0] + enAz[1] === 0) return en;
