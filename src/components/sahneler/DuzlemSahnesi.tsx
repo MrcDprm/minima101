@@ -592,9 +592,21 @@ export function duzlemYerlesimi(
   }
 
   // Okların gövdeleri ve kesik yardımcı çizgiler hafif engeldir: etiket yakında boş yer varsa onların üstüne gelmez.
-  const cizgiler: CizgiEngeli[] = [...oklar.map((a) => ({ x1: a.x0, y1: a.y0, x2: a.x1, y2: a.y1, opak: a.opak })), ...kesikler].filter((c) => c.opak >= GORUNUR);
+  const cizgiEngelleri: CizgiEngeli[] = [...oklar.map((a) => ({ x1: a.x0, y1: a.y0, x2: a.x1, y2: a.y1, opak: a.opak })), ...kesikler].filter((c) => c.opak >= GORUNUR);
 
-  return { o, oklar, kesikler, noktalar, cokgenler, yaylar, elipsler, eksenAdlari, engeller, cizgiler, etiketler: ayir(etiketlerOut, engeller, { cizgiler }) };
+  return {
+    o,
+    oklar,
+    kesikler,
+    noktalar,
+    cokgenler,
+    yaylar,
+    elipsler,
+    eksenAdlari,
+    engeller,
+    cizgiEngelleri,
+    etiketler: ayir(etiketlerOut, engeller, { cizgiler: cizgiEngelleri }),
+  };
 }
 
 interface Props {

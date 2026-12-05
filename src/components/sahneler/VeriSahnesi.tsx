@@ -133,7 +133,7 @@ export function veriYerlesimi(
   // Etiketlerin binmediği şeyler: tutamaçlar, sabit yazılar, gösterge, tablo ve noktalar. Hata kareleri, doğrular,
   // eğriler ve parçalar hafif engeldir; etiket yakında boş yer varsa onların üstüne gelmez.
   const engeller: Engel[] = tutamacEngelleri(tutamaclar, dar);
-  const zeminler: Rect[] = [];
+  const kareEngelleri: Rect[] = [];
   const cizgiEngelleri: CizgiEngeli[] = [];
   // Sabit yazı bir tutamaç halkasının altında kalırsa soluk çizilir.
   const sabitYazi = (metin: string, x: number, y: number, hiza: Etiket['hiza'], b: number) => {
@@ -232,7 +232,7 @@ export function veriYerlesimi(
     const kenar = Math.abs(yb - ya);
     const sola = x + kenar > o.alan.x + o.alan.genislik;
     const kare = { id, x: sola ? x - kenar : x, y: Math.min(ya, yb), kenar, renk: renkOf(e['renk'], RENK.rota), opak: sayiOf(e['opacity'], 1) };
-    if (kare.opak >= GORUNUR) zeminler.push({ x: kare.x, y: kare.y, width: kenar, height: kenar });
+    if (kare.opak >= GORUNUR) kareEngelleri.push({ x: kare.x, y: kare.y, width: kenar, height: kenar });
     return kare;
   });
   const uzak = capaUzakligi(dar);
@@ -303,9 +303,9 @@ export function veriYerlesimi(
     yCentikleri,
     eksenAdlari,
     engeller,
-    zeminler,
+    kareEngelleri,
     cizgiEngelleri,
-    etiketler: ayir(etiketlerOut, engeller, { zeminler, cizgiler: cizgiEngelleri }),
+    etiketler: ayir(etiketlerOut, engeller, { zeminler: kareEngelleri, cizgiler: cizgiEngelleri }),
   };
 }
 
