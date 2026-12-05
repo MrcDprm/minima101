@@ -16,7 +16,7 @@ describe('halkaAltinda', () => {
   const r = halkaOf(true);
   const halka = (x: number, y: number): TutamacYeri => ({ x, y, cx: x, cy: y });
 
-  it('halkanın değdiği yazı soluklaşır', () => {
+  it('halkanın bindiği yazı soluklaşır', () => {
     expect(halkaAltinda(yazi, [halka(110, 106)], true)).toBe(true);
     expect(halkaAltinda(yazi, [halka(110, 112 + r - 2)], true)).toBe(true);
   });
@@ -24,6 +24,16 @@ describe('halkaAltinda', () => {
   it('halkanın değmediği yazı olduğu gibi kalır', () => {
     expect(halkaAltinda(yazi, [halka(110, 112 + r + 3)], true)).toBe(false);
     expect(halkaAltinda(yazi, [], true)).toBe(false);
+  });
+
+  it('kutunun köşesine sürtünen halka yazıyı soluklaştırmaz, harflere giren halka soluklaştırır', () => {
+    // Halkanın ortası kutunun sağ alt köşesinin çaprazında; derinlik, halkanın dış kenarının kutuya girdiği kadardır.
+    const koseden = (derinlik: number) => {
+      const a = (r + 1 - derinlik) / Math.SQRT2;
+      return halka(120 + a, 112 + a);
+    };
+    expect(halkaAltinda(yazi, [koseden(0.5)], true)).toBe(false);
+    expect(halkaAltinda(yazi, [koseden(2)], true)).toBe(true);
   });
 
   it('kutu tutamacı yazıyı soluklaştırmaz', () => {
@@ -45,5 +55,19 @@ describe('bildirilen durum', () => {
     const y = veriYerlesimi(tanim, d, dilMetinleri(klasor, 'tr'), { ...d['deger'], ...d['hesap'] }, 'tr', true, tutamaclarOf(konu, girdi, d));
     const soluklar = [...y.xCentikleri, ...y.yCentikleri].filter((c) => c.soluk).map((c) => c.metin);
     expect(soluklar).toEqual(['0', '0']);
+  });
+});
+
+describe('noktaları eksenin üstünde dizili sahne', () => {
+  it('kernel konusunda yalnızca halkanın bindiği sayılar soluklaşır; sayıların çoğu halka altındaysa hiçbiri soluklaşmaz', () => {
+    const { konu, klasor, tanim } = veriKonusu('siniflandirma/kernel');
+    const girdi = varsayilanGirdi(konu);
+    const d = resolveStates(konu.uret(girdi).timeline)[0]!;
+    const soluklar = (dar: boolean) =>
+      veriYerlesimi(tanim, d, dilMetinleri(klasor, 'tr'), { ...d['deger'], ...d['hesap'] }, 'tr', dar, tutamaclarOf(konu, girdi, d))
+        .xCentikleri.filter((c) => c.soluk)
+        .map((c) => c.metin);
+    expect(soluklar(false)).toEqual(['16', '32']);
+    expect(soluklar(true)).toEqual([]);
   });
 });

@@ -118,12 +118,17 @@ export const tutamacEngelleri = (tutamaclar: readonly TutamacYeri[], dar: boolea
     yumusak: true,
   }));
 
-// Bir tutamaç halkasının değdiği sabit yazı, örneğin eksenin başındaki 0, soluk çizilir; halka yazının üstünde
-// okunur, yazı yerinde kalır. Halkanın çizgisi yarıçaptan 1 piksel dışarı taşar. Kutu tutamaçları ve kalabalık
-// halkalar zaten soluk durduğu için onların altındaki yazı değişmez.
+// Bir halkanın yazıyı soluklaştırmak için harf kutusuna en az girmesi gereken derinlik. Kutu harflerden biraz
+// geniştir; köşesine sürtünen halka harflere değmez, yazı okunur kalır.
+const HALKA_DERINLIGI = 1.5;
+
+// Bir tutamaç halkasının bindiği sabit yazı, örneğin eksenin başındaki 0, soluk çizilir; halka yazının üstünde
+// okunur, yazı yerinde kalır. Halkanın çizgisi yarıçaptan 1 piksel dışarı taşar ve harf kutusuna en az
+// HALKA_DERINLIGI kadar girer. Kutu tutamaçları ve kalabalık halkalar zaten soluk durduğu için onların altındaki
+// yazı değişmez.
 export function halkaAltinda(harfler: Rect, tutamaclar: readonly TutamacYeri[], dar: boolean): boolean {
   if (tutamaclar.length > KALABALIK) return false;
-  const r = halkaOf(dar) + 1;
+  const r = halkaOf(dar) + 1 - HALKA_DERINLIGI;
   return tutamaclar.some((t) => t.genislik === undefined && kutuUzakligi(harfler, t.x, t.y) < r);
 }
 

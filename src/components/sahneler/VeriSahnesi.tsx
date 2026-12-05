@@ -145,8 +145,12 @@ export function veriYerlesimi(
   // z = (sıcaklık − m)² içindeki m.
   const tabanY = o.alan.y + o.alan.yukseklik;
   const sy = SABIT_YAZI[boyut];
-  const xCentikleri = centikler(v.xMin, v.xMax, v.xAdim).map((k) => ({ k, ...sabitYazi(sayi(k, dil), vx(o, k), tabanY + sy.centikAlti, 'middle', sy.centik) }));
-  const yCentikleri = centikler(v.yMin, v.yMax, v.yAdim).map((k) => ({ k, ...sabitYazi(sayi(k, dil), o.alan.x - 9, vy(o, k) + 4, 'end', sy.centik) }));
+  // Bir eksendeki sayıların yarısından çoğu halkaların altında kalıyorsa noktalar eksenin üstünde dizilidir, örneğin
+  // kernel konusunda. O eksenin sayıları soluklaşmaz; sayılarının çoğu soluk bir eksen okunmaz.
+  const okunurEksen = <T extends { soluk: boolean }>(sayilar: T[]): T[] =>
+    sayilar.filter((s) => s.soluk).length * 2 > sayilar.length ? sayilar.map((s) => ({ ...s, soluk: false })) : sayilar;
+  const xCentikleri = okunurEksen(centikler(v.xMin, v.xMax, v.xAdim).map((k) => ({ k, ...sabitYazi(sayi(k, dil), vx(o, k), tabanY + sy.centikAlti, 'middle', sy.centik) })));
+  const yCentikleri = okunurEksen(centikler(v.yMin, v.yMax, v.yAdim).map((k) => ({ k, ...sabitYazi(sayi(k, dil), o.alan.x - 9, vy(o, k) + 4, 'end', sy.centik) })));
   const eksenAdlari = {
     x: etiketler['x'] ? sabitYazi(doldur(etiketler['x'], degerler, dil), o.alan.x + o.alan.genislik, tabanY + sy.eksenAlti, 'end', sy.eksen) : null,
     y: etiketler['y'] ? sabitYazi(doldur(etiketler['y'], degerler, dil), o.alan.x + 8, o.alan.y - 8, 'start', sy.eksen) : null,
