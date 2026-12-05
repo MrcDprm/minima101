@@ -212,11 +212,14 @@ function capaYeri(e: Etiket, c: Capa, [dx, dy]: readonly [number, number], ek: n
   return pencereyeAl({ ...e, hiza: dx > 0 ? 'start' : 'end', x: c.x + dx * d, y });
 }
 
-// Sekiz yön, verilen yöne en yakın olandan başlayarak.
-function yonSirasi([ux, uy]: readonly [number, number]): (readonly [number, number])[] {
+// Sekiz yönün YONLER'deki sıraları, verilen yöne en yakın olandan başlayarak.
+function yonSirasi([ux, uy]: readonly [number, number]): number[] {
   const n = Math.hypot(ux, uy) || 1;
-  const benzerlik = ([dx, dy]: readonly [number, number]) => (dx * ux + dy * uy) / (n * Math.hypot(dx, dy));
-  return [...YONLER].sort((p, q) => benzerlik(q) - benzerlik(p));
+  const benzerlik = (k: number) => {
+    const [dx, dy] = YONLER[k]!;
+    return (dx * ux + dy * uy) / (n * Math.hypot(dx, dy));
+  };
+  return YONLER.map((_, k) => k).sort((p, q) => benzerlik(q) - benzerlik(p));
 }
 
 interface Aday {
@@ -261,6 +264,14 @@ function yuvadaki(e: Etiket, yuva: Yuva): Aday | null {
   return YONLER[yuva.yon] && EK_KATLARI[yuva.kat] !== undefined ? yanYeri(e, c, yuva.capa, yuva.yon, yuva.kat) : null;
 }
 
+// İki yer aynı yuvada mı. yuvadaki her çizimde yeni bir yer kurar; bu yüzden yerler kimlikle değil yuvayla
+// karşılaştırılır.
+function ayniYuva(a: Yuva, b: Yuva): boolean {
+  if (a.tur === 'kayma') return b.tur === 'kayma' && a.sira === b.sira;
+  if (a.tur === 'izgara') return b.tur === 'izgara' && a.capa === b.capa && a.i === b.i && a.j === b.j;
+  return b.tur === 'yan' && a.capa === b.capa && a.yon === b.yon && a.kat === b.kat;
+}
+
 // Bir etiketin denenecek yerleri, tercih sırasıyla. Çapası olan etiket tercih ettiği yönü bütün çapalarında dener,
 // sonra bir sonraki yönü; en son aynı yerleri biraz daha uzakta. Böylece bir doğrunun etiketi yön değiştirmeden
 // önce doğru boyunca kayar. Çapası olmayan etiket, örneğin bir bölgenin adı, önce olduğu yerde, sonra yukarı ya da
@@ -270,7 +281,7 @@ function adaylar(e: Etiket): Aday[] {
   if (capalar.length === 0) return kaymalarOf(e).flatMap((_, sira) => kaymaYeri(e, sira) ?? []);
   const siralar = capalar.map((c) => yonSirasi(c.yon));
   return EK_KATLARI.flatMap((_, kat) =>
-    YONLER.flatMap((_, k) => capalar.map((c, i) => yanYeri(e, c, i, YONLER.indexOf(siralar[i]![k]!), kat))),
+    YONLER.flatMap((_, k) => capalar.map((c, i) => yanYeri(e, c, i, siralar[i]![k]!, kat))),
   );
 }
 
@@ -470,7 +481,7 @@ function hafiftenKacin(
 ): Aday {
   // Çapasız etiketin, örneğin bir bölgenin adının, ızgarası yoktur; kendi yerine yazıldıysa öteki yerleri bu
   // sınırın dışında kalır. Gidecek yeri olmayan etiket yerinde kalır, bedeline bakılmaz.
-  if (!secilen.capa && liste.every((a) => a === secilen || sahibineUzaklik(e, a) > sinir)) return secilen;
+  if (!secilen.capa && liste.every((a) => ayniYuva(a.yuva, secilen.yuva) || sahibineUzaklik(e, a) > sinir)) return secilen;
   let enAz = hafifBedelOf(secilen, hafif);
   if (enAz[0] + enAz[1] === 0) return secilen;
   let en = secilen;
@@ -524,7 +535,8 @@ const yerlestir = (a: Aday): Etiket => ({ ...a.etiket, yuva: a.yuva });
 // denetler. Bütün etiketler yerleşince bir kareye ya da çizgiye binen ya da sahibiyle arasına bir çizgi giren her
 // etiket, hafiftenKacin ile yakında daha boş bir yere geçer. Öteki etiketler bu sırada yerinden oynamaz: kaçan
 // etiket başka bir etiketin yerini almaz, onu uzağa itmez. onceki, sürüklerken bir önceki çizimin etiketleridir;
-// her etiket eskiYuva'nın şartlarıyla önceki yuvasında kalır. Adım değişince ya da sayfa açılınca onceki boştur.
+// her etiket eskiYuva'nın şartlarıyla önceki yuvasında kalır. Sayfa açılınca ve değerin en son değiştirildiği adımdan
+// başka adımlarda onceki boştur.
 export function ayir(etiketler: readonly Etiket[], engeller: readonly Engel[] = [], hafif: HafifEngeller = {}, onceki: readonly Etiket[] = []): Etiket[] {
   const yuvalar = new Map(onceki.flatMap((e) => (e.yuva ? [[e.id, e.yuva] as const] : [])));
   const yerlesen: Etiket[] = [];

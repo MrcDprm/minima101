@@ -163,8 +163,10 @@ export default function KonuOynatici(props: Props) {
   });
   const secilebilir = secilebilirMi(sahne);
   const secimBilgi = secimBilgisi(sahne, frame, secim, ui, dil);
-  // Değerin değiştirildiği adımda etiketler bir önceki çizimdeki yerlerinde kalmaya çalışır, böylece sürüklerken
-  // yer değiştirip durmazlar. Başka bir adımda yerleşim her çizimde baştan yapılır.
+  // Değerin en son değiştirildiği adımda etiketler bir önceki çizimdeki yerlerinde kalmaya çalışır, böylece
+  // sürüklerken yer değiştirip durmazlar. Sayfa açılınca ve başka adımlarda yerleşim baştan yapılır. Başka bir adıma
+  // gidip bu adıma dönülünce saklanan etiketler yeniden kullanılır: bir sonraki değer değişikliğine kadar silinmezler.
+  // Değer değişince oynatıcı bir an ilk adıma döner; adım değişince silinselerdi sürüklerken de silinirlerdi.
   const oncekiEtiketler = uretim.onceki?.adim === player.step ? uretim.onceki.etiketler : undefined;
 
   // Ok tuşları ve boşluk adım değiştirir; sekme kartındaki kutular, sekmeler ve düğmeler kendi işini yapar.
